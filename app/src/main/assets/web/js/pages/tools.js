@@ -18,7 +18,7 @@
           toolTile('📖', '离线词典', '中德互查、冠词、复数、例句', '#/tools/dict', 'green') +
           toolTile('🧩', '语法工坊', C.grammarItems.length + ' 个语法点，配例句与随堂小测', '#/tools/grammar', 'orange') +
           toolTile('🎧', '精听练习', '盲听句子 → 语境填空 → 原文对照', '#/listen', 'blue') +
-          toolTile('📝', '考试中心', '原创 A1 模拟卷与成绩解析', '#/exam', 'blue') +
+          toolTile('📝', '考试中心', '原创 A1 / B1 模拟卷与成绩解析', '#/exam', 'blue') +
           toolTile('🇩🇪', '德国生活指南', C.lifeItems.length + ' 个主题：登记、保险、垃圾分类…', '#/tools/life', 'rose') +
           toolTile('🆘', '应急德语', '无需解锁，马上能用', '#/emergency', 'rose') +
           toolTile('🏠', '熊猫公寓', '用金币装饰你的小屋', '#/apartment', 'green') +
@@ -211,7 +211,7 @@
         }
         return '<button class="' + cls + '" data-drill-opt="' + g.id + '" data-val="' + h(o) + '" ' + (answered ? 'disabled' : '') + '><span class="key">' + String.fromCharCode(65 + i) + '</span><span>' + h(o) + '</span></button>';
       }).join('') + '</div>' +
-      (answered ? '<div class="feedback ' + (ds.selected === q.answer ? 'ok' : 'no') + '"><h4>' + (ds.selected === q.answer ? '✅ 答对了！' : '❌ 正确答案：' + h(q.answer)) + '</h4><p>' + h(q.explain) + '</p></div>' +
+      (answered ? '<div aria-live="polite" class="feedback ' + (ds.selected === q.answer ? 'ok' : 'no') + '"><h4>' + (ds.selected === q.answer ? '✅ 答对了！' : '❌ 正确答案：' + h(q.answer)) + '</h4><p>' + h(q.explain) + '</p></div>' +
         '<button class="btn small mt-8" data-drill-next="' + g.id + '">' + (ds.i + 1 >= qs.length ? '查看结果' : '下一题') + '</button>' : '') +
       '</div>';
   }
@@ -378,7 +378,7 @@
       stopExamTimer();
       var attempts = PP.state.get().exams || [];
       return ui.topbar({ title: '考试中心', sub: '原创模拟题 · 明确标注非官方', back: true }) +
-        '<div class="tip mb-12"><span class="ic">📝</span><span>模拟题全部原创，题型参考 CEFR A1 能力描述与公开考试说明，不是 Goethe/telc 官方试题，也不代表官方授权。模拟成绩不等于真实考试成绩。</span></div>' +
+        '<div class="tip mb-12"><span class="ic">📝</span><span>模拟题全部原创，题型参考 CEFR A1 / B1 能力描述与公开考试说明，不是 Goethe/telc 官方试题，也不代表官方授权。模拟成绩不等于真实考试成绩。</span></div>' +
         C.exams.map(function (ex) {
           var best = attempts.filter(function (a) { return a.examId === ex.id; }).reduce(function (m, a) { return Math.max(m, a.score || 0); }, 0);
           return '<div class="card mt-12"><div class="row"><div class="grow"><div class="card-title">' + h(ex.title) + '</div>' +

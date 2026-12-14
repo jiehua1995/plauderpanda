@@ -202,7 +202,7 @@
       var fb = '';
       if (dlg.feedback) {
         var ch = node.choices[dlg.feedback.idx];
-        fb = '<div class="feedback ' + (ch.ok ? 'ok' : 'no') + '"><h4>' + (ch.ok ? '✅ 这个说法很好' : '💡 还可以更自然') + '</h4>' +
+        fb = '<div aria-live="polite" class="feedback ' + (ch.ok ? 'ok' : 'no') + '"><h4>' + (ch.ok ? '✅ 这个说法很好' : '💡 还可以更自然') + '</h4>' +
           (ch.feedback ? '<p>' + h(ch.feedback) + '</p>' : '') + '</div>' +
           '<button class="btn block mt-12" data-continue>继续</button>';
       } else if (!node.choices) {

@@ -127,7 +127,7 @@
     } else if (route.name === 'learn') {
       var done = Object.keys(st.progress.lessons).filter(function (id) { return window.PP_CONTENT.lessonById(id) && st.progress.lessons[id].status === 'done'; }).length;
       title = '已完成 ' + done + ' / ' + window.PP_CONTENT.lessons.length + ' 课';
-      detail = 'L0 · A1 · A2 课程目录';
+      detail = 'L0 · A1 · A2 · B1 课程目录';
       orb = '🎓';
     } else if (route.name === 'vocab') {
       title = '词汇专项';

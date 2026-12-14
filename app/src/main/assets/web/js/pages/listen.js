@@ -83,7 +83,7 @@
       var fb = '';
       if (answered) {
         var ok = U.normalizeDe(String(s.selected)) === U.normalizeDe(String(ex.answer));
-        fb = '<div class="feedback ' + (ok ? 'ok' : 'no') + '"><h4>' + (ok ? '✅ 听对了！' : '📖 正确答案：' + h(ex.answer)) + '</h4>' +
+        fb = '<div aria-live="polite" class="feedback ' + (ok ? 'ok' : 'no') + '"><h4>' + (ok ? '✅ 听对了！' : '📖 正确答案：' + h(ex.answer)) + '</h4>' +
           '<p>' + h(ex.explain || '') + '</p>' +
           '<div class="de" style="font-size:16px;font-weight:600;margin-top:8px;line-height:1.45">' + h(w.ex) + '</div>' +
           '<div class="faint" style="margin-top:2px">' + h(w.exZh || '') + '</div>' +

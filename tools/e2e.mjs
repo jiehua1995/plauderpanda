@@ -310,8 +310,31 @@ check(a2Cat.locked === 20, '未完成 A1 时 A2 单元课程显示锁定');
 await shot(page, '03b-catalog-a2.png');
 await page.click('[data-level="B1"]');
 await page.waitForTimeout(300);
-const b1Text = await page.evaluate(() => document.querySelector('.page').innerText);
-check(b1Text.includes('B1 内容正在制作中') && b1Text.includes('A2 2 个单元 20 课'), 'B1 保持筹备中空状态并如实列出可用内容');
+const b1Cat = await page.evaluate(() => ({
+  label: (document.querySelector('[data-level="B1"]') || {}).textContent || '',
+  cards: document.querySelectorAll('.unit-card').length,
+  rows: document.querySelectorAll('.lesson-row').length,
+  locked: document.querySelectorAll('.lesson-row.locked').length,
+  text: document.querySelector('.page').innerText
+}));
+check(b1Cat.label.indexOf('筹备中') < 0 && b1Cat.cards === 2 && b1Cat.rows === 20 && b1Cat.locked === 20,
+  'B1 目录显示 2 个单元 20 课（未完成 A2 时锁定）');
+check(b1Cat.text.includes('表达经历') && b1Cat.text.includes('表达观点') && b1Cat.text.includes('B1 共 2 个单元 20 课'),
+  'B1 目录展示两个单元与说明');
+await shot(page, '03c-catalog-b1.png');
+await page.click('[data-level="B2"]');
+await page.waitForTimeout(300);
+const b2Text = await page.evaluate(() => document.querySelector('.page').innerText);
+check(b2Text.includes('B2 内容正在制作中') && b2Text.includes('B1 2 个单元 20 课'), 'B2 保持筹备中空状态并如实列出可用内容');
+// 回归：下一课已经“开始学习”时，手动切换级别标签仍应保留所选级别
+await page.evaluate(() => window.PP.state.update(s => { s.progress.lessons['L0.02'] = { status: 'started' }; s.flags.catalogTouched = false; }, true));
+await page.reload({ waitUntil: 'networkidle' });
+await page.waitForTimeout(500);
+await page.click('[data-level="B1"]');
+await page.waitForTimeout(300);
+check(await page.evaluate(() => document.querySelectorAll('.unit-card').length === 2 && document.querySelector('.page').innerText.includes('B1 共 2 个单元 20 课')),
+  '下一课已开始学习时仍可手动切换到 B1 目录');
+await page.evaluate(() => window.PP.state.update(s => { delete s.progress.lessons['L0.02']; }, true));
 await page.goto(base + '/index.html#/lesson/A2-U01-01');
 await page.waitForTimeout(400);
 const a2Intro = await page.evaluate(() => document.querySelector('.page').innerText);
@@ -353,6 +376,17 @@ await page.evaluate(() => {
 await page.goto(base + '/index.html#/review');
 await page.waitForTimeout(400);
 check((await page.locator('[data-start-review]').count()) === 1, '复习页有开始按钮');
+const rvFilters = await page.evaluate(() => ({
+  topics: document.querySelectorAll('[data-filter-topic]').length,
+  pos: document.querySelectorAll('[data-filter-pos]').length,
+  reset: !!document.querySelector('[data-filter-reset]')
+}));
+check(rvFilters.topics > 0 && rvFilters.pos > 0 && rvFilters.reset, '复习页提供按主题/词性筛选到期卡片');
+await page.click('[data-filter-pos="noun"]');
+await page.waitForTimeout(220);
+check((await page.locator('[data-start-review]').innerText()).includes('开始复习'), '按词性筛选后仍可开始复习');
+await page.click('[data-filter-reset]');
+await page.waitForTimeout(220);
 await shot(page, '10-review-landing.png');
 const dueBefore = await page.evaluate(() => window.PP.scheduler.dueCount());
 await page.click('[data-start-review]');
@@ -608,6 +642,20 @@ check(statsInfo.title === '学习统计' && statsInfo.allCells === 84 && statsIn
 check(statsInfo.forecast === 7 && statsInfo.forecastToday === 1, '未来 7 天到期预测柱状图');
 check(statsInfo.skills === 5 && statsInfo.summary && statsInfo.mistakes, '5 个技能方向掌握度与薄弱点概览');
 check(statsInfo.activeDays >= 1 && statsInfo.todayClass.includes('lv') && !statsInfo.todayClass.includes('lv0'), '今天有学习记录并在热力图中着色');
+const statsExtra = await page.evaluate(async () => {
+  const el = document.querySelector('[data-exam-date]');
+  if (el) { el.value = '2027-01-15'; el.dispatchEvent(new Event('change', { bubbles: true })); }
+  await new Promise(r => setTimeout(r, 500));
+  return {
+    weekly: !!document.querySelector('[data-weekly-report]'),
+    plan: !!document.querySelector('[data-exam-plan]'),
+    days: !!document.querySelector('[data-exam-days]'),
+    examDate: window.PP.state.get().profile.examDate,
+    text: document.querySelector('.page').innerText
+  };
+});
+check(statsExtra.weekly && statsExtra.text.includes('本周学习周报'), '学习统计页显示本周学习周报');
+check(statsExtra.plan && statsExtra.days && statsExtra.examDate === '2027-01-15' && statsExtra.text.includes('天后考试'), '考试日期计划可保存并显示倒计时');
 await shot(page, '13i-stats.png');
 await page.goto(base + '/index.html#/me');
 await page.waitForTimeout(400);
@@ -621,7 +669,7 @@ console.log('\n[5f] 内容来源与校验、A1 扩充');
 await page.goto(base + '/index.html#/me');
 await page.waitForTimeout(400);
 const meRevText = await page.evaluate(() => document.querySelector('.page').innerText);
-check(meRevText.includes('内容来源与校验') && meRevText.includes('1330 条已自动校验') && meRevText.includes('更新记录'), '“我的”页显示内容来源与校验、更新记录入口');
+check(meRevText.includes('内容来源与校验') && meRevText.includes('1468 条已自动校验') && meRevText.includes('更新记录'), '“我的”页显示内容来源与校验、更新记录入口');
 await page.locator('a[href="#/review-status"]').first().click();
 await page.waitForTimeout(400);
 const rev = await page.evaluate(() => {
@@ -637,8 +685,8 @@ const rev = await page.evaluate(() => {
     note: t.includes('已通过自动校验') && t.includes('官方公开门户') && t.includes('数据来源与校验原则')
   };
 });
-check(rev.title === '内容来源与校验' && rev.total === '1330' && rev.auto === '1330' && rev.reviewed === '0',
-  '内容来源与校验页：1330 条内容，1330 条已自动校验，0 条来源复核');
+check(rev.title === '内容来源与校验' && rev.total === '1468' && rev.auto === '1468' && rev.reviewed === '0',
+  '内容来源与校验页：1468 条内容，1468 条已自动校验，0 条来源复核');
 check(rev.chips === 4 && rev.kinds === 9 && rev.sources === 9 && rev.note, '来源校验页显示 4 个筛选芯片、9 类内容来源依据与数据来源原则');
 await shot(page, '13j-review-status.png');
 await page.click('[data-review-filter="reviewed"]');
@@ -658,14 +706,14 @@ const gr = await page.evaluate(() => ({
   badges: document.querySelectorAll('[data-grammar-item] [data-review-status="auto"]').length,
   mention: document.querySelector('.page').innerText.includes('自动校验') && document.querySelector('.page').innerText.includes('内容来源与校验')
 }));
-check(gr.items === 37 && gr.badges === 37 && gr.mention, '语法工坊 37 条，每条带“已校验”徽标与说明');
+check(gr.items === 47 && gr.badges === 47 && gr.mention, '语法工坊 47 条，每条带“已校验”徽标与说明');
 await page.click('[data-grammar-filter="reviewed"]');
 await page.waitForTimeout(300);
 check(await page.evaluate(() => document.querySelectorAll('[data-grammar-item]').length === 0 && document.querySelector('.page').innerText.includes('没有符合条件的语法点')),
   '语法工坊筛选“已复核”为空');
 await page.click('[data-grammar-filter="auto"]');
 await page.waitForTimeout(300);
-check(await page.evaluate(() => document.querySelectorAll('[data-grammar-item]').length === 37), '语法工坊筛选“已校验”为 37 条');
+check(await page.evaluate(() => document.querySelectorAll('[data-grammar-item]').length === 47), '语法工坊筛选“已校验”为 47 条');
 await shot(page, '13k-grammar-draft.png');
 // 语法随堂小测：展开第一条语法点并答完 3 题
 await page.click('[data-grammar="g.artikel"]');
@@ -692,7 +740,7 @@ const life = await page.evaluate(() => ({
   badges: document.querySelectorAll('[data-life] [data-review-status="auto"]').length,
   hasNew: document.querySelector('.page').innerText.includes('儿童金')
 }));
-check(life.items === 26 && life.badges === 26 && life.hasNew, '生活指南 26 个主题（含新增儿童金），每条带“已校验”徽标');
+check(life.items === 29 && life.badges === 29 && life.hasNew, '生活指南 29 个主题（含新增儿童金），每条带“已校验”徽标');
 await page.click('[data-life-filter="reviewed"]');
 await page.waitForTimeout(300);
 check(await page.evaluate(() => document.querySelectorAll('[data-life]').length === 0 && document.querySelector('.page').innerText.includes('没有符合条件的主题')),
@@ -742,10 +790,11 @@ await page.waitForTimeout(400);
 const examList = await page.evaluate(() => ({
   cards: document.querySelectorAll('a[href^="#/exam/exam."]').length,
   hasC: document.querySelector('.page').innerText.includes('A1 模拟卷 C'),
+  hasB1: document.querySelector('.page').innerText.includes('B1 模拟卷 A'),
   badges: document.querySelectorAll('[data-review-status="auto"]').length,
   note: document.querySelector('.page').innerText.includes('非官方试题') && document.querySelector('.page').innerText.includes('经自动校验')
 }));
-check(examList.cards === 3 && examList.hasC && examList.badges === 3 && examList.note, '考试中心 3 套原创模拟卷（含模拟卷 C）并标注来源与自动校验');
+check(examList.cards === 4 && examList.hasC && examList.hasB1 && examList.badges === 4 && examList.note, '考试中心 4 套原创模拟卷（含 A1 模拟卷 C、B1 模拟卷 A）并标注来源与自动校验');
 await shot(page, '14-exam-list.png');
 await page.goto(base + '/index.html#/exam/exam.a1.a');
 await page.waitForTimeout(500);
@@ -836,30 +885,30 @@ const upd = await page.evaluate(() => ({
 }));
 check(upd.title === '更新记录' && upd.cards >= 5 && upd.currentChip.includes('当前版本') && upd.hasRepo && upd.hasShow,
   '更新记录页显示 ' + upd.cards + ' 个版本、当前版本标记与 GitHub 发布页入口');
-check(upd.text.includes('1.2.0') && upd.text.includes('内置离线语音') && upd.text.includes('纯离线'), '更新记录列出 1.2.0 更新内容与离线说明');
+check(upd.text.includes('1.3.0') && upd.text.includes('B1') && upd.text.includes('纯离线'), '更新记录列出 1.3.0 更新内容与离线说明');
 await shot(page, '13m-updates.png');
 await page.click('[data-show-current]');
 await page.waitForTimeout(400);
-const manualSheet = page.locator('[data-update-sheet="1.2.0"]');
-check((await manualSheet.count()) === 1 && (await manualSheet.innerText()).includes('内置离线语音') && (await manualSheet.innerText()).includes('知道了'),
+const manualSheet = page.locator('[data-update-sheet="1.3.0"]');
+check((await manualSheet.count()) === 1 && (await manualSheet.innerText()).includes('B1') && (await manualSheet.innerText()).includes('知道了'),
   '可手动查看本次更新提示');
 await shot(page, '13n-update-sheet.png');
 await page.click('[data-update-ok]');
 await page.waitForTimeout(300);
 check((await page.locator('[data-update-sheet]').count()) === 0, '点击“知道了”关闭更新提示');
-// 模拟从 1.1.0 升级：重置已读版本并完整刷新，应自动弹出更新提示
-await page.evaluate(() => { window.PP.state.update(s => { s.profile.lastSeenRelease = '1.1.0'; }, true); });
+// 模拟从 1.2.0 升级：重置已读版本并完整刷新，应自动弹出更新提示
+await page.evaluate(() => { window.PP.state.update(s => { s.profile.lastSeenRelease = '1.2.0'; }, true); });
 await page.goto(base + '/index.html#/home');
 await page.reload();
 await page.waitForTimeout(1100);
-const autoSheet = page.locator('[data-update-sheet="1.2.0"]');
-check((await autoSheet.count()) === 1 && (await autoSheet.innerText()).includes('内置离线语音'), '升级后首次进入主页自动显示更新提示');
+const autoSheet = page.locator('[data-update-sheet="1.3.0"]');
+check((await autoSheet.count()) === 1 && (await autoSheet.innerText()).includes('B1'), '升级后首次进入主页自动显示更新提示');
 const seenBefore = await page.evaluate(() => window.PP.state.get().profile.lastSeenRelease);
-check(seenBefore === '1.1.0', '未关闭更新提示前不提前标记已读');
+check(seenBefore === '1.2.0', '未关闭更新提示前不提前标记已读');
 await page.click('[data-update-ok]');
 await page.waitForTimeout(350);
 const seenAfter = await page.evaluate(() => window.PP.state.get().profile.lastSeenRelease);
-check(seenAfter === '1.2.0', '关闭更新提示后记录已读版本 1.2.0');
+check(seenAfter === '1.3.0', '关闭更新提示后记录已读版本 1.3.0');
 await page.reload();
 await page.waitForTimeout(1000);
 check((await page.locator('[data-update-sheet]').count()) === 0, '同一版本不再重复弹出更新提示');

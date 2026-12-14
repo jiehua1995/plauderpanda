@@ -1,9 +1,9 @@
-Plauderpanda 1.2.0 APK 信息
+Plauderpanda 1.3.0 APK 信息
 文件: Plauderpanda.apk
-大小: 1570446 bytes
-SHA-256: e83294bca4d5c95e4fb7b0861f66d875549b4baa94888cfcb2707978ed011ebf
+大小: 1612579 bytes
+SHA-256: dc16f99b85f46851134288449aabf95089adb5248d57623a32bc5b67f2d0296d
 包名: org.pocketuniverse.plauderpanda
-版本: 1.2.0 (versionCode 12, 内容版本 1.6.0)
+版本: 1.3.0 (versionCode 13, 内容版本 1.7.0)
 minSdk: 26  targetSdk: 35  compileSdk: 35
 签名: APK Signature Scheme v2 (已验证)
 证书 DN: CN=Plauderpanda Dev, OU=Pocket Universe, O=Plauderpanda, L=Shanghai, ST=Shanghai, C=CN
@@ -13,5 +13,5 @@ minSdk: 26  targetSdk: 35  compileSdk: 35
 内置语音: 随 APK 打包 meSpeak / eSpeak 德语语音（vendor/mespeak/，约 1.6 MB，GPL-3.0-or-later；见 docs/LICENSES/MESPEAK-ESPEAK.md），不依赖手机语音包，加载失败才回退系统 TTS
 触感: 原生 haptic(kind)（success / warn / page / light / tap）；勿扰或静音模式自动不振动
 流体云: 应用内流体云胶囊（#fluid-cloud）与液态按钮；ColorOS 系统级流体云需 OPPO 厂商 SDK，本版为应用内同风格实现
-内容来源与校验: 1330 条内容条目全部为 auto（已自动校验，来源可追溯），来源复核 0 条，已退役 0 条
-内容规模: 140 课（L0 20 / A1 100 / A2 20）/ 1082 词义 / 138 个词 343 条搭配 / 语法 37（含 22 个语法点 66 道随堂小测）/ 生活指南 26 / 模拟卷 3
+内容来源与校验: 1468 条内容条目全部为 auto（已自动校验，来源可追溯），来源复核 0 条，已退役 0 条
+内容规模: 160 课（L0 20 / A1 100 / A2 20 / B1 20）/ 1182 词义 / 235 个词 535 条搭配 / 语法 47（32 个语法点 96 道随堂小测）/ 对话 22 段 / 生活指南 29 / 模拟卷 4（A1 3 套 + B1 1 套，80 客观题）

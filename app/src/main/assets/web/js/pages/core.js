@@ -237,9 +237,9 @@
       '<div class="tile-grid">' +
         tile('🎴', 'vocab', '词汇专项', '12 个主题词库 · 自由背词', 'orange', '#/vocab') +
         tile('💬', 'npc', '找 NPC 练习', '布鲁诺、吉塞拉、费利克斯和莫莫', 'blue', '#/map') +
-        tile('📚', 'learn', '课程目录', 'L0 20 课 + A1 100 课 + A2 20 课', '', '#/learn') +
+        tile('📚', 'learn', '课程目录', 'L0 20 + A1 100 + A2 20 + B1 20 课', '', '#/learn') +
         tile('🔍', 'dict', '词典', Object.keys(C.lexicon).length + ' 个词条', 'orange', '#/tools/dict') +
-        tile('📝', 'exam', 'A1 模拟考试', C.exams.length + ' 套原创模拟卷', 'rose', '#/exam') +
+        tile('📝', 'exam', '模拟考试', C.exams.length + ' 套原创 A1 / B1 模拟卷', 'rose', '#/exam') +
         tile('🇩🇪', 'life', '德国生活指南', '登记、医保、垃圾分类…', 'green', '#/tools/life') +
         tile('📕', 'mistakes', '错题本', mistakeN > 0 ? (mistakeN + ' 道错题待巩固') : '换题型重练薄弱点', 'rose', '#/mistakes') +
         tile('🗣️', 'pron', '发音教室', '嘴形 · 最小对立词 · 慢速跟读 · 录音', 'blue', '#/pron') +

@@ -156,5 +156,34 @@
     };
   };
 
+  /* 本周（最近 7 天）学习周报：用于统计页“本周学习周报”卡片，纯函数 */
+  A.weeklyReport = function (st, now) {
+    var t = now === undefined ? Date.now() : now;
+    var days = (st && st.stats && st.stats.days) || {};
+    var today = new Date(t);
+    today.setHours(0, 0, 0, 0);
+    var out = { days: 7, activeDays: 0, seconds: 0, minutes: 0, answers: 0, correct: 0, accuracy: null, newCards: 0, xp: 0, coins: 0, prevSeconds: 0, deltaMinutes: null };
+    for (var i = 0; i < 14; i++) {
+      var dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      var info = days[U.dayKey(dt.getTime())] || {};
+      var sec = info.seconds || 0, ans = info.answers || 0;
+      if (i < 7) {
+        out.seconds += sec;
+        out.answers += ans;
+        out.correct += info.correct || 0;
+        out.newCards += info.newCards || 0;
+        out.xp += info.xp || 0;
+        out.coins += info.coins || 0;
+        if (sec > 0 || ans > 0) out.activeDays += 1;
+      } else {
+        out.prevSeconds += sec;
+      }
+    }
+    out.minutes = Math.round(out.seconds / 60);
+    out.accuracy = out.answers ? Math.round(out.correct / out.answers * 100) : null;
+    out.deltaMinutes = Math.round((out.seconds - out.prevSeconds) / 60);
+    return out;
+  };
+
   PP.analytics = A;
 })();

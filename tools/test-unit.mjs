@@ -19,8 +19,8 @@ const load = (rel) => vm.runInContext(fs.readFileSync(path.join(web, rel), 'utf8
 
 // 内容与引擎
 ['content/content-lib.js', 'content/courses-l0.js', 'content/courses-a1-1.js', 'content/courses-a1-2.js', 'content/courses-a1-3.js',
- 'content/courses-a1-4.js', 'content/courses-a1-5.js', 'content/courses-a2-1.js', 'content/courses-a2-2.js', 'content/vocab-decks.js', 'content/vocab-a1-ext.js', 'content/pron-lab.js', 'content/dialogues.js', 'content/comics.js', 'content/grammar.js', 'content/grammar-drills.js',
- 'content/life.js', 'content/exams.js', 'content/world.js', 'content/enrich.js', 'content/review-status.js', 'content/releases.js',
+ 'content/courses-a1-4.js', 'content/courses-a1-5.js', 'content/courses-a2-1.js', 'content/courses-a2-2.js', 'content/courses-b1-1.js', 'content/courses-b1-2.js', 'content/vocab-decks.js', 'content/vocab-a1-ext.js', 'content/pron-lab.js', 'content/dialogues.js', 'content/dialogues-b1.js', 'content/comics.js', 'content/grammar.js', 'content/grammar-drills.js', 'content/grammar-b1.js',
+ 'content/life.js', 'content/life-b1.js', 'content/exams.js', 'content/exams-b1.js', 'content/world.js', 'content/enrich.js', 'content/review-status.js', 'content/releases.js',
  'js/registry.js', 'js/util.js', 'js/fsrs.js', 'js/state.js', 'js/audio.js', 'js/ui.js', 'js/review-status.js', 'js/writing.js', 'js/updates.js', 'js/scheduler.js', 'js/analytics.js', 'js/engine.js'
 ].forEach(load);
 
@@ -118,8 +118,8 @@ test('掌握度按方向独立统计', () => {
 });
 
 console.log('\n[C] 课程内容与练习生成');
-test('全部 140 课可生成步骤，且每课至少 1 道练习', () => {
-  eq(C.lessons.length, 140);
+test('全部 160 课可生成步骤，且每课至少 1 道练习', () => {
+  eq(C.lessons.length, 160);
   for (const l of C.lessons) {
     const steps = PP.engine.buildSteps(l);
     ok(steps.length > 4, l.id + ' 步骤过少');
@@ -237,7 +237,11 @@ test('区域按前置课程/单元解锁', () => {
   ok(PP.engine.areaUnlocked(home));
   ok(!PP.engine.areaUnlocked(station));
   ok(PP.engine.areaUnlocked(shopping), '完成 A1-U01 后商业街解锁');
-  ok(!PP.engine.areaUnlocked(uni), '未开放区域必须保持锁定');
+  ok(!PP.engine.areaUnlocked(uni), '完成 A2-U02 前大学与公共论坛保持锁定');
+  PP.state.update(s => {
+    C.units.find(u => u.id === 'A2-U02').lessonIds.forEach(id => { s.progress.lessons[id] = { status: 'done' }; });
+  }, true);
+  ok(PP.engine.areaUnlocked(uni), '完成 A2-U02 后大学与公共论坛解锁');
 });
 test('任务奖励只发一次', () => {
   PP.state.resetAll();
@@ -627,23 +631,23 @@ test('总览：累计时长、正确率、到期数与连续学习', () => {
 });
 
 console.log('\n[K] 内容来源与校验');
-test('默认全部内容为已自动校验：总数 1330，来源可追溯', () => {
+test('默认全部内容为已自动校验：总数 1468，来源可追溯', () => {
   ok(C.review, '缺少 PP_CONTENT.review');
   eq(C.review.defaultStatus, 'auto');
   eq(C.review.origin, 'original');
   eq(Object.keys(C.review.items).length, 0, '当前不应有额外复核记录');
   const s = PP.review.summary();
-  eq(s.total, 1330);
-  eq(s.auto, 1330);
+  eq(s.total, 1468);
+  eq(s.auto, 1468);
   eq(s.reviewed, 0);
   eq(s.retired, 0);
-  eq(s.byKind.lesson.total, 140);
-  eq(s.byKind.word.total, 1082);
+  eq(s.byKind.lesson.total, 160);
+  eq(s.byKind.word.total, 1182);
   eq(s.byKind.deck.total, 12);
-  eq(s.byKind.grammar.total, 37);
-  eq(s.byKind.dialogue.total, 18);
-  eq(s.byKind.life.total, 26);
-  eq(s.byKind.exam.total, 3);
+  eq(s.byKind.grammar.total, 47);
+  eq(s.byKind.dialogue.total, 22);
+  eq(s.byKind.life.total, 29);
+  eq(s.byKind.exam.total, 4);
   eq(s.byKind.pron.total, 6);
   ['lesson', 'word', 'deck', 'grammar', 'dialogue', 'life', 'exam', 'comic', 'pron'].forEach(k => {
     ok(PP.review.sourceOf(k), '缺少来源说明: ' + k);
@@ -661,9 +665,9 @@ test('statusOf/badge/filter：默认 auto 与来源复核登记叠加', () => {
   ok(b0.indexOf('data-review-status="auto"') >= 0, b0);
   ok(b0.indexOf('data-review-item="word:n.apfel"') >= 0, b0);
   ok(b0.indexOf('已校验') >= 0, b0);
-  eq(PP.review.filter('grammar', 'auto').length, 37);
+  eq(PP.review.filter('grammar', 'auto').length, 47);
   eq(PP.review.filter('grammar', 'reviewed').length, 0);
-  eq(PP.review.filter('grammar', 'all').length, 37);
+  eq(PP.review.filter('grammar', 'all').length, 47);
   eq(PP.review.filter('不存在', 'auto').length, 0);
   // 临时登记一条来源复核，验证叠加逻辑后恢复，避免污染真实数据
   const orig = C.review.items;
@@ -675,12 +679,12 @@ test('statusOf/badge/filter：默认 auto 与来源复核登记叠加', () => {
     eq(s1.reviewedAt, '2026-12-14');
     ok(s1.label.indexOf('来源/质量复核') >= 0, s1.label);
     eq(PP.review.filter('grammar', 'reviewed').length, 1);
-    eq(PP.review.filter('grammar', 'auto').length, 36);
+    eq(PP.review.filter('grammar', 'auto').length, 46);
     const b1 = PP.review.badge('grammar', 'g.imperativ');
     ok(b1.indexOf('data-review-status="reviewed"') >= 0 && b1.indexOf('来源复核') >= 0, b1);
     const sum = PP.review.summary();
     eq(sum.reviewed, 1);
-    eq(sum.auto, 1329);
+    eq(sum.auto, 1467);
   } finally { C.review.items = orig; }
   eq(PP.review.statusOf('grammar', 'g.imperativ').status, 'auto');
 });
@@ -727,8 +731,8 @@ test('书信规则：称呼与结尾提示，完整文本无问题', () => {
 });
 
 console.log('\n[M] A1 内容补强（1.0.6）');
-test('A1 词汇扩充：总词条 1082，新增名词/动词/形容词均有例句与释义', () => {
-  eq(Object.keys(C.lexicon).length, 1082);
+test('A1 词汇扩充：总词条 1182，新增名词/动词/形容词均有例句与释义', () => {
+  eq(Object.keys(C.lexicon).length, 1182);
   const byDe = {};
   Object.values(C.lexicon).forEach(w => { if (w && w.de) byDe[w.de] = w; });
   ['Seife', 'Handtuch', 'Kartoffel', 'Taxi', 'U-Bahn', 'Tochter', 'Polizei', 'Mond', 'Schal'].forEach(de => {
@@ -745,8 +749,8 @@ test('A1 词汇扩充：总词条 1082，新增名词/动词/形容词均有例�
     ok(w && w.ex && w.zh, '缺少形容词或字段不全: ' + de);
   });
 });
-test('A1 语法补全：37 条，新增 8 条均有讲解与例句', () => {
-  eq(C.grammarItems.length, 37);
+test('A1 语法补全：总 47 条，新增 8 条均有讲解与例句', () => {
+  eq(C.grammarItems.length, 47);
   ['g.imperativ', 'g.futur', 'g.praeteritum', 'g.perfekt-hilfsverben', 'g.personalpronomen', 'g.adverbien-zeit', 'g.konjunktionen', 'g.ordinalzahlen'].forEach(id => {
     const g = C.grammarItems.find(x => x.id === id);
     ok(g, '缺少语法: ' + id);
@@ -755,9 +759,9 @@ test('A1 语法补全：37 条，新增 8 条均有讲解与例句', () => {
     ok(g.body.some(b => b.de && b.zh), id + ' 缺德中对照例句');
   });
 });
-test('A1 对话补全：18 段，新增银行/旅馆/租房节点引用完整', () => {
+test('A1 对话补全：总 22 段，新增银行/旅馆/租房节点引用完整', () => {
   const ids = Object.keys(C.dialogues);
-  eq(ids.length, 18);
+  eq(ids.length, 22);
   ['d.bank', 'd.hotel', 'd.wohnung'].forEach(id => {
     const d = C.dialogues[id];
     ok(d, '缺少对话: ' + id);
@@ -775,8 +779,8 @@ test('A1 对话补全：18 段，新增银行/旅馆/租房节点引用完整', 
     });
   });
 });
-test('生活指南补全：26 个主题，新增 3 个主题带官方来源', () => {
-  eq(C.lifeItems.length, 26);
+test('生活指南补全：总 29 个主题，新增 3 个主题带官方来源', () => {
+  eq(C.lifeItems.length, 29);
   ['life.kindergeld', 'life.buergergeld', 'life.fuehrerschein'].forEach(id => {
     const it = C.lifeItems.find(x => x.id === id);
     ok(it, '缺少主题: ' + id);
@@ -785,8 +789,8 @@ test('生活指南补全：26 个主题，新增 3 个主题带官方来源', ()
     ok(it.source_url && /^https?:\/\//.test(it.source_url), id + ' 缺官方来源链接');
   });
 });
-test('模拟卷补全：3 套 A1，模拟卷 C 含阅读/听力/写作/口语且总客观题 60', () => {
-  eq(C.exams.length, 3);
+test('模拟卷补全：总 4 套，模拟卷 C 含阅读/听力/写作/口语且总客观题 80', () => {
+  eq(C.exams.length, 4);
   const c = C.exams.find(e => e.id === 'exam.a1.c');
   ok(c, '缺少 A1 模拟卷 C');
   eq(c.level, 'A1');
@@ -799,14 +803,14 @@ test('模拟卷补全：3 套 A1，模拟卷 C 含阅读/听力/写作/口语且
   eq(s.tasks.length, 3);
   let objective = 0;
   C.exams.forEach(ex => ex.sections.filter(sec => sec.kind === 'auto').forEach(sec => { objective += sec.items.length; }));
-  eq(objective, 60, '3 套模拟卷客观题总数');
+  eq(objective, 80, '4 套模拟卷客观题总数');
 });
 
 console.log('\n[N] 更新提示与更新记录');
 test('更新记录结构完整，最新版本与当前版本一致', () => {
-  eq(C.version, '1.6.0');
-  ok(Array.isArray(C.releases) && C.releases.length >= 9, '更新记录过少');
-  ok(C.releaseInfo && C.releaseInfo.fallbackVersion === '1.2.0', 'fallbackVersion 应为 1.2.0');
+  eq(C.version, '1.7.0');
+  ok(Array.isArray(C.releases) && C.releases.length >= 10, '更新记录过少');
+  ok(C.releaseInfo && C.releaseInfo.fallbackVersion === '1.3.0', 'fallbackVersion 应为 1.3.0');
   ok(C.releaseInfo.repoUrl && /^https:\/\/github\.com\//.test(C.releaseInfo.repoUrl), '缺少 GitHub 仓库链接');
   const versions = new Set();
   C.releases.forEach(r => {
@@ -816,11 +820,11 @@ test('更新记录结构完整，最新版本与当前版本一致', () => {
     versions.add(r.version);
   });
   const list = PP.updates.list();
-  eq(list[0].version, '1.2.0');
+  eq(list[0].version, '1.3.0');
   eq(list[list.length - 1].version, '1.0.3');
-  eq(PP.updates.currentVersion(), '1.2.0');
-  eq(PP.updates.current().version, '1.2.0');
-  ok(PP.updates.current().title.indexOf('离线语音') >= 0, PP.updates.current().title);
+  eq(PP.updates.currentVersion(), '1.3.0');
+  eq(PP.updates.current().version, '1.3.0');
+  ok(PP.updates.current().title.indexOf('B1') >= 0, PP.updates.current().title);
   ok(PP.updates.cardHtml(list[0]).indexOf('当前版本') >= 0, '当前版本卡片标记');
 });
 test('更新提示：仅在已引导且上次查看版本落后时提示一次', () => {
@@ -829,23 +833,23 @@ test('更新提示：仅在已引导且上次查看版本落后时提示一次',
   eq(st.profile.lastSeenRelease, null);
   eq(PP.updates.pending(st), null, '未完成引导不提示');
   st.profile.onboarded = true;
-  eq(PP.updates.pending(st).version, '1.2.0', '升级后应提示当前版本');
-  st.profile.lastSeenRelease = '1.1.0';
-  eq(PP.updates.pending(st).version, '1.2.0', '旧版本查看记录应再次提示');
+  eq(PP.updates.pending(st).version, '1.3.0', '升级后应提示当前版本');
+  st.profile.lastSeenRelease = '1.2.0';
+  eq(PP.updates.pending(st).version, '1.3.0', '旧版本查看记录应再次提示');
   PP.updates.markSeen();
-  eq(PP.state.get().profile.lastSeenRelease, '1.2.0');
+  eq(PP.state.get().profile.lastSeenRelease, '1.3.0');
   eq(PP.updates.pending(PP.state.get()), null, '确认后不再重复提示');
   // 旧备份缺 lastSeenRelease 时自动补齐为 null，从而升级后提示
   PP.state.replaceState({ schema: 1, profile: { onboarded: true }, progress: { lessons: {} }, cards: {} });
   eq(PP.state.get().profile.lastSeenRelease, null);
-  eq(PP.updates.pending(PP.state.get()).version, '1.2.0');
+  eq(PP.updates.pending(PP.state.get()).version, '1.3.0');
   PP.updates.markSeen();
-  eq(PP.state.get().profile.lastSeenRelease, '1.2.0');
+  eq(PP.state.get().profile.lastSeenRelease, '1.3.0');
 });
 test('更新记录页与外部链接工具', () => {
   const html = PP.updates.cardHtml(PP.updates.current());
-  ok(html.indexOf('data-release="1.2.0"') >= 0, html);
-  ok(html.indexOf('离线语音') >= 0, html);
+  ok(html.indexOf('data-release="1.3.0"') >= 0, html);
+  ok(html.indexOf('B1') >= 0, html);
   ok(PP.updates.notesHtml(PP.updates.current()).indexOf('<li>') >= 0);
   ok(PP.updates.releasesUrl().indexOf('/releases') >= 0, PP.updates.releasesUrl());
   eq(PP.updates.openExternal('http://example.com'), false, '仅允许 https');
@@ -854,7 +858,7 @@ test('更新记录页与外部链接工具', () => {
 
 console.log('\n[O] 百词斩式词卡与情景用法');
 test('全部词条都有情景例句，数词 18 条缺口已补齐', () => {
-  eq(Object.keys(C.lexicon).length, 1082);
+  eq(Object.keys(C.lexicon).length, 1182);
   const missing = Object.values(C.lexicon).filter(w => !w.ex || !w.exZh);
   eq(missing.length, 0, '缺例句词条: ' + missing.slice(0, 5).map(w => w.id).join(', '));
   const nums = Object.keys(C.lexicon).filter(id => id.indexOf('num.') === 0);
@@ -875,7 +879,7 @@ test('全部词条都有情景例句，数词 18 条缺口已补齐', () => {
     ok(ex.options.includes(ex.answer), '语境题答案不在选项中: ' + w.id);
     contextCount += 1;
   });
-  eq(contextCount, 1082, '全部词条可生成语境题');
+  eq(contextCount, 1182, '全部词条可生成语境题');
 });
 test('词卡猜词义：每个词都能生成 4 个不重复中文选项且含正确答案', () => {
   Object.values(C.lexicon).forEach(w => {
@@ -1039,10 +1043,10 @@ test('搭配用于语境题解析与词卡展示数据', () => {
 });
 
 console.log('\n[P] 看图题型与词卡增强（1.0.9）');
-test('看图题型：801 个词有明确图义且都能出看词选图', () => {
+test('看图题型：900 个词有明确图义且都能出看词选图', () => {
   const words = Object.values(C.lexicon);
   const picWords = words.filter(w => PP.engine.hasPicture(w));
-  eq(picWords.length, 801, '有图义词条数量');
+  eq(picWords.length, 900, '有图义词条数量');
   const noQuiz = picWords.filter(w => !PP.engine.wordPictureQuiz(w));
   eq(noQuiz.length, 0, '有图义但无法生成看词选图: ' + noQuiz.slice(0, 5).map(w => w.id).join(', '));
   let quizCount = 0;
@@ -1056,7 +1060,7 @@ test('看图题型：801 个词有明确图义且都能出看词选图', () => {
     eq(new Set(q.items.map(it => it.label || it.de)).size, 4, '选项词形重复: ' + w.id);
     ok(q.items.some(it => it.id === w.id) && q.answer === w.id, '缺少正确图: ' + w.id);
   });
-  eq(quizCount, 801, '可出看词选图的词数（以名词为主）');
+  eq(quizCount, 900, '可出看词选图的词数（以名词为主）');
   // 无清晰图义的词不硬出图片题
   ok(!PP.engine.hasPicture(C.lexicon['p.guten-morgen']), '短语不出图片题');
   ok(!PP.engine.hasPicture(C.lexicon['num.drei']), '数词不出图片题');
@@ -1119,7 +1123,7 @@ test('词卡增强：动词变位数据完整、全部词条有图义、结算�
   const words = Object.values(C.lexicon);
   eq(words.filter(w => !w.emoji && !w.art).length, 0, '仍有词条缺少图义');
   const verbs = words.filter(w => w.pos === 'verb');
-  eq(verbs.length, 143);
+  eq(verbs.length, 155);
   ok(verbs.every(w => w.präsens && w.perfekt), '动词缺少现在时/完成时: ' + verbs.filter(w => !w.präsens || !w.perfekt).slice(0, 3).map(w => w.id).join(','));
   eq(C.lexicon['v.wohnen'].präsens, 'wohnt');
   eq(C.lexicon['v.wohnen'].perfekt, 'hat gewohnt');
@@ -1219,6 +1223,103 @@ test('原创词义 SVG 插画扩充到 124 个，词条引用均存在', () => {
   ok(PP.engine.wordPictureQuiz(C.lexicon['n.kopf']), '头词卡应能生成看词选图');
 });
 
+console.log('\n[T] B1 单元与 1.3.0 学习计划（1.3.0）');
+test('B1-U01/U02：20 课 100 词，配套语法/对话/考试/生活指南，按顺序解锁', () => {
+  const u1 = C.units.find(u => u.id === 'B1-U01');
+  const u2 = C.units.find(u => u.id === 'B1-U02');
+  ok(u1 && u1.level === 'B1' && u1.index === 1 && u1.lessonIds.length === 10, 'B1-U01 结构');
+  ok(u2 && u2.level === 'B1' && u2.index === 2 && u2.lessonIds.length === 10, 'B1-U02 结构');
+  const b1Lessons = C.lessons.filter(l => l.level === 'B1');
+  eq(b1Lessons.length, 20);
+  b1Lessons.forEach(l => {
+    ok(l.words.length >= 5, l.id + ' 词汇不足');
+    ok(l.teach.length >= 1 && l.exercises.length >= 2, l.id + ' 讲解或练习不足');
+    const steps = PP.engine.buildSteps(l);
+    ok(steps.length > 6 && steps.some(s => s.kind === 'exercise'), l.id + ' 无法生成步骤');
+  });
+  const b1Words = Object.values(C.lexicon).filter(w => w.level === 'B1');
+  eq(b1Words.length, 100, 'B1 新词数量');
+  b1Words.forEach(w => {
+    ok(w.ex && w.exZh && (w.emoji || w.art), 'B1 词缺例句或图义: ' + w.id);
+    const parts = PP.engine.exampleParts(w);
+    ok(parts && parts.before + parts.form + parts.after === w.ex, 'B1 例句无法高亮目标词: ' + w.id);
+  });
+  const b1Ids = ['g.relativsatz', 'g.praeteritum-erzaehlen', 'g.passiv-prozess', 'g.konjunktionen2', 'g.konjunktiv2-gebrauch', 'g.indirekte-frage', 'g.adjektivdeklination', 'g.verb-praepositionen2', 'g.temporale-nebensaetze', 'g.infinitiv-zu'];
+  b1Ids.forEach(id => {
+    const g = C.grammarItems.find(x => x.id === id);
+    ok(g && g.level === 'B1', '缺少 B1 语法: ' + id);
+    ok(g.body && g.body.length >= 2, 'B1 语法内容过少: ' + id);
+    ok(Array.isArray(C.grammarDrills[id]) && C.grammarDrills[id].length === 3, 'B1 语法缺小测: ' + id);
+  });
+  ['d.b1_interview', 'd.b1_hotel_problem', 'd.b1_doctor', 'd.b1_debate'].forEach(id => {
+    const d = C.dialogues[id];
+    ok(d && d.level === 'B1' && d.nodes && d.nodes[d.start], '缺少 B1 对话: ' + id);
+    Object.values(d.nodes).forEach(n => (n.choices || []).forEach(ch => {
+      if (ch.next && ch.next !== 'done') ok(d.nodes[ch.next], id + ' 引用不存在节点: ' + ch.next);
+    }));
+  });
+  const b1Exam = C.exams.find(e => e.id === 'exam.b1.a');
+  ok(b1Exam && b1Exam.level === 'B1', '缺少 B1 模拟卷');
+  eq(b1Exam.sections.map(s => s.id).join(','), 'lesen,hoeren,schreiben,sprechen');
+  eq(b1Exam.sections[0].items.length, 10);
+  eq(b1Exam.sections[1].items.length, 10);
+  ['life.arbeitsvertrag', 'life.weiterbildung', 'life.wohnungsuebergabe'].forEach(id => {
+    ok(C.lifeItems.find(x => x.id === id), '缺少 B1 生活指南: ' + id);
+  });
+  PP.state.resetAll();
+  eq(PP.engine.unitUnlocked('B1-U01'), false, '未完成 A2 时 B1-U01 应锁定');
+  PP.state.update(s => {
+    C.units.find(u => u.id === 'A2-U02').lessonIds.forEach(id => { s.progress.lessons[id] = { status: 'done' }; });
+  }, true);
+  eq(PP.engine.unitUnlocked('B1-U01'), true, '完成 A2-U02 后应解锁 B1-U01');
+  eq(PP.engine.unitUnlocked('B1-U02'), false, '未完成 B1-U01 时 B1-U02 应锁定');
+  PP.state.update(s => {
+    u1.lessonIds.forEach(id => { s.progress.lessons[id] = { status: 'done' }; });
+  }, true);
+  eq(PP.engine.unitUnlocked('B1-U02'), true, '完成 B1-U01 后应解锁 B1-U02');
+  PP.state.resetAll();
+  const s = PP.engine.startLesson('B1-U02-01', true);
+  let guard = 0;
+  while (guard++ < 200) {
+    const step = PP.engine.currentStep(s);
+    if (step.kind === 'done') break;
+    if (step.kind === 'exercise') {
+      const ex = step.ex;
+      const ans = ex.type === 'order' ? ex.answer : ((ex.type === 'spell' || ex.type === 'translate') ? ((ex.accepted && ex.accepted[0]) || ex.answer) : ex.answer);
+      PP.engine.submit(s, ex, ans, {});
+    }
+    PP.engine.advance(s);
+  }
+  const fin = PP.engine.finishLesson(s);
+  eq(fin.lessonId, 'B1-U02-01');
+  eq(fin.accuracy, 1);
+});
+test('学习周报与考试日期计划（1.3.0）', () => {
+  const now = new Date(2026, 11, 15, 12, 0, 0).getTime();
+  const st = {
+    stats: { days: {
+      '2026-12-15': { seconds: 600, answers: 10, correct: 8, newCards: 4, xp: 50, coins: 10 },
+      '2026-12-14': { seconds: 300, answers: 5, correct: 5, newCards: 2, xp: 20, coins: 4 },
+      '2026-12-09': { seconds: 120, answers: 0, correct: 0, newCards: 0, xp: 0, coins: 0 },
+      '2026-12-08': { seconds: 900, answers: 4, correct: 2, newCards: 1, xp: 10, coins: 0 }
+    } }
+  };
+  const wr = PP.analytics.weeklyReport(st, now);
+  eq(wr.activeDays, 3, '活跃天数');
+  eq(wr.answers, 15, '本周作答');
+  eq(wr.accuracy, 87, '本周正确率');
+  eq(wr.newCards, 6, '本周新学卡片');
+  eq(wr.xp, 70, '本周 XP');
+  eq(wr.minutes, 17, '本周时长分钟');
+  eq(wr.deltaMinutes, 2, '与上周对比分钟');
+  PP.state.resetAll();
+  eq(PP.state.get().profile.examDate, null, 'examDate 默认 null');
+  PP.state.update(s => { s.profile.examDate = '2027-01-15'; }, true);
+  eq(PP.state.get().profile.examDate, '2027-01-15');
+  PP.state.replaceState({ schema: 1, profile: { onboarded: true }, progress: { lessons: {} }, cards: {} });
+  eq(PP.state.get().profile.examDate, null, '旧备份补齐 examDate');
+});
+
 console.log('\n[S] 离线语音、触感与学习功能（1.2.0）');
 test('内置离线语音与触感接口', () => {
   ok(PP.audio && typeof PP.audio.preloadBundled === 'function', '缺少内置语音预加载接口');
@@ -1235,10 +1336,10 @@ test('内置离线语音与触感接口', () => {
   eq(PP.audio.speak('Guten Tag', { el: null }), false, '声音关闭时不播放');
   PP.state.get().profile.sound = true;
 });
-test('语法随堂小测：22 个语法点 66 题，答案均在选项中', () => {
+test('语法随堂小测：32 个语法点 96 题，答案均在选项中', () => {
   const drills = C.grammarDrills || {};
   const keys = Object.keys(drills);
-  eq(keys.length, 22, '语法小测覆盖的语法点数');
+  eq(keys.length, 32, '语法小测覆盖的语法点数');
   const gids = new Set(C.grammarItems.map(g => g.id));
   let total = 0;
   keys.forEach(gid => {
@@ -1251,7 +1352,7 @@ test('语法随堂小测：22 个语法点 66 题，答案均在选项中', () =
       total += 1;
     });
   });
-  eq(total, 66);
+  eq(total, 96);
 });
 test('每日挑战：每日 5 题、同一天题目稳定、首次完成发奖', () => {
   PP.state.resetAll();

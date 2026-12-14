@@ -12,9 +12,7 @@
     render: function () {
       var st = PP.state.get();
       var next = E.nextLesson();
-      if (next && st.progress.lessons[next.id] && st.progress.lessons[next.id].status === 'started') {
-        catalogLevel = next.level;
-      } else if (!st.flags.catalogTouched && next && next.level) {
+      if (!st.flags.catalogTouched && next && next.level) {
         catalogLevel = next.level;
       }
       var units = C.units.filter(function (u) { return u.level === catalogLevel; });
@@ -41,7 +39,8 @@
           return '<button class="chip ' + (catalogLevel === lv ? 'green' : '') + '" data-level="' + lv + '">' + lv + (has ? '' : ' · 筹备中') + '</button>';
         }).join('') + '</div>' +
         (catalogLevel === 'A1' ? '<div class="tip mt-8"><span class="ic">🐼</span><span>A1 共 10 个单元、100 课。每个单元第 10 课是“综合挑战”，建议按顺序学，也可以直接点开任意已解锁单元里的课。完成第 10 单元后解锁 A2 第 1 单元。</span></div>' : '') +
-        (catalogLevel === 'A2' ? '<div class="tip mt-8"><span class="ic">💼</span><span>A2 第 1 单元「职场与求职进阶」已开放（10 课）：招聘广告、申请材料、面试表达、合同解约、会议协作与职业发展。学完 A1 第 10 单元后解锁；也可以先预览目录。</span></div>' : '') +
+        (catalogLevel === 'A2' ? '<div class="tip mt-8"><span class="ic">💼</span><span>A2 共 2 个单元 20 课：「职场与求职进阶」与「城市生活与绿色日常」。学完 A1 第 10 单元后解锁第 1 单元；也可以先预览目录。</span></div>' : '') +
+        (catalogLevel === 'B1' ? '<div class="tip mt-8"><span class="ic">🎓</span><span>B1 共 2 个单元 20 课：「表达经历：工作、旅行与解决问题」与「表达观点：社会、媒体与环境」，含语法讲解、随堂小测、情景对话和原创模拟卷。学完 A2 第 2 单元后解锁；B2–C2 仍在制作中。</span></div>' : '') +
         (catalogLevel === 'L0' ? '<div class="card tight mt-12 row"><span style="font-size:22px">🗣️</span><div class="grow"><b style="font-size:14px">想练好发音？</b><div class="faint">嘴形图示 · 最小对立词 · 慢速跟读 · 本地录音</div></div><a class="btn small blue" href="#/pron">发音教室</a></div>' : '') +
         '<div class="card tight mt-12 row"><span style="font-size:22px">🎴</span><div class="grow"><b style="font-size:14px">想按主题自由背词？</b><div class="faint">12 个主题词库 · 收藏词单 · 每日新词上限可调</div></div><a class="btn small orange" href="#/vocab">词汇专项</a></div>' +
         '<div class="col mt-12" style="gap:14px">' + body + '</div>';
@@ -509,7 +508,7 @@
     var fb = '';
     if (showFeedback) {
       var ok = !!(feedback && (feedback.correct || feedback.shownAnswer));
-      fb = '<div class="feedback ' + (feedback.correct ? 'ok' : 'no') + '">' +
+      fb = '<div aria-live="polite" class="feedback ' + (feedback.correct ? 'ok' : 'no') + '">' +
         '<h4>' + (feedback.correct ? '✅ 答对了！' : (feedback.shownAnswer ? '📖 正确答案' : '❌ 再看一眼')) + '</h4>' +
         (feedback.explain ? '<p>' + h(feedback.explain) + '</p>' : '') +
         ((!feedback.correct) ? '<div class="answer">正确答案：' + h(feedback.answer) + '</div>' : '') +

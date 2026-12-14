@@ -5,7 +5,28 @@
   var h = U.esc;
 
   var filterDir = 'all';
+  var filterTopic = 'all';
+  var filterPos = 'all';
   var rq = null; // {queue, idx, ex, card, attempt, feedback, startedAt, reviewed, correct, xp, coins, summary}
+
+  var TOPIC_LABELS = {
+    beruf: '职场', reise: '旅行', wohnen: '居住', gesundheit: '健康', behoerde: '办事', umwelt: '环境',
+    technik: '科技', medien: '媒体', bildung: '教育', verkehr: '交通', konsum: '消费', gesellschaft: '社会',
+    diskussion: '讨论', alltag: '日常', zeit: '时间', finanzen: '财务', kultur: '文化', biografie: '经历',
+    allgemein: '通用', zahlen: '数字', familie: '家庭', essen: '饮食', kleidung: '衣物', stadt: '城市'
+  };
+  var POS_LABELS = { noun: '名词', verb: '动词', adj: '形容词', adv: '副词', phrase: '短语' };
+
+  function wordOfCard(c) { return C.lexicon[c.senseId] || {}; }
+  function applyFilters(q) {
+    return q.filter(function (c) {
+      if (filterDir !== 'all' && c.dir !== filterDir) return false;
+      var w = wordOfCard(c);
+      if (filterTopic !== 'all' && w.topic !== filterTopic) return false;
+      if (filterPos !== 'all' && w.pos !== filterPos) return false;
+      return true;
+    });
+  }
 
   PP._reviewState = function () { return rq; };
 
@@ -43,11 +64,28 @@
       root.querySelectorAll('[data-filter]').forEach(function (b) {
         b.addEventListener('click', function () { filterDir = b.getAttribute('data-filter'); PP.refresh(); });
       });
+      root.querySelectorAll('[data-filter-topic]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var v = b.getAttribute('data-filter-topic');
+          filterTopic = filterTopic === v ? 'all' : v;
+          PP.refresh();
+        });
+      });
+      root.querySelectorAll('[data-filter-pos]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var v = b.getAttribute('data-filter-pos');
+          filterPos = filterPos === v ? 'all' : v;
+          PP.refresh();
+        });
+      });
+      var filterReset = root.querySelector('[data-filter-reset]');
+      if (filterReset) filterReset.addEventListener('click', function () {
+        filterTopic = 'all'; filterPos = 'all'; PP.refresh();
+      });
       var start = root.querySelector('[data-start-review]');
       if (start) start.addEventListener('click', function () {
-        var q = S.dailyQueue();
-        if (filterDir !== 'all') q = q.filter(function (c) { return c.dir === filterDir; });
-        if (!q.length) { PP.ui.toast('这个技能暂时没有到期卡片'); return; }
+        var q = applyFilters(S.dailyQueue());
+        if (!q.length) { PP.ui.toast('这个筛选暂时没有到期卡片'); return; }
         startQueue(q);
         PP.refresh();
       });
@@ -90,7 +128,26 @@
     var target = PP.state.get().profile.dailyMinutes * 60;
     var reviewedToday = S.todayReviewed();
     var pct = Math.min(1, reviewedToday / Math.max(8, due.length + reviewedToday));
-    var filtered = filterDir === 'all' ? due : due.filter(function (c) { return c.dir === filterDir; });
+    var filtered = applyFilters(due);
+    var topicCount = {}, posCount = {};
+    due.forEach(function (c) {
+      var w = wordOfCard(c);
+      if (w.topic) topicCount[w.topic] = (topicCount[w.topic] || 0) + 1;
+      if (w.pos) posCount[w.pos] = (posCount[w.pos] || 0) + 1;
+    });
+    var dueTopics = Object.keys(topicCount).sort(function (a, b) { return topicCount[b] - topicCount[a]; }).slice(0, 8);
+    var duePos = ['noun', 'verb', 'adj', 'adv', 'phrase'].filter(function (p) { return posCount[p]; });
+    var extraFilters = (dueTopics.length || duePos.length)
+      ? '<div class="row wrap mt-8" style="gap:6px;justify-content:center">' +
+          '<button class="chip ' + (filterTopic === 'all' && filterPos === 'all' ? 'green' : '') + '" data-filter-reset>主题/词性不限</button>' +
+          dueTopics.map(function (t) {
+            return '<button class="chip ' + (filterTopic === t ? 'green' : '') + '" data-filter-topic="' + h(t) + '">' + h(TOPIC_LABELS[t] || t) + ' ' + topicCount[t] + '</button>';
+          }).join('') +
+          duePos.map(function (p) {
+            return '<button class="chip ' + (filterPos === p ? 'green' : '') + '" data-filter-pos="' + p + '">' + h(POS_LABELS[p] || p) + ' ' + posCount[p] + '</button>';
+          }).join('') +
+        '</div>'
+      : '';
     var forecast = S.forecast(7);
     var maxF = Math.max(1, Math.max.apply(null, forecast));
     var fcBars = '<div class="row" style="align-items:flex-end;gap:6px;height:64px;margin-top:6px">' + forecast.map(function (n, i) {
@@ -125,7 +182,8 @@
           return '<button class="chip ' + (filterDir === d ? 'green' : '') + '" data-filter="' + d + '">' + S.DIRS[d].icon + ' ' + S.DIRS[d].label + ' ' + (byDir[d] || 0) + '</button>';
         }).join('') +
       '</div>' +
-      '<button class="btn block mt-16" data-start-review ' + (filtered.length ? '' : 'disabled') + '>' + (filtered.length ? '开始复习 ' + filtered.length + ' 张' : '此技能暂无到期') + '</button>' +
+      extraFilters +
+      '<button class="btn block mt-16" data-start-review ' + (filtered.length ? '' : 'disabled') + '>' + (filtered.length ? '开始复习 ' + filtered.length + ' 张' : '当前筛选暂无到期') + '</button>' +
       '<div class="tip mt-12"><span class="ic">🧠</span><span>每答完一张卡，你会看到自动建议的记忆评分（Again/Hard/Good/Easy）和预计间隔，可以手动修正。答错会缩短间隔并给解释，不会扣血。</span></div>' +
       mistakesCard() +
       '<div class="card mt-16"><div class="card-title mb-8">未来 7 天到期预测</div>' + fcBars + '</div>' +
@@ -210,7 +268,7 @@
       var res = rq.feedback;
       var suggested = res.suggested;
       var preview = F.preview(card, Date.now());
-      html += '<div class="feedback ' + (res.correct ? 'ok' : 'no') + '">' +
+      html += '<div aria-live="polite" class="feedback ' + (res.correct ? 'ok' : 'no') + '">' +
         '<h4>' + (res.correct ? '✅ 答对了' : '❌ 答错了') + (res.hints ? '（用了提示）' : '') + '</h4>' +
         (res.explain ? '<p>' + h(res.explain) + '</p>' : '') +
         (!res.correct ? '<div class="answer">正确答案：' + h(res.answer) + '</div>' : '') +

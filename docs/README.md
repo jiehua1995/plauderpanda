@@ -5,9 +5,9 @@
 | 文档 | 内容 |
 | :--- | :--- |
 | [TECHNICAL.md](TECHNICAL.md) | 技术架构、状态模型、内容管线、从源码构建、离线与语音说明、已知限制 |
-| [TEST_REPORT.md](TEST_REPORT.md) | 1.2.0 实际测试结果、测试环境、证据与明确未验证项目 |
-| [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | 极简柔和拟态设计系统、液态交互与流体云、颜色/字体令牌、角色与组件规范、无障碍 |
-| [CURRICULUM.md](CURRICULUM.md) | 分级覆盖率、140 课清单、语法/随堂小测/对话/生活指南/模拟卷清单与内容差距 |
+| [TEST_REPORT.md](TEST_REPORT.md) | 1.3.0 实际测试结果、测试环境、证据与明确未验证项目 |
+| [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | 极简柔和拟态设计系统、液态交互与流体云、颜色/字体令牌、角色与组件规范、无障碍与平板适配 |
+| [CURRICULUM.md](CURRICULUM.md) | 分级覆盖率、160 课清单（含 A2/B1 已开放单元）、语法/随堂小测/对话/生活指南/模拟卷清单与内容差距 |
 | [ROADMAP.md](ROADMAP.md) | 后续版本路线图（内容补齐、A2 内容包、引擎演进） |
 | [ATTRIBUTION.md](ATTRIBUTION.md) | 开源组件、参考来源、原创内容与未导入资源说明 |
 | [LICENSES/ORIGINAL-CONTENT.md](LICENSES/ORIGINAL-CONTENT.md) | 原创课程、美术与内容的许可边界 |

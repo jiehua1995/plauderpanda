@@ -16,6 +16,7 @@
   var mounted = false;
   var pendingRecord = false;
   var recTimer = null;
+  var compareTimer = null;
   var MAX_REC_MS = 30000;
 
   function bridge() {
@@ -114,6 +115,7 @@
         '<div class="row wrap mt-8">' +
           (!r.recording ? '<button class="btn small" data-rec-start>' + (r.has ? '重新录音' : '开始录音') + '</button>' : '<button class="btn small orange" data-rec-stop>停止录音</button>') +
           (r.has && !r.recording && !r.playing ? '<button class="btn small secondary" data-rec-play>回放我的录音</button>' : '') +
+          (r.has && !r.recording && !r.playing ? '<button class="btn small" data-rec-compare>对比听：示范 → 我的录音</button>' : '') +
           (r.playing ? '<button class="btn small secondary" data-rec-stop-play>停止回放</button>' : '') +
           (r.has && !r.recording ? '<button class="btn small ghost" style="color:var(--rose-deep)" data-rec-del>删除录音</button>' : '') +
         '</div>' +
@@ -208,7 +210,7 @@
           '</div>';
         if (answered) {
           var ok = quiz.selected === quiz.side;
-          pairCard += '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' +
+          pairCard += '<div aria-live="polite" class="feedback ' + (ok ? 'ok' : 'no') + '">' +
             '<h4>' + (ok ? '✅ 听对了！' : '❌ 再听一遍') + '</h4>' +
             '<p>正确答案：<b class="de">' + h(item.de) + '</b> ' + h(item.ipa) + ' — ' + h(item.zh) + '</p>' +
             '<p style="margin-top:4px">' + h(item.ex) + ' — ' + h(item.exZh) + '</p>' +
@@ -220,7 +222,7 @@
         body = '<div class="section-head"><h2>最小对立词听辨</h2><span class="faint">' + g.pairs.length + ' 组</span></div>' + pairCard;
       }
 
-      var tip = '<div class="tip mt-12"><span class="ic">🗣️</span><span>示范发音优先使用随应用打包的内置离线语音（不依赖手机语音包），可慢速跟读；录音回放只给你自己对比参考，不做自动发音评分，也不等同于真人教师纠音。</span></div>';
+      var tip = '<div class="tip mt-12"><span class="ic">🗣️</span><span>示范发音优先使用随应用打包的内置离线语音（不依赖手机语音包），可慢速跟读；录完后可用“对比听：示范 → 我的录音”连续对比，并自查长短音、重音和语调是否接近示范。录音只给你自己参考，不做自动发音评分，也不等同于真人教师纠音。</span></div>';
 
       return head + groupChips + infoCard + body + renderRecordingCard() + tip;
     },
@@ -286,6 +288,21 @@
       if (stopBtn) stopBtn.addEventListener('click', stopRecord);
       var playRecBtn = root.querySelector('[data-rec-play]');
       if (playRecBtn) playRecBtn.addEventListener('click', playRecord);
+      var compareBtn = root.querySelector('[data-rec-compare]');
+      if (compareBtn) compareBtn.addEventListener('click', function () {
+        var target = currentTarget();
+        if (!target.de) return;
+        clearTimeout(compareTimer);
+        var b = bridge();
+        try { if (b && b.stopPlayback) b.stopPlayback(); } catch (e) {}
+        cur.rec.playing = false;
+        PP.audio.speak(target.de);
+        PP.ui.toast('先听示范，随后播放你的录音');
+        compareTimer = setTimeout(function () {
+          if (mounted && cur.rec.has && !cur.rec.recording) playRecord();
+        }, 1900);
+        refreshHere();
+      });
       var stopPlayBtn = root.querySelector('[data-rec-stop-play]');
       if (stopPlayBtn) stopPlayBtn.addEventListener('click', function () {
         var b = bridge();
@@ -315,6 +332,7 @@
     unmount: function () {
       mounted = false;
       stopTimer();
+      clearTimeout(compareTimer);
       pendingRecord = false;
       var b = bridge();
       try {

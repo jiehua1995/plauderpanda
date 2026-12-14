@@ -62,10 +62,9 @@
     },
     {
       id: 'university', name: '大学与公共论坛', nameDe: 'Universität', emoji: '🎓',
-      x: 88, y: 18, lessonUnit: null,
-      theme: 'B1 以上的学术讨论、新闻与修辞。内容仍在制作中，暂不开放，避免用空课程冒充完成。',
-      requires: null,
-      locked: true,
+      x: 88, y: 18, lessonUnit: 'B1-U01',
+      theme: 'B1 阶段的经历叙述、观点表达、新闻阅读与社会讨论；学完 A2 后开放。',
+      requires: { unit: 'A2-U02' },
       npcs: []
     }
   ];
@@ -107,6 +106,7 @@
   C.achievement({ id: 'ach.momo', title: '听力小鼠', desc: '完成莫莫的听力游戏', icon: 'momo', xp: 40, coins: 20, condition: { type: 'quest', id: 'quest.momo' } });
   C.achievement({ id: 'ach.unit-01', title: '认识彼此', desc: '完成 A1 第一单元', icon: 'unit', xp: 50, coins: 25, condition: { type: 'unit', id: 'A1-U01' } });
   C.achievement({ id: 'ach.a1', title: 'A1 通关', desc: '完成 A1 全部十个单元', icon: 'a1', xp: 150, coins: 80, condition: { type: 'unit', id: 'A1-U10' } });
+  C.achievement({ id: 'ach.b1', title: '能说会道', desc: '完成 B1 全部两个单元', icon: 'unit', xp: 180, coins: 90, condition: { type: 'unit', id: 'B1-U02' } });
   C.achievement({ id: 'ach.dialogue-bakery', title: '两个不是十个', desc: '完成面包店情景对话', icon: 'bakery', xp: 30, coins: 15, condition: { type: 'dialogue', id: 'd.bakery' } });
   C.achievement({ id: 'ach.dialogue-doctor', title: '说清楚哪里疼', desc: '完成看医生对话', icon: 'doctor', xp: 30, coins: 15, condition: { type: 'dialogue', id: 'd.doctor' } });
 

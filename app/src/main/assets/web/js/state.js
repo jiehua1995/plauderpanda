@@ -5,7 +5,7 @@
 
   var STORAGE_KEY = 'plauderpanda.state.v1';
   var SCHEMA_VERSION = 1;
-  var CONTENT_VERSION = (window.PP_CONTENT && window.PP_CONTENT.version) || '1.6.0';
+  var CONTENT_VERSION = (window.PP_CONTENT && window.PP_CONTENT.version) || '1.7.0';
   var native = null;
 
   function bridge() {
@@ -37,7 +37,8 @@
         showChinese: true,
         desiredRetention: 0.90,
         speechRate: 0.9,
-        lastSeenRelease: null
+        lastSeenRelease: null,
+        examDate: null
       },
       progress: {
         lessons: {},

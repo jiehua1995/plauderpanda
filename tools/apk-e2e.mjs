@@ -344,11 +344,17 @@ const statsInfo = await cdp.eval(`(async () => {
     forecast: document.querySelectorAll('[data-forecast] .fc-col').length,
     skills: document.querySelectorAll('.skill-row').length,
     summary: text.includes('累计学习时长') && text.includes('首答正确率'),
-    mistakes: text.includes('薄弱点与错题')
+    mistakes: text.includes('薄弱点与错题'),
+    weekly: !!document.querySelector('[data-weekly-report]'),
+    plan: !!document.querySelector('[data-exam-plan]') && !!document.querySelector('[data-exam-date]'),
+    weeklyText: text.includes('本周学习周报'),
+    planText: text.includes('考试日期计划')
   };
 })()`);
 check(statsInfo.title === '学习统计' && statsInfo.heat === 84 && statsInfo.forecast === 7 && statsInfo.skills === 5 && statsInfo.summary && statsInfo.mistakes,
   'Android WebView 中学习统计渲染：12 周热力图、7 天到期预测与 5 个技能方向');
+check(statsInfo.weekly && statsInfo.plan && statsInfo.weeklyText && statsInfo.planText,
+  'Android WebView 中学习统计含本周学习周报与考试日期计划');
 await cdp.screenshot(path.join(shots, 'apk-15-stats.png'));
 
 const reviewInfo = await cdp.eval(`(async () => {
@@ -365,8 +371,8 @@ const reviewInfo = await cdp.eval(`(async () => {
     note: text.includes('已通过自动校验') && text.includes('官方公开门户') && text.includes('数据来源与校验原则')
   };
 })()`);
-check(reviewInfo.title === '内容来源与校验' && reviewInfo.total === '1330' && reviewInfo.auto === '1330' && reviewInfo.reviewed === '0' && reviewInfo.kinds === 9 && reviewInfo.sources === 9 && reviewInfo.note,
-  'Android WebView 中内容来源与校验页正常渲染（1330 条 / 已自动校验 1330 / 9 类来源依据）');
+check(reviewInfo.title === '内容来源与校验' && reviewInfo.total === '1468' && reviewInfo.auto === '1468' && reviewInfo.reviewed === '0' && reviewInfo.kinds === 9 && reviewInfo.sources === 9 && reviewInfo.note,
+  'Android WebView 中内容来源与校验页正常渲染（1468 条 / 已自动校验 1468 / 9 类来源依据）');
 await cdp.screenshot(path.join(shots, 'apk-16-review-status.png'));
 
 const a2Info = await cdp.eval(`(async () => {
@@ -384,6 +390,22 @@ const a2Info = await cdp.eval(`(async () => {
 check(a2Info.cards === 2 && a2Info.rows === 20 && a2Info.hasTitle, 'Android WebView 中 A2 目录显示 2 个单元 20 课');
 await cdp.screenshot(path.join(shots, 'apk-19-catalog-a2.png'));
 
+const b1Info = await cdp.eval(`(async () => {
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const tab = Array.from(document.querySelectorAll('[data-level]')).find(b => b.getAttribute('data-level') === 'B1');
+  if (tab) tab.click(); await sleep(700);
+  const text = document.body.innerText;
+  return {
+    cards: document.querySelectorAll('.unit-card').length,
+    rows: document.querySelectorAll('.lesson-row').length,
+    locked: document.querySelectorAll('.lesson-row.locked').length,
+    hasTitle: text.includes('表达经历') && text.includes('表达观点') && text.includes('B1 共 2 个单元 20 课')
+  };
+})()`);
+check(b1Info.cards === 2 && b1Info.rows === 20 && b1Info.locked === 20 && b1Info.hasTitle,
+  'Android WebView 中 B1 目录显示 2 个单元 20 课（未完成 A2 时锁定）');
+await cdp.screenshot(path.join(shots, 'apk-22-catalog-b1.png'));
+
 const examCInfo = await cdp.eval(`(async () => {
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   location.hash = '#/exam'; await sleep(700);
@@ -400,13 +422,14 @@ const examCInfo = await cdp.eval(`(async () => {
   return {
     cards: cards,
     hasC: listText.includes('A1 模拟卷 C'),
+    hasB1: listText.includes('B1 模拟卷 A'),
     title: (document.querySelector('.lesson-top b') || {}).textContent || '',
     writes: document.querySelectorAll('[data-text^="schreiben:"]').length,
     hintsOk: hints.includes('名词首字母要大写') && hints.includes('Apfel') && hints.includes('标点符号前面不要留空格')
   };
 })()`);
-check(examCInfo.cards === 3 && examCInfo.hasC && examCInfo.title === 'A1 模拟卷 C' && examCInfo.writes === 2 && examCInfo.hintsOk,
-  'Android WebView 中考试中心 3 套模拟卷（含模拟卷 C）与写作规则提示可用');
+check(examCInfo.cards === 4 && examCInfo.hasC && examCInfo.hasB1 && examCInfo.title === 'A1 模拟卷 C' && examCInfo.writes === 2 && examCInfo.hintsOk,
+  'Android WebView 中考试中心 4 套模拟卷（含 A1 模拟卷 C、B1 模拟卷 A）与写作规则提示可用');
 await cdp.screenshot(path.join(shots, 'apk-17-exam-c.png'));
 
 const featureInfo = await cdp.eval(`(async () => {
@@ -461,9 +484,9 @@ const updateInfo = await cdp.eval(`(async () => {
   const pageText = document.body.innerText;
   const cards = document.querySelectorAll('[data-release]').length;
   const hasShow = !!document.querySelector('[data-show-current]');
-  PP.state.update(s => { s.profile.lastSeenRelease = '1.1.0'; }, true);
+  PP.state.update(s => { s.profile.lastSeenRelease = '1.2.0'; }, true);
   PP.updates.showPending(); await sleep(600);
-  const sheet = document.querySelector('[data-update-sheet="1.2.0"]');
+  const sheet = document.querySelector('[data-update-sheet="1.3.0"]');
   const sheetText = sheet ? sheet.innerText : '';
   const ok = document.querySelector('[data-update-ok]');
   if (ok) ok.click(); await sleep(300);
@@ -471,14 +494,14 @@ const updateInfo = await cdp.eval(`(async () => {
     title: (document.querySelector('.topbar h1') || {}).textContent || '',
     cards: cards,
     hasShow: hasShow,
-    hasText: pageText.includes('1.2.0') && pageText.includes('内置离线语音'),
-    sheetOk: !!sheet && sheetText.includes('内置离线语音') && sheetText.includes('知道了'),
+    hasText: pageText.includes('1.3.0') && pageText.includes('B1'),
+    sheetOk: !!sheet && sheetText.includes('B1') && sheetText.includes('知道了'),
     closed: !document.querySelector('[data-update-sheet]'),
     seen: PP.state.get().profile.lastSeenRelease
   };
 })()`);
-check(updateInfo.title === '更新记录' && updateInfo.cards >= 9 && updateInfo.hasShow && updateInfo.hasText && updateInfo.sheetOk && updateInfo.closed && updateInfo.seen === '1.2.0',
-  'Android WebView 中更新记录页与升级后更新提示可用（' + updateInfo.cards + ' 个版本，关闭后记录已读 1.2.0）');
+check(updateInfo.title === '更新记录' && updateInfo.cards >= 10 && updateInfo.hasShow && updateInfo.hasText && updateInfo.sheetOk && updateInfo.closed && updateInfo.seen === '1.3.0',
+  'Android WebView 中更新记录页与升级后更新提示可用（' + updateInfo.cards + ' 个版本，关闭后记录已读 1.3.0）');
 await cdp.screenshot(path.join(shots, 'apk-18-updates.png'));
 
 const perms = adbRun(['shell', 'dumpsys', 'package', pkg]).split('\n').filter(l => l.includes('android.permission'));

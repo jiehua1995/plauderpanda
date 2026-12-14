@@ -31,6 +31,7 @@
         return d && ((d.seconds || 0) > 0 || (d.answers || 0) > 0);
       }).length;
       var earned = Object.keys(st.game.achievements || {}).length;
+      var wr = A.weeklyReport(st, now);
 
       var header = ui.topbar({ title: '学习统计', sub: '过去 12 周 · 到期预测 · 技能方向', back: true });
 
@@ -101,6 +102,46 @@
           '</div>' +
         '</div>';
 
+      var weeklyCard = '<div class="section-head"><h2>本周学习周报</h2><span class="faint">最近 7 天</span></div>' +
+        '<div class="card" data-weekly-report>' +
+          '<div class="stat-grid">' +
+            '<div class="stat-box"><b>' + wr.activeDays + ' / ' + wr.days + '</b><span>活跃天数</span></div>' +
+            '<div class="stat-box"><b>' + h(fmtDuration(wr.seconds)) + '</b><span>本周学习时长</span></div>' +
+            '<div class="stat-box"><b>' + wr.answers + '</b><span>本周作答</span></div>' +
+            '<div class="stat-box"><b>' + (wr.accuracy === null ? '—' : wr.accuracy + '%') + '</b><span>本周首答正确率</span></div>' +
+            '<div class="stat-box"><b>' + wr.newCards + '</b><span>本周新学卡片</span></div>' +
+            '<div class="stat-box"><b>' + wr.xp + '</b><span>本周获得 XP</span></div>' +
+          '</div>' +
+          '<p class="faint mt-8">与上周相比：' + (wr.deltaMinutes === null ? '—' : (wr.deltaMinutes >= 0 ? '+' : '') + wr.deltaMinutes + ' 分钟') +
+            '。周报只统计本机学习记录，用来观察节奏，不做排名或惩罚。</p>' +
+        '</div>';
+
+      var examDate = st.profile.examDate || '';
+      var examPlanHtml = '';
+      if (examDate) {
+        var exDay = new Date(examDate + 'T00:00:00');
+        var daysLeft = Math.ceil((exDay.getTime() - new Date(now).setHours(0, 0, 0, 0)) / 86400000);
+        var dueNow = ov.dueNow;
+        examPlanHtml = daysLeft >= 0
+          ? '<div class="row wrap mt-8" style="gap:6px"><span class="chip green" data-exam-days>' + daysLeft + ' 天后考试</span>' +
+            '<span class="chip orange">当前到期 ' + dueNow + ' 张</span>' +
+            '<span class="chip blue">建议每天：到期复习 + 1 节新课</span></div>' +
+            '<p class="faint mt-8">考前 7 天建议每天完成到期复习并做一套模拟卷；本计划只保存在本机，不联网、不上传。</p>'
+          : '<div class="row wrap mt-8" style="gap:6px"><span class="chip">考试日期 ' + h(examDate) + ' 已过去</span></div>';
+      } else {
+        examPlanHtml = '<p class="faint mt-8">设置一个目标考试日期，这里会显示倒计时与每日建议；留空则不设置计划。</p>';
+      }
+      var examPlanCard = '<div class="section-head"><h2>考试日期计划</h2><span class="faint">仅存本机</span></div>' +
+        '<div class="card" data-exam-plan>' +
+          '<div class="row wrap" style="gap:8px;align-items:center">' +
+            '<label class="faint" for="exam-date-input">目标考试日期</label>' +
+            '<input id="exam-date-input" class="answer-input" type="date" data-exam-date value="' + h(examDate) + '" aria-label="目标考试日期" style="max-width:190px">' +
+            (examDate ? '<button class="btn small secondary" data-exam-clear>清除计划</button>' : '') +
+          '</div>' +
+          examPlanHtml +
+          '<div class="row wrap mt-8"><a class="btn small' + (ov.dueNow > 0 ? '' : ' secondary') + '" href="#/review">去复习</a><a class="btn small secondary" href="#/exam">做模拟卷</a></div>' +
+        '</div>';
+
       var skillRows = skills.map(function (s) {
         var info = S.DIRS[s.dir] || { label: s.dir, icon: '•' };
         var meta = s.total + ' 张卡 · 已掌握 ' + s.mastered +
@@ -136,8 +177,27 @@
             : '<p class="faint mt-8">还没有待巩固的错题；课程、词库或复习中答错的词汇题会自动收集到这里。</p>') +
         '</div>';
 
-      return header + summary + heatCard + forecastCard + skillCard + mistakeCard +
+      return header + summary + weeklyCard + examPlanCard + heatCard + forecastCard + skillCard + mistakeCard +
         '<div class="tip mt-12"><span class="ic">📊</span><span>统计全部来自本机学习记录，不上传、不联网；完成课程或复习后回到这里即可看到最新变化。</span></div>';
+    },
+    mount: function (root) {
+      var dateInput = root.querySelector('[data-exam-date]');
+      if (dateInput) {
+        dateInput.addEventListener('change', function () {
+          var v = dateInput.value || null;
+          PP.state.update(function (s) { s.profile.examDate = v; }, true);
+          PP.ui.toast(v ? '已保存考试日期计划' : '已清除考试日期计划');
+          PP.refresh();
+        });
+      }
+      var clearBtn = root.querySelector('[data-exam-clear]');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          PP.state.update(function (s) { s.profile.examDate = null; }, true);
+          PP.ui.toast('已清除考试日期计划');
+          PP.refresh();
+        });
+      }
     }
   });
 })();
