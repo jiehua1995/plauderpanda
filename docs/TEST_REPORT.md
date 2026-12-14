@@ -1,7 +1,7 @@
 # TEST REPORT · 功能测试与安装测试报告
 
 测试日期：2026-12-14（Asia/Shanghai）
-被测版本：Plauderpanda 1.0.7（versionCode 8，内容版本 1.3.0，算法版本 fsrs-5.1.0-js）
+被测版本：Plauderpanda 1.0.8（versionCode 9，内容版本 1.4.0，算法版本 fsrs-5.1.0-js）
 结论摘要：**自动化与模拟器验证全部通过；未在真实物理设备、Android 8 真机和 TalkBack 下完成人工验证**（详见 §6）。不虚报未执行的项目。
 
 ## 1. 测试环境
@@ -15,30 +15,31 @@
 | Node / Python | Node v22.20.0 / Python 3.13（venv 内 fsrs 5.1.0） |
 | 浏览器（Web E2E） | Microsoft Edge headless（Chromium），视口 390×844 @2x |
 | 模拟器（APK 验证） | Android 13（API 33）`google_apis;x86_64`，Pixel 5 配置文件，1080×2340，无窗口模式，项目内 AVD `pp_api33` |
-| 被测 APK | `Plauderpanda.apk`（release 1.0.7，测试签名）与 `app-debug.apk`（同源代码，仅 debuggable 与 `.debug` 后缀不同） |
+| 被测 APK | `Plauderpanda.apk`（release 1.0.8，测试签名）与 `app-debug.apk`（同源代码，仅 debuggable 与 `.debug` 后缀不同） |
 
 ## 2. 结果总览
 
 | 测试套件 | 命令 | 结果 | 证据 |
 |---|---|---|---|
-| 内容校验与构建 | `node tools/build-content.mjs` | **通过**：0 错误，26 警告（非阻断：18 个数词缺例句、8 个代词/功能词无图义） | `docs/content-stats.json` |
-| 单元测试 | `node tools/test-unit.mjs` | **通过**：51 / 51 | `docs/unit-test-report.json` |
+| 内容校验与构建 | `node tools/build-content.mjs` | **通过**：0 错误，8 警告（非阻断：8 个代词/功能词无图义；数词缺例句已补齐） | `docs/content-stats.json` |
+| 单元测试 | `node tools/test-unit.mjs` | **通过**：54 / 54 | `docs/unit-test-report.json` |
 | FSRS 对齐 | `node tools/test-fsrs.mjs`（对照 py-fsrs 5.1.0） | **通过**：7 场景 50 步全部一致 | `docs/fsrs-test-report.json`、`tools/fixtures/fsrs_vectors.json` |
-| Web 端到端 | `node tools/e2e.mjs`（Edge headless） | **通过**：87 / 87，控制台错误 0 | `docs/e2e-report.json`、`docs/screenshots/01–23-*.png`、`13b–13n-*.png`、`15b-*.png` |
+| Web 端到端 | `node tools/e2e.mjs`（Edge headless） | **通过**：93 / 93，控制台错误 0 | `docs/e2e-report.json`、`docs/screenshots/01–23-*.png`、`05-lesson-word*.png`、`13b–13n-*.png`、`15b-*.png` |
 | APK 构建与签名 | `gradlew :app:assembleRelease` + `apksigner verify` | **通过** | §4 |
-| APK WebView 端到端 | `node tools/apk-e2e.mjs`（Debug APK，真实 WebView CDP） | **通过**：25 / 25 | `docs/apk-e2e-report.json`、`docs/screenshots/apk-08–18-*.png` |
+| APK WebView 端到端 | `node tools/apk-e2e.mjs`（Debug APK，真实 WebView CDP） | **通过**：26 / 26 | `docs/apk-e2e-report.json`、`docs/screenshots/apk-08–18-*.png` |
 | Release APK 安装 / 启动 / 离线 / 重启 | `adb install` + `am start` + 飞行模式点测 | **通过**（Android 13 模拟器） | `docs/screenshots/apk-release-*.png` |
 
 ## 3. 自动化测试明细
 
 ### 3.1 内容校验（`tools/build-content.mjs`）
 - 120 课（L0 20 + A1 100）均有目标、词汇、讲解卡与至少 1 道练习；所有选择题/听力/冠词/完形题的答案均在选项中；所有输入题标准答案可判为正确；对话分支节点全部可达；漫画、语法、生活指南、考试、成就、区域、物品、词库与发音组引用完整（发音组校验 id/标题/说明/示意图文件存在，练习组校验最小对立词字段与例句，词对 A/B 不相同）。
-- 统计（1.0.7）：120 课 / 11 单元 / **982 词义** / **964 条例句** / 264 道手写练习 / **12 个主题词库（271 个拓展词，与主线课程无重叠）** / **6 个发音组（28 组最小对立词 + 5 句跟读）** / **18 段对话（134 节点）** / 6 篇漫画（18 格）/ **37 条语法** / **26 个生活主题** / **3 套模拟卷（60 客观题）** / 17 个成就 / 9 个区域 / 4 个 NPC / 41 句应急德语 / 13 件物品 / **内容来源与校验登记 1210 条（auto 1210、reviewed 0、retired 0）** / 更新记录 5 条（1.0.3–1.0.7）。
+- 统计（1.0.8）：120 课 / 11 单元 / **982 词义** / **982 条例句** / 264 道手写练习 / **12 个主题词库（271 个拓展词，与主线课程无重叠）** / **6 个发音组（28 组最小对立词 + 5 句跟读）** / **18 段对话（134 节点）** / 6 篇漫画（18 格）/ **37 条语法** / **26 个生活主题** / **3 套模拟卷（60 客观题）** / 17 个成就 / 9 个区域 / 4 个 NPC / 41 句应急德语 / 13 件物品 / **内容来源与校验登记 1210 条（auto 1210、reviewed 0、retired 0）** / 更新记录 6 条（1.0.3–1.0.8）。
+- 词条与例句校验：982 个词义全部有例句与中文翻译；数词 0–20 补齐情景例句；每个词都能高亮例句中的目标词形并生成语境完形题（单元测试逐词验证）。
 - 来源与校验校验：缺少 `PP_CONTENT.review`、`defaultStatus` 非法、登记键不是合法的 `kind:id`、引用的条目不存在、状态非法、`reviewed` 缺少 `reviewer` 或 `reviewedAt` 均报错；`retired` 缺少 `retiredAt` 给出警告；当前 1210 条全部为 `auto`。
-- 更新记录校验：缺少 `C.releases`/字段/条目、版本重复、`releaseInfo.fallbackVersion` 与最新记录不一致、`repoUrl` 不是 `https://github.com/` 链接均报错；当前 5 条记录（1.0.3–1.0.7）通过。
-- 警告 26 条均为非阻断：数词缺例句（18 条）、个别代词与前缀词没有 emoji 图义（8 条）。不影响功能，已记入后续内容修订。
+- 更新记录校验：缺少 `C.releases`/字段/条目、版本重复、`releaseInfo.fallbackVersion` 与最新记录不一致、`repoUrl` 不是 `https://github.com/` 链接均报错；当前 6 条记录（1.0.3–1.0.8）通过。
+- 警告 8 条均为非阻断：个别代词与前缀词没有 emoji 图义（8 条）；1.0.8 已补齐 18 个数词例句，相关警告消除。
 
-### 3.2 单元测试（51 项，全部通过）
+### 3.2 单元测试（54 项，全部通过）
 原有覆盖：NFC/空白规范化、大小写与标点容错、同义表达、各题型判分；FSRS 四档间隔单调性（1 分钟 / 6 分钟 / 10 分钟 / ≥16 天）、Again 进入重学并记 lapses、评分手动覆盖、每日队列相邻不同词、到期计数、按方向独立掌握度；全部 120 课步骤生成与每道题正确/错误判定；完成一课发奖/建卡/记日志/成就、重玩不重复发奖；备份 JSON 往返、拒绝更高 schema、缺字段补默认；单元顺序解锁、区域锁定（“大学与公共论坛”始终锁定）、任务/对话/成就奖励幂等；导出结构包含 schema/内容版本/算法版本。
 
 1.0.1 新增 5 项（[G] 词汇专项）：
@@ -69,10 +70,15 @@
 - [L] 写作规则辅助（4 项）：空输入与词数不足提示；双空格/标点前空格/句末缺标点；名词首字母大写与冠词性/格不匹配（`ein Lampe`、`eine Buch`）识别且正确句不误报；书信称呼/结尾提示与完整文本无问题，`summaryText` 明确“不是自动评分”。
 - [M] A1 内容补强（5 项）：总词条 982 且新增名词/动词/形容词均有例句与释义；语法 37 条且新增 8 条含讲解与德中例句；对话 18 段，新增银行/旅馆/租房节点与选项引用完整（允许以 `done` 结尾）；生活指南 26 主题且新增 3 主题带官方来源与常用句；模拟卷 3 套，模拟卷 C 含阅读/听力/写作/口语且 3 套共 60 道客观题。
 
-1.0.7 新增 3 项（[N] 更新提示与更新记录）：
-- 更新记录结构完整：内容版本 1.3.0、`releases` ≥4 条且字段与条目完整、版本不重复、最新为 1.0.7（最早 1.0.3）、`fallbackVersion` 1.0.7、`repoUrl` 为 GitHub 链接、当前版本卡片带“当前版本”标记。
-- 更新提示逻辑：未完成引导不提示；已引导且 `lastSeenRelease` 为空或落后于当前版本（如 1.0.6）时提示当前版本；`markSeen()` 写入 1.0.7 后不再提示；旧备份缺 `lastSeenRelease` 自动补齐为 null 并触发升级提示。
-- 更新记录页与外部链接工具：卡片 HTML 含 `data-release="1.0.7"` 与更新内容；`notesHtml` 输出列表；`releasesUrl` 含 `/releases`；`openExternal` 仅允许 `https://`，空链接返回 false。
+1.0.7 新增 3 项、1.0.8 更新版本断言（[N] 更新提示与更新记录）：
+- 更新记录结构完整：内容版本 1.4.0、`releases` ≥5 条且字段与条目完整、版本不重复、最新为 1.0.8（最早 1.0.3）、`fallbackVersion` 1.0.8、`repoUrl` 为 GitHub 链接、当前版本卡片带“当前版本”标记。
+- 更新提示逻辑：未完成引导不提示；已引导且 `lastSeenRelease` 为空或落后于当前版本（如 1.0.7）时提示当前版本；`markSeen()` 写入 1.0.8 后不再提示；旧备份缺 `lastSeenRelease` 自动补齐为 null 并触发升级提示。
+- 更新记录页与外部链接工具：卡片 HTML 含 `data-release="1.0.8"` 与更新内容；`notesHtml` 输出列表；`releasesUrl` 含 `/releases`；`openExternal` 仅允许 `https://`，空链接返回 false。
+
+1.0.8 新增 3 项（[O] 百词斩式词卡与情景用法）：
+- 982 个词义（982 条词条）全部有例句与中文翻译（含补齐的数词 0–20）；每个词都能通过 `exampleParts` 高亮例句目标词形（切分还原原句一致）并生成 `dir: context` 的语境完形题，答案在选项中。
+- 猜词义选项：对全部 982 个词义调用 `wordGuessOptions`，均返回 4 个互不重复的中文选项且包含正确释义；空词返回空数组。
+- 词卡自评：`assessWord` 三档分别映射 Again / Hard / Good 并写入该词在本课涉及的技能卡片（记日志 `source: self-assess`、不增加 `today.answers`）；“记住了”不插入加练题，“有点模糊/不认识”在词卡后立即插入一道同词 `context` 加练题并带对应提示语；“不认识”记一次遗忘；重复自评幂等（不重复评分/插入）；新卡初始到期时间 不认识 < 有点模糊 < 记住了。
 
 开发期间由测试发现并修复的真实缺陷：
 1. 状态恢复时 `deepMergeDefaults` 对 `null` 默认值抛错，导致重启后进度被重置为默认（**严重**，已修复并有回归测试）。
@@ -88,6 +94,7 @@
 11. 1.0.6 开发中：`state.migrate()` 读取旧备份后未把 `contentVersion` 同步到当前内容版本（已修正为合并后写入当前 `CONTENT_VERSION`）；`g.konjunktionen` 初版缺少德中对照例句（已补齐）；`d.bank` 结尾以 `next: 'done'` 表示结束，单元测试最初误判为缺失节点（已按对话引擎约定允许 `done`）。
 12. 测试工具 1.0.6：APK E2E 在模拟器刚启动后首次读取路由时，WebView 冷启动尚未完成导致偶发误报“首次启动进入引导页”（已增加最多 10 秒的路由轮询）；模拟卷 C 用例最初在离开考试列表后才统计卡片数导致 cards=0（已改为离开前采集）；一次模拟器无窗口渲染下 `Page.captureScreenshot` 超时（重跑即通过，属模拟器性能波动，未发现应用崩溃）。
 13. 测试工具 1.0.7：APK E2E 强杀重启后等待 WebView 冷启动时偶发 `PP is not defined`（已增加最多 12 秒的就绪轮询）；来源校验页首版行布局中标题与数量挤在同一行（已补充图标定宽与标题/数量分行样式，并在 release APK 上复验截图）。
+14. 1.0.8 开发中：`blankExample` 原先只按词条原形匹配例句，导致动词变位（wohnen → wohne）、名词复数/变音（Jahr → Jahre、Hand → Hände）、形容词词尾（stark → starke）、可分动词（aufstehen → stehe ... auf）与带省略号/感叹号的短语无法生成语境题或高亮（已改为整词匹配 + 词形还原匹配，982 词全部通过）；5 个名词词条（Anschrift / Wand / Boden / Zeit / Geld）重复携带冠词与复数冠词，词卡标题会显示两次冠词（已统一为不带冠词的词形）；自评最初会计入“今日作答/正确率”，已改为自评只写入 FSRS 调度与日志、不改变答题统计。
 
 ### 3.3 FSRS 对齐测试（50 步全部一致）
 - 使用官方 `py-fsrs 5.1.0`（`enable_fuzzing=False`）生成 7 个场景 50 次复习：学习步骤 Again/Hard/Good/Easy 混合、全 Good 跨欧洲夏令时切换点、Again/Hard 混合、四种初始评分各自独立。
@@ -95,25 +102,25 @@
 - 额外验证 `suggestRating`：正确无提示 → Good(3)，答错 → Again(1)，用提示 → Hard(2)。
 - 记录算法版本 `fsrs-5.1.0-js` 与参数版本 `py-fsrs-5.1.0` 于卡片与 review log。
 
-### 3.4 Web 端到端（87 项断言，0 失败，0 控制台错误）
-流程：首次启动引导（4 步 + 发音检查）→ 主页 → 课程目录（≥20 课）→ 完成 L0.01（28 步；故意答错一次验证“再试一次”与“重试不重复记录”）→ 结算页奖励与成就 → 刷新后课程/卡片/XP/日志全部保留 → 调整到期时间进入复习（7 张卡，首张手动选 Easy 验证评分修正）→ 复习总结、FSRS 日志含前后状态与算法版本、存在 Review 状态卡片 → **词汇专项**：12 个主题词库可学习、每日新词额度可用、点击词库进入词库课程、按额度截断新词（本组 3 词）、课程显示额度说明、收藏词单入口与标题正确 → **错题本与薄弱点专项**：L0.01 故意答错的题进入错题本（1 道）、薄弱点专项与重练入口渲染、从薄弱点进入错题重练课程、重练换用不同技能方向（recognition → context）、完成重练结算、首答正确的错题移入已攻克（active=0, resolved≥1）、错题本空状态显示 → **发音教室**：6 个发音组渲染、嘴形示意图加载（`naturalWidth > 0`）、最小对立词听辨选择即时反馈、换一组切换词对、切换 ich/ach 组、重音与句调组显示 5 句跟读、桌面预览明确提示本地录音仅 Android 应用内可用 → **学习统计**：12 周热力图 84 格（今天着色，未来格不参与）、7 天到期预测柱状图（今天高亮）、5 个技能方向与薄弱点概览、今天有学习记录并正确着色、“我的”页入口与跳转 → **内容来源与校验、A1 扩充**：“我的”页显示“内容来源与校验”“1210 条已自动校验”与“更新记录”；来源校验页显示 1210 条 / 1210 已自动校验 / 0 来源复核、4 个筛选芯片、9 类内容来源依据与“数据来源与校验原则”；筛选“已复核”为空状态、筛选“已校验”为 9 类；语法工坊 37 条且每条带“已校验”徽标与声明，筛选“已复核”为空、筛选“已校验”为 37 条；生活指南 26 主题（含新增儿童金）且每条带“已校验”徽标，筛选“已复核”为空；新增生活指南详情带已校验徽标、官方来源与常用句 → 词典搜索 Apfel 并查看词卡（苹果、复数 Äpfel）→ **考试中心**：3 套原创模拟卷（含模拟卷 C）且均带“已校验”徽标与来源声明 → A1 模拟卷 A：阅读/听力 20 题全对（100%）、写作输入、交卷、量规自评 25 项后总分 78% 并保存记录 → **模拟卷 C 与写作规则辅助**：可打开、2 道写作输入与规则提示区、20 题 60 个选项；输入 `Hallo Felix , ich habe ein apfel` 正确提示名词大写（Apfel）、标点前空格与词数不足；输入 `Hallo Felix, ich habe ein Lampe.` 正确提示冠词与名词性/格不匹配（die Lampe）→ **更新提示与更新记录**：更新记录页显示 5 个版本、当前版本 1.0.7 标记与 GitHub 发布页入口；手动查看/关闭本次更新提示；模拟从 1.0.6 升级并完整刷新后自动弹出更新提示，未关闭前不提前标记已读，关闭后写入 1.0.7，再次刷新不再弹出 → 地图 9 区域可点击、漫画阅读器、布鲁诺发音任务完成并写入 quests → 购买并摆放竹子盆栽、成就解锁 3 个 → 深色主题生效。
-截图：`docs/screenshots/01-onboarding.png` … `23-home-dark.png`、`13b-vocab.png`、`13c-deck-intro.png`、`13d-mistakes.png`、`13e-mistake-intro.png`、`13f-mistakes-cleared.png`、`13g-pron.png`、`13h-pron-melody.png`、`13i-stats.png`、`13j-review-status.png`、`13k-grammar-draft.png`、`13l-life-kindergeld.png`、`13m-updates.png`、`13n-update-sheet.png`、`15b-write-hints.png`。
+### 3.4 Web 端到端（93 项断言，0 失败，0 控制台错误）
+流程：首次启动引导（4 步 + 发音检查）→ 主页 → 课程目录（≥20 课）→ **百词斩式词卡**：猜词义给出 4 个中文选项并提示先猜，选对后展示高亮目标词的情景用法例句与 3 个自评按钮（不认识 / 有点模糊 / 记住了），自评“不认识”后立刻插入同词语境加练题 → 完成 L0.01（35 步；故意答错一次验证“再试一次”与“重试不重复记录”）→ 结算页奖励与成就 → 刷新后课程/卡片/XP/日志全部保留 → 调整到期时间进入复习（8 张卡，首张手动选 Easy 验证评分修正）→ 复习总结、FSRS 日志含前后状态与算法版本、存在 Review 状态卡片 → **词汇专项**：12 个主题词库可学习、每日新词额度可用、点击词库进入词库课程、按额度截断新词（本组 3 词）、课程显示额度说明、收藏词单入口与标题正确 → **错题本与薄弱点专项**：L0.01 故意答错的题进入错题本（1 道）、薄弱点专项与重练入口渲染、从薄弱点进入错题重练课程、重练换用不同技能方向（recognition → context）、完成重练结算、首答正确的错题移入已攻克（active=0, resolved≥1）、错题本空状态显示 → **发音教室**：6 个发音组渲染、嘴形示意图加载（`naturalWidth > 0`）、最小对立词听辨选择即时反馈、换一组切换词对、切换 ich/ach 组、重音与句调组显示 5 句跟读、桌面预览明确提示本地录音仅 Android 应用内可用 → **学习统计**：12 周热力图 84 格（今天着色，未来格不参与）、7 天到期预测柱状图（今天高亮）、5 个技能方向与薄弱点概览、今天有学习记录并正确着色、“我的”页入口与跳转 → **内容来源与校验、A1 扩充**：“我的”页显示“内容来源与校验”“1210 条已自动校验”与“更新记录”；来源校验页显示 1210 条 / 1210 已自动校验 / 0 来源复核、4 个筛选芯片、9 类内容来源依据与“数据来源与校验原则”；筛选“已复核”为空状态、筛选“已校验”为 9 类；语法工坊 37 条且每条带“已校验”徽标与声明，筛选“已复核”为空、筛选“已校验”为 37 条；生活指南 26 主题（含新增儿童金）且每条带“已校验”徽标，筛选“已复核”为空；新增生活指南详情带已校验徽标、官方来源与常用句 → 词典搜索 Apfel 并查看词卡（苹果、复数 Äpfel）→ **考试中心**：3 套原创模拟卷（含模拟卷 C）且均带“已校验”徽标与来源声明 → A1 模拟卷 A：阅读/听力 20 题全对（100%）、写作输入、交卷、量规自评 25 项后总分 78% 并保存记录 → **模拟卷 C 与写作规则辅助**：可打开、2 道写作输入与规则提示区、20 题 60 个选项；输入 `Hallo Felix , ich habe ein apfel` 正确提示名词大写（Apfel）、标点前空格与词数不足；输入 `Hallo Felix, ich habe ein Lampe.` 正确提示冠词与名词性/格不匹配（die Lampe）→ **更新提示与更新记录**：更新记录页显示 6 个版本、当前版本 1.0.8 标记与 GitHub 发布页入口；手动查看/关闭本次更新提示；模拟从 1.0.7 升级并完整刷新后自动弹出更新提示，未关闭前不提前标记已读，关闭后写入 1.0.8，再次刷新不再弹出 → 地图 9 区域可点击、漫画阅读器、布鲁诺发音任务完成并写入 quests → 购买并摆放竹子盆栽、成就解锁 3 个 → 深色主题生效。
+截图：`docs/screenshots/01-onboarding.png` … `23-home-dark.png`、`05-lesson-word.png`、`05-lesson-word-guess.png`、`13b-vocab.png`、`13c-deck-intro.png`、`13d-mistakes.png`、`13e-mistake-intro.png`、`13f-mistakes-cleared.png`、`13g-pron.png`、`13h-pron-melody.png`、`13i-stats.png`、`13j-review-status.png`、`13k-grammar-draft.png`、`13l-life-kindergeld.png`、`13m-updates.png`、`13n-update-sheet.png`、`15b-write-hints.png`。
 
-### 3.5 APK WebView 端到端（25 项断言，0 失败）
+### 3.5 APK WebView 端到端（26 项断言，0 失败）
 通过 WebView DevTools 协议连接到 Android 13 模拟器内 Debug APK 的真实 WebView（非桌面浏览器）：
-- 原生桥 `PlauderpandaNative` 可用；`appInfo` 返回 `{"versionName":"1.0.7-debug","versionCode":8,"sdk":33,"device":"Google sdk_gphone64_x86_64"}`。
+- 原生桥 `PlauderpandaNative` 可用；`appInfo` 返回 `{"versionName":"1.0.8-debug","versionCode":9,"sdk":33,"device":"Google sdk_gphone64_x86_64"}`。
 - TTS：轮询 `PP.audio.refreshStatus()` 后就绪 `{"ready":true,"german":true,"engine":"com.google.android.tts"}`，调用原生 `speak` 返回 true。
-- 在 WebView 内真实点击完成引导 → 完成 L0.01 全部 28 步 → 原生 `saveState` 写入状态文件（9366 字符，含 L0.01）→ 完成 7 张 FSRS 复习评分。
-- `am force-stop` 强杀后重启：自动回到已引导主页，课程完成数 1、日志 14 条、XP 166、卡片 7 张与强杀前完全一致，读取 `loadError=null`。
+- 在 WebView 内真实点击完成引导 → **词卡先猜词义（4 个中文选项）、情景用法高亮（`.scene-de .hl`）、3 个自评按钮可用；首词自评“不认识”后立即出现同词语境加练题** → 完成 L0.01 全部 35 步 → 原生 `saveState` 写入状态文件（13471 字符，含 L0.01）→ 完成 8 张 FSRS 复习评分。
+- `am force-stop` 强杀后重启：自动回到已引导主页，课程完成数 1、日志 23 条、XP 180、卡片 8 张与强杀前完全一致，读取 `loadError=null`。
 - 地图插画加载成功（`naturalWidth > 0`）、区域列表 18 个可点击节点（列表 + 图钉）。
 - **词汇专项页在 Android WebView 正常渲染：标题“词汇专项”，12 个主题词库**（`apk-12-vocab.png`）。
 - **错题本与薄弱点专项在 Android WebView 正常渲染：标题“错题本”，1 道错题、薄弱点专项与重练按钮**（`apk-13-mistakes.png`）。
 - **发音教室在 Android WebView 正常渲染：标题“发音教室”，6 个发音组，嘴形图加载成功，麦克风权限就绪**（`apk-14-pron.png`）。
-- **原生本地录音与回放可用**：页面点击“开始录音”→ `PP._pronState().rec.recording === true` → 点击“停止录音”→ 本机生成录音文件（实测 41,324 字节）→ 点击“回放我的录音”→ 进入播放状态且 `recordingInfo()` 显示文件存在、大小 > 0。
+- **原生本地录音与回放可用**：页面点击“开始录音”→ `PP._pronState().rec.recording === true` → 点击“停止录音”→ 本机生成录音文件（实测 39,404 字节）→ 点击“回放我的录音”→ 进入播放状态且 `recordingInfo()` 显示文件存在、大小 > 0。
 - **学习统计在 Android WebView 正常渲染：标题“学习统计”，12 周热力图 84 格、7 天到期预测柱、5 个技能方向与薄弱点概览**（`apk-15-stats.png`）。
 - **内容来源与校验页在 Android WebView 正常渲染：标题“内容来源与校验”，1210 条 / 已自动校验 1210 / 来源复核 0、9 类内容均带来源依据与数据来源原则**（`apk-16-review-status.png`）。
 - **考试中心 3 套模拟卷（含模拟卷 C）与写作规则提示可用**：考试列表 3 张卡片且含“A1 模拟卷 C”；打开模拟卷 C 后有 2 个写作输入框，输入 `Hallo Felix , ich habe ein apfel` 实时提示名词大写、标点前空格与词数不足（`apk-17-exam-c.png`）。
-- **更新记录页与升级后更新提示可用**：更新记录页显示 5 个版本与手动查看入口；将 `lastSeenRelease` 设为 1.0.6 后调用 `showPending()` 弹出 1.0.7 更新提示，点击“知道了”后关闭并写入已读 1.0.7（`apk-18-updates.png`）。
+- **更新记录页与升级后更新提示可用**：更新记录页显示 6 个版本与手动查看入口；将 `lastSeenRelease` 设为 1.0.7 后调用 `showPending()` 弹出 1.0.8 更新提示，点击“知道了”后关闭并写入已读 1.0.8（`apk-18-updates.png`）。
 - 权限：`dumpsys package` 仅见 `android.permission.VIBRATE` 与 `android.permission.RECORD_AUDIO`，**无 INTERNET**；重启后应用位于前台。
 
 ## 4. APK 构建、签名与安装测试
@@ -121,13 +128,13 @@
 | 检查项 | 结果 |
 |---|---|
 | 构建命令 | `gradle :app:assembleDebug :app:assembleRelease --no-daemon --offline` → `BUILD_OK` |
-| 产物 | `Plauderpanda.apk`，995,713 字节 |
-| SHA-256 | `66b4a7ce9dbeeeeefb0fb4106caf4a25a62a3cf2dddf9b791505a4867dea0ad5` |
+| 产物 | `Plauderpanda.apk`，1,000,969 字节 |
+| SHA-256 | `dcf7e2b6281fc1a63ffc978430a4b94667c2eceb3a82ce6c99fa34dc1b84ed2c` |
 | 签名 | `apksigner verify --verbose`：**Verifies**，APK Signature Scheme v2 = true；证书 DN `CN=Plauderpanda Dev, OU=Pocket Universe, O=Plauderpanda, L=Shanghai, ST=Shanghai, C=CN`；证书 SHA-256 `2097ac3726fce85b073e772219097161fc769c68114c3bd354085d12f2ce0c33` |
-| 包信息（aapt2） | `org.pocketuniverse.plauderpanda`，versionCode 8，versionName 1.0.7，compileSdk 35，minSdk 26，targetSdk 35，label `熊猫话匣子` |
+| 包信息（aapt2） | `org.pocketuniverse.plauderpanda`，versionCode 9，versionName 1.0.8，compileSdk 35，minSdk 26，targetSdk 35，label `熊猫话匣子` |
 | 权限 | `android.permission.VIBRATE` 与 `android.permission.RECORD_AUDIO`（运行时按需申请）；无 INTERNET、无存储权限（备份通过 SAF 系统选择器） |
-| 安装（Android 13, API 33, x86_64 模拟器） | `adb install` → Success（1.0.4 全新安装；1.0.5 覆盖安装保留数据；1.0.6 由 1.0.5 覆盖安装升级；1.0.7 由 1.0.6 覆盖安装升级成功，versionCode 7 → 8，原有进度与引导状态保留） |
-| 离线环境 | 开启飞行模式：`settings get global airplane_mode_on` 返回 1；`ping 8.8.8.8` 返回 `Network is unreachable`（1.0.7 复验） |
+| 安装（Android 13, API 33, x86_64 模拟器） | `adb install` → Success（1.0.4 全新安装；1.0.5 覆盖安装保留数据；1.0.6 由 1.0.5 覆盖安装升级；1.0.7 由 1.0.6 覆盖安装升级成功，versionCode 7 → 8；1.0.8 由 1.0.7 覆盖安装升级成功，versionCode 8 → 9，原有进度与引导状态保留） |
+| 离线环境 | 开启飞行模式：`settings get global airplane_mode_on` 返回 1（1.0.8 复验）；`ping 8.8.8.8` 返回 `Network is unreachable`（1.0.7 复验） |
 | 首次启动（release，离线） | 冷启动进入引导欢迎页（`apk-release-104-01-launch.png`）；通过 adb 点击依次完成 4 步（主页截图 `apk-release-104-02-home.png`，快捷入口已包含“发音教室”） |
 | 发音教室与权限（release，离线） | 从首页快捷入口进入发音教室（`apk-release-104-03-pron.png`，6 组、嘴形图、最小对立词听辨与跟读录音卡）。首次点击“开始录音”弹出系统权限询问（`apk-release-104-04-mic-permission.png`）：选择“Don't allow”→ toast“未获得麦克风权限，仍可继续听示范与做听辨”，页面保持可学、可做听辨；再次点击并允许“While using the app”→ 立即进入录音状态，显示红点与计时 `00:01`、滚动位置保持不跳回页首（`apk-release-104-05-recording.png`） |
 | 录音 / 回放 / 删除（release，离线） | 点击“停止录音”→ toast“录音已保存到本机”，显示“已有本地录音（567 KB，12月14日 14:14）”与重新录音/回放/删除按钮（`apk-release-104-06-recorded.png`）；点击“回放我的录音”→ 显示“正在回放我的录音…”与“停止回放”（`apk-release-104-07-playing.png`），播放结束自动恢复，点击“停止回放”可立即停止；删除弹出二次确认，确认后显示“还没有录音”与 toast“已删除本机录音” |
@@ -135,8 +142,10 @@
 | 学习统计（release 1.0.5，离线） | 覆盖安装 1.0.5 后从“我的”页看到“学习统计”入口与“完整统计 →”；进入 `#/stats` 渲染汇总卡、12 周热力图（84 格）、7 天到期预测、5 个技能方向与薄弱点概览；空数据状态显示 0 / 0% / 0 分钟与“—”，页面正常无报错（`apk-release-105-01-stats.png`、`apk-release-105-02-stats-lower.png`）。有数据状态（热力图今日着色、到期预测非零柱、技能方向掌握度）由 Debug APK 同源代码真实 WebView E2E（`apk-15-stats.png`）与 Web E2E（`13i-stats.png`）验证；强杀重启后仍进入已引导主页 |
 | 内容补强与审校状态（release 1.0.6，离线） | 飞行模式下由 1.0.5 覆盖安装升级（`versionCode 6 → 7`、`versionName 1.0.6`）成功，原引导状态保留并直接进入主页（`apk-release-106-01-home.png`）。进入“我的”页向下滚动看到“内容审校状态 · 0 条已人工审校 · 1210 条 AI 草稿”（`apk-release-106-02-me.png`、`apk-release-106-03-me-scroll.png`）；进入审校页显示统计卡 1210 / 1210 / 0、提示说明、4 个筛选芯片与 9 类内容明细（`apk-release-106-04-review-status.png`）；点“已审校 0”显示“没有符合条件的条目”空状态（`apk-release-106-05-review-filter-empty.png`）。工具页显示“搜索 982 个德语词条…”、“语法工坊 37 个语法点”、“德国生活指南 26 个主题”（`apk-release-106-06-tools.png`）；考试中心显示 3 套原创模拟卷，均带“未审校”徽标与未审校说明，可见 A1 模拟卷 C（`apk-release-106-07-exam-list.png`）。强杀重启后重新进入主页正常（`apk-release-106-08-relaunch.png`）。模拟卷 C 的写作规则实时提示、审校筛选交互与考试列表徽标数量由 Debug APK 真实 WebView E2E 与 Web E2E 验证 |
 | 更新提示、来源校验与更新记录（release 1.0.7，离线） | 飞行模式下由 1.0.6 覆盖安装升级（`versionCode 7 → 8`、`versionName 1.0.7`），首次启动自动弹出底部更新提示：版本 1.0.7、标题“更新提示与内容来源说明”、6 条更新内容与“全部更新记录 / 知道了”按钮（`apk-release-107-01-update-prompt.png`）；点“知道了”后关闭并进入主页（`apk-release-107-02-home.png`）。“我的”页显示“内容来源与校验 · 1210 条已自动校验 · 0 条来源复核”与“更新记录 · 当前 1.0.7”（`apk-release-107-03-me-scroll.png`）。更新记录页显示“当前版本 1.0.7（8）· 内容包 1.3.0”、关于更新说明、查看本次更新与 GitHub 发布页按钮及 5 个版本卡片（`apk-release-107-04-updates.png`）；点击“在浏览器中打开 GitHub 发布页”成功唤起系统 Chrome，返回后回到应用。内容来源与校验页显示统计卡 1210 / 1210 / 0、状态口径、9 类来源依据与数据来源原则（`apk-release-107-05-sources.png`）；强杀重启后直接进入主页且不再弹出更新提示（`apk-release-107-06-relaunch.png`）。更新记录页手动弹出/关闭更新提示与来源筛选交互由 Debug APK 真实 WebView E2E 与 Web E2E 验证 |
-| 冷启动耗时（模拟器，离线） | 1.0.5 时 `am start -W`：`Status: ok, TotalTime: 1184ms`；1.0.6/1.0.7 未重新测量 `am start -W`。WebView 内容在无窗口 x86_64 模拟器上约 2–9 秒内完成渲染（1.0.7 覆盖安装后首次启动约 9 秒内已显示主页与更新提示；属模拟器性能波动，仅作参考） |
+| 百词斩式词卡与情景用法（release 1.0.8，离线） | 飞行模式下由 1.0.7 覆盖安装升级（`versionCode 8 → 9`、`versionName 1.0.8`），首次启动自动弹出底部更新提示：版本 1.0.8、标题“百词斩式词卡与情景用法”、5 条更新内容与“全部更新记录 / 知道了”按钮（`apk-release-108-01-update-prompt.png`）；点“知道了”后进入主页（`apk-release-108-02-home.png`）。从“开始：字母与名字”进入 L0.01，课程引导流程显示“认识词汇（先猜词义，再看情景用法并自评）”（`apk-release-108-03-lesson-intro.png`、`-04-teach.png`）；第一张词卡先猜词义：4 个中文选项（`apk-release-108-05-word-guess.png`），选对“字母表”后展示情景用法——例句 `Das Alphabet hat 26 Buchstaben.` 中 `Alphabet` 橙色下划高亮、配中文翻译、听例句/慢速按钮与“猜对了”反馈，下方为“不认识 / 有点模糊 / 记住了”三档自评（`apk-release-108-06-word-reveal.png`）；点“不认识”后进度变为 5/19，立即出现语境加练题“刚标记为不认识：在句子里再认一次这个词。”、`Das ___ hat 26 Buchstaben.` 与 3 个选项（`apk-release-108-07-reinforce.png`）；选对 `Alphabet` 显示“答对了”反馈（`apk-release-108-08-reinforce-ok.png`）；强杀重启后回到主页且不再重复弹出更新提示，进度与连续天数保留（`apk-release-108-09-relaunch.png`）。升级提示已读持久化与筛选交互由 Debug APK 真实 WebView E2E 与 Web E2E 验证 |
+| 冷启动耗时（模拟器，离线） | 1.0.5 时 `am start -W`：`Status: ok, TotalTime: 1184ms`；1.0.6–1.0.8 未重新测量 `am start -W`。WebView 内容在无窗口 x86_64 模拟器上约 2–9 秒内完成渲染（1.0.8 覆盖安装后首次启动约 10–16 秒内显示主页与更新提示，含新包安装后的首次初始化；属模拟器性能波动，仅作参考） |
 | 视觉回归（1.0.7） | Web E2E 全流程截图（01–23、13b–13n、15b）与 Android 真实 WebView 截图（apk-08–18、apk-release-104-* 至 107-*）人工审查：更新提示底部弹层、更新记录页、来源与校验页（标题与数量分行）、来源徽标、语法/生活指南筛选、考试中心 3 套卡片、写作提示卡与浅色/深色主题层次正常；无 `color-mix()` 兼容性缺色；日志无应用崩溃/JS 异常 |
+| 视觉回归（1.0.8） | Web E2E 新版 `05-lesson-word.png`、`05-lesson-word-guess.png` 与 Android release 截图 `apk-release-108-01..09-*.png` 人工审查：词卡猜词义四选项、揭示后词义/情景用法凹槽面板、目标词橙色下划高亮、猜对/猜错反馈条、三档自评按钮（玫瑰/橙/竹绿浅底、图标+主副文案）与语境加练题排版正常，窄屏 390px 无溢出；更新提示弹层列出 1.0.8 更新条目；无 `color-mix()` 兼容性缺色；日志无应用崩溃/JS 异常 |
 
 ## 5. 验收项对照（Brief §16）
 
@@ -144,8 +153,8 @@
 |---|---|---|
 | 安装启动 | ✅ 通过（模拟器） | Android 13 模拟器全新安装、启动、引导、重启持久化；**未在物理真机与 Android 8 上实测** |
 | 离线 | ✅ 通过 | 无 INTERNET 权限；飞行模式下完成安装后首次引导、主页、词汇专项与重启验证；TTS 缺失时有明确提示（代码 + 引导/设置页） |
-| 学习闭环 | ✅ 通过 | 引导→L0.01 全 28 步→反馈→奖励→解锁→到期复习→强杀重启状态仍在（Web E2E + APK E2E） |
-| 词汇 | ✅ 通过 | 同词不同方向独立卡片与掌握度；单词答对不冒充其他方向（单元测试）；词卡例句/复数/冠词正确；12 个主题词库按每日新词额度截断（单元测试 + Web E2E + 模拟器 release 实测） |
+| 学习闭环 | ✅ 通过 | 引导→L0.01 全 35 步（含百词斩式词卡：猜词义 4 选项 → 情景用法高亮 → 自评三档 → “不认识”立即语境加练）→反馈→奖励→解锁→到期复习→强杀重启状态仍在（Web E2E + APK E2E + 模拟器 release 实测） |
+| 词汇 | ✅ 通过 | 同词不同方向独立卡片与掌握度；单词答对不冒充其他方向（单元测试）；词卡先猜词义、展示情景用法（982 词全部可高亮例句并生成语境题）、自评三档对应 FSRS Again/Hard/Good 且模糊/不认识立即语境加练；词卡例句/复数/冠词正确；12 个主题词库按每日新词额度截断（单元测试 + Web E2E + APK E2E + 模拟器 release 实测） |
 | 错题本 | ✅ 通过 | 课程/词库/复习答错的词汇题自动收集；按技能方向统计薄弱点并换题型/换语境重练；首答正确移入已攻克、重试不冒充首答；日首次奖励防刷（单元测试 + Web E2E + Android WebView E2E）；考试题与非词汇题不进入错题本（回对应试卷看解析） |
 | 发音教室 | ✅ 通过 | 6 组嘴形/舌位图与 28 组最小对立词听辨、5 句跟读、正常/慢速示范（单元测试 + Web E2E + Android WebView E2E）；本地录音回放仅在 Android 应用内可用：按需申请 `RECORD_AUDIO`、拒绝仍可学、录音/停止/回放/停止回放/删除与强杀后持久化在 release 飞行模式下点测通过；不做自动发音评分，录音不上传不导出不进入备份 |
 | 学习统计 | ✅ 通过 | 12 周热力图 84 格（未来格区分、按每日时长分档）、7 天到期预测（逾期计入今天）、5 个技能方向掌握度与复习正确率、连续学习有效性与错题概览（单元测试 + Web E2E + Android WebView E2E）；release 飞行模式下点测“我的”页入口与统计页空数据渲染；全部基于本机状态，不改变备份结构、不上传 |
@@ -154,7 +163,7 @@
 | 对话 | ✅ 通过 | 18 段分支对话（134 节点），含银行开户、旅馆入住、看房租房；布鲁诺任务端到端完成并写入 quests；答错有解释并可改选 |
 | 考试 | ✅ 通过 | 3 套原创 A1 模拟卷（60 客观题）自动评分与逐题解析；写作/口语量规自评 + 范文；写作输入规则提示（明确非自动评分）；非官方声明与自评限制透明展示 |
 | 内容 | ✅ 通过（有保留） | 120 课均有目标/先修（单元顺序）/题目/答案/解释/来源字段；词库、语法、生活指南、对话均有来源/核查字段；1.0.7 “内容来源与校验”页与各入口徽标如实显示 1210 条内容全部为已自动校验，9 类内容展示来源依据，生活指南逐条附官方来源与核查日期；来源与校验状态已在 CURRICULUM、ATTRIBUTION 与许可文档明确标注 |
-| 更新提示 | ✅ 通过 | 升级安装 1.0.7 后首次启动自动弹出更新提示，关闭后写入 `profile.lastSeenRelease=1.0.7`，同一版本不再重复；全新安装完成引导自动标记已读；更新记录页可查看 1.0.3–1.0.7 版本历史并唤起系统浏览器打开 GitHub 发布页（单元测试 + Web E2E + Android WebView E2E + release 飞行模式点测） |
+| 更新提示 | ✅ 通过 | 升级安装 1.0.8 后首次启动自动弹出更新提示，关闭后写入 `profile.lastSeenRelease=1.0.8`，同一版本不再重复；全新安装完成引导自动标记已读；更新记录页可查看 1.0.3–1.0.8 版本历史并唤起系统浏览器打开 GitHub 发布页（单元测试 + Web E2E + Android WebView E2E + release 飞行模式点测） |
 | 数据 | ✅ 大部分通过 | 重启/强杀/备份 JSON 往返/拒绝高 schema/缺字段补默认已测；**SAF 导出/导入系统文件选择器的人工/自动化 UI 流程未在设备上完整点测** |
 | 无障碍 | ⚠️ 部分验证 | 返回键、48dp 触控、aria 标签、非颜色编码、减少动效、字号缩放、地图列表替代、`:focus-visible` 焦点环已实现并在浏览器尺寸检查；**未用 TalkBack 做全流程读屏测试** |
 | 视觉 | ✅ 通过（截图审查） | 极简柔和拟态设计系统；Edge 与 Android WebView 截图人工审查一致；**未做正式对比度工具审计与多设备像素级回归** |
@@ -178,3 +187,4 @@
 13. 1.0.5 的学习统计在 release APK 上只人工点测了覆盖安装、“我的”页入口与空数据状态页面渲染；有数据的热力图着色、非零到期预测柱与技能方向掌握度由 Debug APK（同源代码）真实 WebView E2E 与 Web Edge 端到端验证，未在 release 上重复手工点测。统计中的热力图依赖学习时长/作答记录，课程与复习页面每 30 秒累计一次时长，短于 30 秒的会话可能只有作答记录而无时长。
 14. 1.0.6 的**人工内容审校尚未开始**（`reviewed` 0 条）；写作规则辅助仅覆盖词数、格式、名词大写、冠词性/格与书信称呼结尾等可解释规则，不做语法全面纠错、不自动评分，不能替代教师批改。release 1.0.6 人工点测覆盖覆盖安装升级、主页、“我的”页入口、审校状态页与筛选空状态、工具页计数、考试中心 3 套列表与强杀重启；语法工坊/生活指南筛选交互、模拟卷 C 写作实时提示与各审校徽标数量由 Debug APK（同源代码）真实 WebView E2E 与 Web E2E 验证，未在 release 上逐项重复手工点测。
 15. 1.0.7 继续保持纯离线：**不会自动联网检查新版本**，新版本需用户手动安装 APK；更新提示基于随包发布的 `content/releases.js`，安装后首次进入主页展示一次；GitHub 发布页仅通过系统浏览器打开。自动校验覆盖结构、答案、引用与格式，不等于人工语言质量审校；写作规则辅助不是自动评分。release 1.0.7 人工点测覆盖覆盖安装升级自动弹出更新提示、关闭与已读持久化、唤起系统浏览器打开 GitHub 发布页、更新记录页与内容来源与校验页首屏、强杀重启；筛选交互与后续版本列表滚动未逐项手工点测。GitHub 仓库创建与推送在交付时另行执行，仓库内不包含构建产物与工具链缓存。
+16. 1.0.8 的百词斩式词卡在 release APK 上人工点测了第一张词卡（猜词义 → 情景高亮 → “不认识”语境加练 → 答对反馈）与强杀重启；其余词卡、词库/收藏词单词卡、错题重练与复习流程由 Debug APK（同源代码）真实 WebView E2E 与 Web Edge E2E 完整遍历验证，未在 release 上逐词逐课手工点测。词形高亮与语境题由规则匹配生成（已覆盖 982 词并通过逐词单元测试），不等同于人工语法审校；词卡猜词义的干扰项来自同主题/同词性词条的中文释义，尚未加入配图多选；“有点模糊”与“不认识”当前都立即插入一道同词语境完形题（提示语与 FSRS 初始评分不同），更细的长期重学队列留待后续版本。

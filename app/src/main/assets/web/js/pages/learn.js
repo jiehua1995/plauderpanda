@@ -195,13 +195,7 @@
       });
 
       if (step.kind === 'exercise') mountExercise(root, lesson, step);
-      if (step.kind === 'word') {
-        var w = C.lexicon[step.wordId];
-        if (!w) return;
-        // 进入词汇卡时注册卡片（幂等）
-        E.registerWordCards(session, step.wordId);
-        // 自动播报一次？不自动，避免打扰
-      }
+      if (step.kind === 'word') mountWord(root, step);
     }
   });
 
@@ -211,6 +205,9 @@
     if (step.kind === 'exercise') {
       var st = step.state;
       if (!st || !st.correct) { PP.ui.toast('先答对这道题，或点“查看答案”'); return; }
+    }
+    if (step.kind === 'word') {
+      if (!step.state || !step.state.assess) { PP.ui.toast('先选一下：不认识、有点模糊，还是记住了'); return; }
     }
     var next = E.advance(session);
     attempt = {};
@@ -238,7 +235,7 @@
     var titleText = (session && session.lessonTitle) ? session.lessonTitle : lesson.title;
     var flowText = isM
       ? '每道题只练你答错过的词，并会换一种技能方向或例句语境；首答正确即移入“已攻克”，答错可以重试，不扣分也不掉血。'
-      : '先看要点讲解 → 认识词汇（点喇叭可听发音）→ 穿插小练习 → ' + (lesson.dialogue ? '情景对话 → ' : '') + '应用任务 → 总结。答错可以重试，不扣分也不掉血。';
+      : '先看要点讲解 → 认识词汇（先猜词义，再看情景用法并自评）→ 穿插小练习 → ' + (lesson.dialogue ? '情景对话 → ' : '') + '应用任务 → 总结。答错可以重试，不扣分也不掉血。';
     var reviewChip = reviewBadgeForLesson(lesson);
     return '<div class="stage">' +
       '<div class="stage-title">' + h(unit ? unit.title : (isM ? '错题本 · 换题型重练' : (lesson.isDeck ? '词汇专项 · 独立背词' : lesson.level))) + ' · ' + h(lesson.level) + '</div>' +
@@ -287,25 +284,132 @@
     '</div>';
   }
 
+  function highlightWord(word) {
+    var sentence = word && word.ex ? word.ex : '';
+    if (!sentence) return '';
+    var p = E.exampleParts ? E.exampleParts(word) : null;
+    if (!p) return h(sentence);
+    return h(p.before) + '<mark class="hl">' + h(p.form) + '</mark>' + h(p.after);
+  }
+
+  function wordHead(w) {
+    var plural = w.pos === 'noun' ? (w.pl && w.pl !== '—' ? '复数 die ' + w.pl : '无复数') : U.grammarLabel(w.pos);
+    return '<div class="head">' +
+      '<div class="art">' + ui.wordArt(w, 84) + '</div>' +
+      '<div class="grow"><div class="headline">' + (w.g ? ui.article(w.g) : '') + '<span class="de">' + h(w.de) + '</span></div>' +
+      '<div class="subline">' + h(plural) + ' · ' + h(U.grammarLabel(w.pos)) + ' · ' + h(w.level) + '</div>' +
+      '<div class="row mt-8" style="gap:8px">' +
+        '<button class="btn small secondary" data-play="' + h(w.de) + '">' + ui.icon('speaker') + ' 听发音</button>' +
+        '<button class="btn small secondary" data-play="' + h(w.de) + '" data-rate="0.65">🐢 慢速</button>' +
+      '</div></div>' +
+    '</div>';
+  }
+
+  function assessBtn(level, label, sub, ic) {
+    return '<button class="assess-btn ' + level + '" data-assess="' + level + '">' +
+      '<span class="ic" aria-hidden="true">' + ic + '</span><b>' + h(label) + '</b><span>' + h(sub) + '</span></button>';
+  }
+
   function renderWord(lesson, step) {
     var w = C.lexicon[step.wordId];
     if (!w) return '<div class="stage"><button class="btn" data-next>继续</button></div>';
-    var plural = w.pos === 'noun' ? (w.pl && w.pl !== '—' ? '复数 die ' + w.pl : '无复数') : U.grammarLabel(w.pos);
-    return '<div class="stage">' +
-      '<div class="stage-title">认识一个词</div>' +
-      '<div class="wordcard mt-8">' +
-        '<div class="head">' +
-          '<div class="art">' + ui.wordArt(w, 84) + '</div>' +
-          '<div class="grow"><div class="headline">' + (w.g ? ui.article(w.g) : '') + '<span class="de">' + h(w.de) + '</span></div>' +
-          '<div class="subline">' + h(plural) + ' · ' + h(U.grammarLabel(w.pos)) + ' · ' + h(w.level) + '</div>' +
-          '<button class="btn small secondary mt-8" data-play="' + h(w.de) + '">' + ui.icon('speaker') + ' 听发音</button></div>' +
+    var st = step.state || {};
+    var head = wordHead(w);
+
+    if (!st.phase) {
+      var opts = E.wordGuessOptions(w);
+      if (opts.length) {
+        return '<div class="stage" data-word-step>' +
+          '<div class="stage-title">认识一个词 · 先猜一猜</div>' +
+          '<div class="wordcard mt-8">' + head + '</div>' +
+          '<div class="prompt mt-16"><b>先猜一猜</b>：这个词是什么意思？</div>' +
+          '<div class="options" data-word-options>' + opts.map(function (o, i) {
+            return '<button class="option" data-word-option="' + h(o) + '">' +
+              '<span class="key">' + String.fromCharCode(65 + i) + '</span><span>' + h(o) + '</span></button>';
+          }).join('') + '</div>' +
+          '<div class="tip mt-16"><span class="ic">🐼</span><span>先凭印象选一个，再看词义和情景用法，最后按真实感觉自评。</span></div>' +
+        '</div>';
+      }
+    }
+
+    var guessFb = '';
+    if (st.guess) {
+      guessFb = st.guessOk
+        ? '<div class="guess-fb ok">✅ 猜对了！现在把它放进情景里，看看怎么用。</div>'
+        : '<div class="guess-fb no">❌ 你选的是「' + h(st.guess) + '」，正确答案是「' + h(w.zh) + '」。跟着例句再看一遍。</div>';
+    }
+    var scene = w.ex
+      ? '<div class="scene-box">' +
+          '<div class="scene-label"><span>💬 情景用法</span><span class="faint">在真实句子里怎么用</span></div>' +
+          '<div class="scene-de">' + highlightWord(w) + '</div>' +
+          '<div class="scene-zh">' + h(w.exZh || '') + '</div>' +
+          '<div class="row mt-8" style="gap:8px">' +
+            '<button class="btn small secondary" data-play="' + h(w.ex) + '">' + ui.icon('speaker') + ' 听例句</button>' +
+            '<button class="btn small secondary" data-play="' + h(w.ex) + '" data-rate="0.65">🐢 慢速</button>' +
+          '</div>' +
+        '</div>'
+      : '<div class="tip mt-8"><span class="ic">📝</span><span>这个词暂时没有例句，先用词义和发音把它记住。</span></div>';
+
+    var footer;
+    if (st.assess) {
+      var info = E.SELF_ASSESS[st.assess] || { label: st.assess };
+      footer = '<div class="assess-done mt-16"><span class="chip green">你的自评：' + h(info.label) + '</span>' +
+          '<span class="faint">已按这个感觉安排复习。</span></div>' +
+        '<button class="btn block mt-12" data-next>继续</button>';
+    } else {
+      footer = '<div class="assess-block mt-16">' +
+        '<div class="assess-title">现在，你记住这个词了吗？</div>' +
+        '<div class="assess-row">' +
+          assessBtn('unknown', '不认识', '马上再练一次', '🙈') +
+          assessBtn('fuzzy', '有点模糊', '结合语境再练', '🤔') +
+          assessBtn('known', '记住了', '按记忆曲线复习', '✅') +
         '</div>' +
+        '<div class="faint center mt-8" style="font-size:12px">不同选择会改变这个词的复习安排，并决定是否马上加练一道语境题。</div>' +
+      '</div>';
+    }
+
+    return '<div class="stage" data-word-step>' +
+      '<div class="stage-title">认识一个词</div>' +
+      '<div class="wordcard mt-8">' + head +
         '<div class="meaning">' + h(w.zh) + '</div>' +
-        (w.ex ? '<div class="example mt-8"><div class="row"><button class="btn small secondary" data-play="' + h(w.ex) + '">' + ui.icon('speaker') + '</button><div class="de">' + h(w.ex) + '</div></div><div class="zh faint">' + h(w.exZh || '') + '</div></div>' : '') +
-        (w.note ? '<div class="tip mt-8"><span class="ic">💡</span><span>' + h(w.note) + '</span></div>' : '') +
+        scene +
+        (w.note ? '<div class="tip mt-8"><span class="ic">💡</span><span>用法提示：' + h(w.note) + '</span></div>' : '') +
       '</div>' +
-      '<button class="btn block mt-20" data-next>记住了，继续</button>' +
+      guessFb +
+      footer +
     '</div>';
+  }
+
+  function mountWord(root, step) {
+    var w = C.lexicon[step.wordId];
+    if (!w) return;
+    // 进入词汇卡时注册卡片（幂等）
+    E.registerWordCards(session, step.wordId);
+    root.querySelectorAll('[data-word-option]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var stp = session.steps[session.index];
+        if (!stp || stp.kind !== 'word') return;
+        stp.state = stp.state || {};
+        if (stp.state.phase) return;
+        var pick = b.getAttribute('data-word-option');
+        stp.state.phase = 'reveal';
+        stp.state.guess = pick;
+        stp.state.guessOk = pick === w.zh;
+        if (stp.state.guessOk) PP.audio.success(); else PP.audio.fail();
+        E.saveSession(session);
+        PP.refresh();
+      });
+    });
+    root.querySelectorAll('[data-assess]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var stp = session.steps[session.index];
+        if (!stp || stp.kind !== 'word' || (stp.state && stp.state.assess)) return;
+        var level = b.getAttribute('data-assess');
+        E.assessWord(session, stp, level);
+        if (level === 'known') PP.audio.success();
+        goNext();
+      });
+    });
   }
 
   function renderExercise(lesson, step) {

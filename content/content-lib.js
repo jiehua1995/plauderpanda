@@ -3,7 +3,7 @@
  */
 (function () {
   var C = window.PP_CONTENT = window.PP_CONTENT || {
-    version: '1.3.0',
+    version: '1.4.0',
     lexicon: {},
     lessons: [],
     units: [],

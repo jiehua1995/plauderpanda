@@ -804,9 +804,9 @@ test('模拟卷补全：3 套 A1，模拟卷 C 含阅读/听力/写作/口语且
 
 console.log('\n[N] 更新提示与更新记录');
 test('更新记录结构完整，最新版本与当前版本一致', () => {
-  eq(C.version, '1.3.0');
-  ok(Array.isArray(C.releases) && C.releases.length >= 4, '更新记录过少');
-  ok(C.releaseInfo && C.releaseInfo.fallbackVersion === '1.0.7', 'fallbackVersion 应为 1.0.7');
+  eq(C.version, '1.4.0');
+  ok(Array.isArray(C.releases) && C.releases.length >= 5, '更新记录过少');
+  ok(C.releaseInfo && C.releaseInfo.fallbackVersion === '1.0.8', 'fallbackVersion 应为 1.0.8');
   ok(C.releaseInfo.repoUrl && /^https:\/\/github\.com\//.test(C.releaseInfo.repoUrl), '缺少 GitHub 仓库链接');
   const versions = new Set();
   C.releases.forEach(r => {
@@ -816,11 +816,11 @@ test('更新记录结构完整，最新版本与当前版本一致', () => {
     versions.add(r.version);
   });
   const list = PP.updates.list();
-  eq(list[0].version, '1.0.7');
+  eq(list[0].version, '1.0.8');
   eq(list[list.length - 1].version, '1.0.3');
-  eq(PP.updates.currentVersion(), '1.0.7');
-  eq(PP.updates.current().version, '1.0.7');
-  ok(PP.updates.current().title.indexOf('更新提示') >= 0, PP.updates.current().title);
+  eq(PP.updates.currentVersion(), '1.0.8');
+  eq(PP.updates.current().version, '1.0.8');
+  ok(PP.updates.current().title.indexOf('情景') >= 0, PP.updates.current().title);
   ok(PP.updates.cardHtml(list[0]).indexOf('当前版本') >= 0, '当前版本卡片标记');
 });
 test('更新提示：仅在已引导且上次查看版本落后时提示一次', () => {
@@ -829,27 +829,114 @@ test('更新提示：仅在已引导且上次查看版本落后时提示一次',
   eq(st.profile.lastSeenRelease, null);
   eq(PP.updates.pending(st), null, '未完成引导不提示');
   st.profile.onboarded = true;
-  eq(PP.updates.pending(st).version, '1.0.7', '升级后应提示当前版本');
-  st.profile.lastSeenRelease = '1.0.6';
-  eq(PP.updates.pending(st).version, '1.0.7', '旧版本查看记录应再次提示');
+  eq(PP.updates.pending(st).version, '1.0.8', '升级后应提示当前版本');
+  st.profile.lastSeenRelease = '1.0.7';
+  eq(PP.updates.pending(st).version, '1.0.8', '旧版本查看记录应再次提示');
   PP.updates.markSeen();
-  eq(PP.state.get().profile.lastSeenRelease, '1.0.7');
+  eq(PP.state.get().profile.lastSeenRelease, '1.0.8');
   eq(PP.updates.pending(PP.state.get()), null, '确认后不再重复提示');
   // 旧备份缺 lastSeenRelease 时自动补齐为 null，从而升级后提示
   PP.state.replaceState({ schema: 1, profile: { onboarded: true }, progress: { lessons: {} }, cards: {} });
   eq(PP.state.get().profile.lastSeenRelease, null);
-  eq(PP.updates.pending(PP.state.get()).version, '1.0.7');
+  eq(PP.updates.pending(PP.state.get()).version, '1.0.8');
   PP.updates.markSeen();
-  eq(PP.state.get().profile.lastSeenRelease, '1.0.7');
+  eq(PP.state.get().profile.lastSeenRelease, '1.0.8');
 });
 test('更新记录页与外部链接工具', () => {
   const html = PP.updates.cardHtml(PP.updates.current());
-  ok(html.indexOf('data-release="1.0.7"') >= 0, html);
-  ok(html.indexOf('更新提示') >= 0, html);
+  ok(html.indexOf('data-release="1.0.8"') >= 0, html);
+  ok(html.indexOf('情景') >= 0, html);
   ok(PP.updates.notesHtml(PP.updates.current()).indexOf('<li>') >= 0);
   ok(PP.updates.releasesUrl().indexOf('/releases') >= 0, PP.updates.releasesUrl());
   eq(PP.updates.openExternal('http://example.com'), false, '仅允许 https');
   eq(PP.updates.openExternal(''), false);
+});
+
+console.log('\n[O] 百词斩式词卡与情景用法');
+test('全部词条都有情景例句，数词 18 条缺口已补齐', () => {
+  eq(Object.keys(C.lexicon).length, 982);
+  const missing = Object.values(C.lexicon).filter(w => !w.ex || !w.exZh);
+  eq(missing.length, 0, '缺例句词条: ' + missing.slice(0, 5).map(w => w.id).join(', '));
+  const nums = Object.keys(C.lexicon).filter(id => id.indexOf('num.') === 0);
+  eq(nums.length, 21, '数词 0–20 共 21 个');
+  ['num.null', 'num.drei', 'num.zwanzig'].forEach(id => {
+    const w = C.lexicon[id];
+    ok(w && w.ex && w.exZh, '数词缺情景例句: ' + id);
+  });
+  ok(C.lexicon['num.null'].ex.indexOf('null') >= 0, '零的例句应包含 null');
+  // 每个词都能高亮例句中的目标词形并生成语境完形题
+  let contextCount = 0;
+  Object.values(C.lexicon).forEach(w => {
+    const parts = PP.engine.exampleParts(w);
+    ok(parts && parts.before + parts.form + parts.after === w.ex, '例句无法高亮目标词: ' + w.id);
+    const ex = PP.engine.makeCardExercise(w, 'context', 'test:' + w.id);
+    ok(ex && ex.dir === 'context' && ex.type === 'choice', '词条无法生成语境题: ' + w.id);
+    ok(ex.sentenceDe && ex.sentenceDe.indexOf('___') >= 0, '语境题缺少填空: ' + w.id);
+    ok(ex.options.includes(ex.answer), '语境题答案不在选项中: ' + w.id);
+    contextCount += 1;
+  });
+  eq(contextCount, 982, '全部词条可生成语境题');
+});
+test('词卡猜词义：每个词都能生成 4 个不重复中文选项且含正确答案', () => {
+  Object.values(C.lexicon).forEach(w => {
+    const opts = PP.engine.wordGuessOptions(w);
+    eq(opts.length, 4, '选项数量: ' + w.id);
+    eq(new Set(opts).size, 4, '选项重复: ' + w.id);
+    ok(opts.includes(w.zh), '缺少正确释义: ' + w.id);
+  });
+  eq(PP.engine.wordGuessOptions(null).length, 0);
+});
+test('词卡自评：认识/模糊/不认识对应不同 FSRS 安排，模糊或不认识触发语境加练', () => {
+  function assessWith(level) {
+    PP.state.resetAll();
+    const s = PP.engine.startLesson('L0.01', true);
+    const wi = s.steps.findIndex(x => x.kind === 'word');
+    ok(wi >= 0, 'L0.01 应有词卡步骤');
+    s.index = wi;
+    const step = s.steps[wi];
+    const wid = step.wordId;
+    const beforeLen = s.steps.length;
+    const res = PP.engine.assessWord(s, step, level);
+    ok(res && res.assess === level, '自评结果: ' + level);
+    return { s, wi, step, wid, beforeLen, res, cards: PP.scheduler.cardsForWord(wid), answers: PP.state.today().answers };
+  }
+  const known = assessWith('known');
+  eq(known.res.rating, 'Good');
+  eq(known.res.repeat, false);
+  eq(known.s.steps.length, known.beforeLen, '记住了不插入加练');
+  ok(known.cards.length > 0 && known.cards.every(c => c.reps === 1), '自评应写入卡片');
+  ok(known.cards.every(c => PP.state.get().logs.some(l => l.cardId === c.id && l.source === 'self-assess')), '自评应记入日志');
+  eq(known.answers, 0, '词卡自评不计入作答数');
+
+  const fuzzy = assessWith('fuzzy');
+  eq(fuzzy.res.rating, 'Hard');
+  eq(fuzzy.res.repeat, true);
+  eq(fuzzy.s.steps.length, fuzzy.beforeLen + 1, '模糊应插入一道加练题');
+  eq(fuzzy.s.steps[fuzzy.wi + 1].kind, 'exercise');
+  eq(fuzzy.s.steps[fuzzy.wi + 1].ex.reinforceFor, fuzzy.wid);
+  eq(fuzzy.s.steps[fuzzy.wi + 1].ex.dir, 'context');
+  ok(fuzzy.s.steps[fuzzy.wi + 1].ex.prompt.indexOf('模糊') >= 0, fuzzy.s.steps[fuzzy.wi + 1].ex.prompt);
+
+  const unknown = assessWith('unknown');
+  eq(unknown.res.rating, 'Again');
+  eq(unknown.res.repeat, true);
+  eq(unknown.s.steps.length, unknown.beforeLen + 1);
+  eq(unknown.s.steps[unknown.wi + 1].ex.dir, 'context');
+  ok(unknown.s.steps[unknown.wi + 1].ex.prompt.indexOf('不认识') >= 0);
+  ok(unknown.cards.some(c => c.lapses >= 1), '“不认识”应按 Again 记一次遗忘');
+
+  // 幂等：同一词卡不重复评分、不重复插入
+  const lenBefore = unknown.s.steps.length;
+  const again = PP.engine.assessWord(unknown.s, unknown.step, 'known');
+  eq(again.repeat, false);
+  eq(unknown.s.steps.length, lenBefore);
+  eq(unknown.step.state.assess, 'unknown');
+  eq(unknown.step.state.assessRating, 'Again');
+
+  // 初始到期时间：不认识 < 模糊 < 记住了
+  const dueOf = (r) => Math.min.apply(null, r.cards.map(c => c.due));
+  ok(dueOf(unknown) < dueOf(fuzzy), '不认识应比模糊更早复习');
+  ok(dueOf(fuzzy) < dueOf(known), '模糊应比记住了更早复习');
 });
 
 console.log(`\n单元测试：通过 ${passed} 项，失败 ${failed} 项`);

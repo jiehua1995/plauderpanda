@@ -130,15 +130,35 @@ const flow = await cdp.eval(`(async () => {
   // 课程 L0.01
   location.hash = '#/lesson/L0.01'; await sleep(700);
   $('[data-start]').click(); await sleep(200);
-  let guard = 0;
-  while (guard++ < 200) {
+  let guard = 0, wordAssessedOnce = false, sawWordGuess = false, sawWordReveal = false, sawReinforce = false;
+  while (guard++ < 260) {
     const s = window.PP._lessonSession();
     if (!s) throw new Error('lesson session lost');
     const step = s.steps[s.index];
     if (step.kind === 'done') break;
+    if (step.kind === 'word') {
+      const st = step.state || {};
+      const w = window.PP_CONTENT.lexicon[step.wordId];
+      if (!st.phase) {
+        if (document.querySelectorAll('[data-word-option]').length === 4) sawWordGuess = true;
+        const opt = Array.from(document.querySelectorAll('[data-word-option]')).find(b => b.getAttribute('data-word-option') === w.zh);
+        if (!opt) throw new Error('word guess option missing: ' + w.id);
+        opt.click(); await sleep(120); continue;
+      }
+      if (!st.assess) {
+        if (document.querySelectorAll('[data-assess]').length === 3 && document.querySelector('.scene-de .hl')) sawWordReveal = true;
+        const btn = document.querySelector('[data-assess="' + (wordAssessedOnce ? 'known' : 'unknown') + '"]');
+        if (!btn) throw new Error('assess button missing: ' + w.id);
+        btn.click(); await sleep(160); wordAssessedOnce = true; continue;
+      }
+      const nb = $('[data-next]');
+      if (!nb) throw new Error('word continue missing: ' + w.id);
+      nb.click(); await sleep(70); continue;
+    }
     if (step.kind !== 'exercise') { $('[data-next]').click(); await sleep(70); continue; }
     if (step.state && step.state.recorded && !step.state.retrying) { $('[data-next]').click(); await sleep(70); continue; }
     const ex = step.ex;
+    if (ex.reinforceFor) sawReinforce = true;
     if (['choice','listen','article','cloze'].includes(ex.type)) {
       clickAttr('[data-option]', 'data-option', String(ex.answer));
     } else if (ex.type === 'spell' || ex.type === 'translate') {
@@ -186,10 +206,11 @@ const flow = await cdp.eval(`(async () => {
   const fin = window.PP.state.get();
   const beforeKill = { done: Object.keys(fin.progress.lessons).filter(id => fin.progress.lessons[id].status === 'done').length, logs: fin.logs.length, xp: fin.game.xp, cards: Object.keys(fin.cards).length };
   const rawNative2 = window.PlauderpandaNative.loadState();
-  return { afterOnboard, guard, doneText, rawLen: rawNative2 ? rawNative2.length : 0, rawHasLesson: rawNative2 ? rawNative2.includes('L0.01') : false, beforeKill, rated, summaryText };
+  return { afterOnboard, guard, doneText, rawLen: rawNative2 ? rawNative2.length : 0, rawHasLesson: rawNative2 ? rawNative2.includes('L0.01') : false, beforeKill, rated, summaryText, sawWordGuess, sawWordReveal, sawReinforce };
 })()`);
 
 check(flow.afterOnboard === '#/home', '在 WebView 中完成引导进入主页');
+check(flow.sawWordGuess && flow.sawWordReveal && flow.sawReinforce, 'Android WebView 中词卡先猜词义、情景用法高亮与自评可用（“不认识”会插入语境加练）');
 check(flow.doneText.includes('课程完成'), '在 Android WebView 中完成 L0.01 全部步骤（' + flow.guard + ' 步）');
 check(flow.rawLen > 500 && flow.rawHasLesson, '原生层 saveState 原子写入状态文件（' + flow.rawLen + ' 字符，含 L0.01）');
 check(flow.rated > 0 && flow.summaryText.includes('复习完成'), '在 Android WebView 中完成 FSRS 复习并评分（' + flow.rated + ' 张）');
@@ -353,9 +374,9 @@ const updateInfo = await cdp.eval(`(async () => {
   const pageText = document.body.innerText;
   const cards = document.querySelectorAll('[data-release]').length;
   const hasShow = !!document.querySelector('[data-show-current]');
-  PP.state.update(s => { s.profile.lastSeenRelease = '1.0.6'; }, true);
+  PP.state.update(s => { s.profile.lastSeenRelease = '1.0.7'; }, true);
   PP.updates.showPending(); await sleep(600);
-  const sheet = document.querySelector('[data-update-sheet="1.0.7"]');
+  const sheet = document.querySelector('[data-update-sheet="1.0.8"]');
   const sheetText = sheet ? sheet.innerText : '';
   const ok = document.querySelector('[data-update-ok]');
   if (ok) ok.click(); await sleep(300);
@@ -363,14 +384,14 @@ const updateInfo = await cdp.eval(`(async () => {
     title: (document.querySelector('.topbar h1') || {}).textContent || '',
     cards: cards,
     hasShow: hasShow,
-    hasText: pageText.includes('更新提示') && pageText.includes('1.0.7'),
-    sheetOk: !!sheet && sheetText.includes('更新提示') && sheetText.includes('知道了'),
+    hasText: pageText.includes('1.0.8') && pageText.includes('情景'),
+    sheetOk: !!sheet && sheetText.includes('情景用法') && sheetText.includes('知道了'),
     closed: !document.querySelector('[data-update-sheet]'),
     seen: PP.state.get().profile.lastSeenRelease
   };
 })()`);
-check(updateInfo.title === '更新记录' && updateInfo.cards >= 5 && updateInfo.hasShow && updateInfo.hasText && updateInfo.sheetOk && updateInfo.closed && updateInfo.seen === '1.0.7',
-  'Android WebView 中更新记录页与升级后更新提示可用（' + updateInfo.cards + ' 个版本，关闭后记录已读 1.0.7）');
+check(updateInfo.title === '更新记录' && updateInfo.cards >= 5 && updateInfo.hasShow && updateInfo.hasText && updateInfo.sheetOk && updateInfo.closed && updateInfo.seen === '1.0.8',
+  'Android WebView 中更新记录页与升级后更新提示可用（' + updateInfo.cards + ' 个版本，关闭后记录已读 1.0.8）');
 await cdp.screenshot(path.join(shots, 'apk-18-updates.png'));
 
 const perms = adbRun(['shell', 'dumpsys', 'package', pkg]).split('\n').filter(l => l.includes('android.permission'));

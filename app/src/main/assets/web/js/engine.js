@@ -29,7 +29,7 @@
       titleDe: deck.titleDe,
       minutes: deck.minutes || 10,
       objectives: deck.objectives && deck.objectives.length ? deck.objectives.slice() : ['掌握本组主题词汇', '能在听、读、写中认出这些词'],
-      teach: deck.intro && deck.intro.length ? deck.intro : [{ h: '开始学习这组词', p: '先看词卡听发音，再做混合作业。答错可重试，复习由 FSRS 安排。' }],
+      teach: deck.intro && deck.intro.length ? deck.intro : [{ h: '开始学习这组词', p: '词卡先猜词义、看情景用法并自评，再做混合作业。答错可重试，复习由 FSRS 安排。' }],
       words: (wordIds || deck.words).slice(),
       exercises: [],
       dialogue: null
@@ -242,16 +242,124 @@
     return U.pick(base, n);
   }
 
-  function blankExample(word) {
-    if (!word.ex) return null;
-    var ex = word.ex;
-    var target = word.pos === 'noun' ? word.de : word.de;
-    var low = ex.toLocaleLowerCase('de-DE');
-    var idx = low.indexOf(target.toLocaleLowerCase('de-DE'));
-    if (idx < 0) return null;
-    var original = ex.slice(idx, idx + target.length);
-    return { before: ex.slice(0, idx), form: original, after: ex.slice(idx + target.length), whole: ex };
+  function foldDe(s) {
+    return String(s || '').toLocaleLowerCase('de-DE')
+      .replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss');
   }
+
+  function isDeLetter(c) { return /[A-Za-zÄÖÜäöüß]/.test(c); }
+
+  function matchWholeWord(sentence, target) {
+    if (!target) return null;
+    var low = sentence.toLocaleLowerCase('de-DE');
+    var t = target.toLocaleLowerCase('de-DE');
+    var from = 0;
+    while (true) {
+      var idx = low.indexOf(t, from);
+      if (idx < 0) return null;
+      var before = idx > 0 ? sentence.charAt(idx - 1) : '';
+      var after = idx + t.length < sentence.length ? sentence.charAt(idx + t.length) : '';
+      if (!isDeLetter(before) && !isDeLetter(after)) {
+        return { before: sentence.slice(0, idx), form: sentence.slice(idx, idx + t.length), after: sentence.slice(idx + t.length), whole: sentence };
+      }
+      from = idx + 1;
+    }
+  }
+
+  var VERB_PREFIXES = ['auf', 'an', 'ein', 'aus', 'mit', 'um', 'fern', 'zu', 'ab', 'bei', 'vor', 'weg', 'los', 'weiter', 'zurück', 'zurueck', 'statt', 'teil', 'fest'];
+
+  /* 例句中常见词形变化：名词复数（Jahr → Jahre）、形容词词尾（stark → starke）、
+     动词变位与可分前缀拆分（wohnen → wohne；aufstehen → stehe ... auf；sagen → gesagt）。 */
+  function matchInflectedToken(sentence, word) {
+    var fold = foldDe(word.de || '');
+    if (!fold) return null;
+    var tokens = [];
+    var re = /[A-Za-zÄÖÜäöüß]+/g, m;
+    while ((m = re.exec(sentence))) tokens.push({ raw: m[0], norm: foldDe(m[0]), index: m.index });
+
+    function finish(i) {
+      if (i === undefined || i === null || i < 0) return null;
+      var tk = tokens[i];
+      return { before: sentence.slice(0, tk.index), form: tk.raw, after: sentence.slice(tk.index + tk.raw.length), whole: sentence };
+    }
+
+    if (word.pos === 'verb') {
+      var stems = {};
+      var addStem = function (src) {
+        var t = foldDe(src).replace(/[^a-z]/g, '');
+        if (!t) return;
+        var list = [t, t.replace(/(en|n)$/, ''), t.replace(/(st|t|e)$/, ''), t.replace(/eln$/, 'l'), t.replace(/ern$/, 'r')];
+        VERB_PREFIXES.forEach(function (p) {
+          var np = foldDe(p);
+          if (t.indexOf(np) === 0 && t.length - np.length >= 3) {
+            var r = t.slice(np.length);
+            list.push(r, r.replace(/(en|n)$/, ''), r.replace(/eln$/, 'l'), r.replace(/ern$/, 'r'));
+          }
+        });
+        list.forEach(function (x) { if (x.length >= 2) stems[x] = true; });
+      };
+      var deParts = String(word.de || '').trim().split(/\s+/);
+      addStem(deParts[deParts.length - 1]);
+      var praes = String(word.präsens || '').trim().split(/\s+/)[0];
+      if (praes) addStem(praes);
+      var perf = String(word.perfekt || '').trim().split(/\s+/).pop();
+      if (perf) addStem(perf);
+      var extra = fold === 'sein' ? { bin: 1, bist: 1, ist: 1, sind: 1, seid: 1, war: 1, waren: 1, gewesen: 1 } : {};
+      var verbSuffix = /^(e|st|t|en|te|est|et|ten|tet|test|end|ende)$/;
+      for (var i = 0; i < tokens.length; i++) {
+        var tn = tokens[i].norm;
+        if (extra[tn]) return finish(i);
+        for (var st in stems) {
+          if (tn.indexOf(st) === 0) {
+            var suffix = tn.slice(st.length);
+            if (suffix === '' || verbSuffix.test(suffix)) return finish(i);
+          }
+        }
+      }
+      return null;
+    }
+
+    if (word.pos === 'noun') {
+      for (var n = 0; n < tokens.length; n++) {
+        if (tokens[n].norm.indexOf(fold) === 0 && tokens[n].norm.length - fold.length <= 4) return finish(n);
+      }
+      return null;
+    }
+    if (word.pos === 'adj' || word.pos === 'adv') {
+      var adjSuffix = /^(e|en|er|es|em|ste|sten|ster|stes|stem)$/;
+      for (var k = 0; k < tokens.length; k++) {
+        if (tokens[k].norm.indexOf(fold) === 0 && adjSuffix.test(tokens[k].norm.slice(fold.length))) return finish(k);
+      }
+    }
+    return null;
+  }
+
+  function blankExample(word) {
+    if (!word || !word.ex) return null;
+    var ex = word.ex;
+    var de = String(word.de || '').trim();
+    if (!de) return null;
+    var tries = [];
+    function addTry(s) {
+      s = String(s || '').replace(/[.!?…\s]+$/g, '').trim();
+      if (!s || tries.indexOf(s) >= 0) return;
+      tries.push(s);
+      if (s.indexOf('/') >= 0) {
+        s.split('/').forEach(function (part) { addTry(part); });
+      } else if (s.indexOf(' ') >= 0) {
+        addTry(s.split(/\s+/).pop());
+      }
+    }
+    addTry(de);
+    for (var i = 0; i < tries.length; i++) {
+      var hit = matchWholeWord(ex, tries[i]);
+      if (hit) return hit;
+    }
+    return matchInflectedToken(ex, word);
+  }
+
+  /* 供词卡“情景用法”高亮使用：返回例句中目标词的切分 */
+  E.exampleParts = blankExample;
 
   function makeRecognition(word, lesson) {
     var others = shuffledOtherWords(word, 3);
@@ -346,6 +454,43 @@
       audioText: word.ex
     };
   }
+
+  /* 百词斩式词卡：先猜词义 → 展示情景用法 → 自评（认识/模糊/不认识） */
+  E.SELF_ASSESS = {
+    known: { rating: 'Good', label: '记住了', sub: '按记忆曲线安排复习' },
+    fuzzy: { rating: 'Hard', label: '有点模糊', sub: '马上再结合语境练一次' },
+    unknown: { rating: 'Again', label: '不认识', sub: '马上再结合语境练一次' }
+  };
+
+  E.wordGuessOptions = function (word) {
+    if (!word) return [];
+    var all = Object.keys(C.lexicon).map(function (k) { return C.lexicon[k]; });
+    var seen = {}, out = [];
+    seen[word.zh] = true;
+    function take(list) {
+      var pool = U.shuffle(list);
+      for (var i = 0; i < pool.length && out.length < 3; i++) {
+        var w = pool[i];
+        if (!w || w.id === word.id || seen[w.zh]) continue;
+        seen[w.zh] = true;
+        out.push(w.zh);
+      }
+    }
+    take(all.filter(function (w) { return w.pos === word.pos && w.topic === word.topic; }));
+    take(all.filter(function (w) { return w.pos === word.pos; }));
+    take(all);
+    if (out.length < 2) return [];
+    return U.shuffle([word.zh].concat(out));
+  };
+
+  /* 本课为该词安排的技能方向（用于建卡与自评评分） */
+  E.wordDirs = function (session, wordId) {
+    var dirs = {};
+    (session && session.steps || []).forEach(function (s) {
+      if (s.kind === 'exercise' && s.ex && s.ex.wordId === wordId && s.ex.dir) dirs[s.ex.dir] = true;
+    });
+    return Object.keys(dirs);
+  };
 
   E.autoExercises = function (word, lesson, order) {
     var out = [];
@@ -490,12 +635,43 @@
 
   /* 词卡注册：只为本课实际会练到的技能方向建卡 */
   E.registerWordCards = function (session, wordId) {
-    var dirs = {};
-    session.steps.forEach(function (s) {
-      if (s.kind === 'exercise' && s.ex.wordId === wordId && s.ex.dir) dirs[s.ex.dir] = true;
-    });
-    Object.keys(dirs).forEach(function (d) { PP.scheduler.ensureCard(wordId, d); });
+    E.wordDirs(session, wordId).forEach(function (d) { PP.scheduler.ensureCard(wordId, d); });
     PP.state.save();
+  };
+
+  /* 词卡自评：把“认识 / 模糊 / 不认识”写入 FSRS 初始评分；
+     模糊与不认识会立即插入一道同词语境题，让“再练一次”落到具体用法上。 */
+  E.assessWord = function (session, step, level) {
+    if (!session || !step || step.kind !== 'word') return null;
+    var info = E.SELF_ASSESS[level];
+    if (!info) return null;
+    var word = C.lexicon[step.wordId];
+    if (!word) return null;
+    step.state = step.state || {};
+    if (step.state.assess) return { assess: step.state.assess, rating: step.state.assessRating || '', repeat: false };
+    var rating = PP.FSRS.Rating[info.rating];
+    var dirs = E.wordDirs(session, step.wordId);
+    dirs.forEach(function (d) {
+      var card = PP.scheduler.ensureCard(step.wordId, d);
+      PP.scheduler.record(card, { source: 'self-assess', correct: level === 'known', hints: 0, elapsedMs: 0 }, rating);
+    });
+    step.state.assess = level;
+    step.state.assessRating = info.rating;
+    var repeat = false;
+    if (level !== 'known') {
+      var ex = E.makeCardExercise(word, 'context', session.id + ':reinforce:' + step.wordId + ':' + session.index);
+      if (ex) {
+        if (ex.dir === 'context') {
+          ex.prompt = level === 'unknown' ? '刚标记为不认识：在句子里再认一次这个词。' : '有点模糊：在句子里再确认一次用法。';
+        }
+        ex.reinforceFor = step.wordId;
+        session.steps.splice(session.index + 1, 0, { kind: 'exercise', ex: ex });
+        repeat = true;
+      }
+    }
+    PP.state.save();
+    E.saveSession(session);
+    return { assess: level, rating: info.rating, repeat: repeat, dirs: dirs };
   };
 
   /* 为复习卡生成对应技能方向的题目 */

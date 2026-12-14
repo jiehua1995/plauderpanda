@@ -5,7 +5,7 @@
 | 文档 | 内容 |
 | :--- | :--- |
 | [TECHNICAL.md](TECHNICAL.md) | 技术架构、状态模型、内容管线、从源码构建、离线与语音说明、已知限制 |
-| [TEST_REPORT.md](TEST_REPORT.md) | 1.0.7 实际测试结果、测试环境、证据与明确未验证项目 |
+| [TEST_REPORT.md](TEST_REPORT.md) | 1.0.8 实际测试结果、测试环境、证据与明确未验证项目 |
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | 极简柔和拟态设计系统、颜色/字体令牌、角色与组件规范、无障碍 |
 | [CURRICULUM.md](CURRICULUM.md) | 分级覆盖率、120 课清单、语法/对话/生活指南/模拟卷清单与内容差距 |
 | [ROADMAP.md](ROADMAP.md) | 后续版本路线图（内容补齐、A2 内容包、引擎演进） |

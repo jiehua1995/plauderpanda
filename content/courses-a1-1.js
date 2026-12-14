@@ -151,11 +151,11 @@
       { h: '21 起先说个位，再说十位', p: '21 = einundzwanzig（一和二十），22 = zweiundzwanzig。德语顺序与中文相反。A1 阶段先掌握 0–20，21 以后在数字单元继续。', de: 'einundzwanzig, zweiundzwanzig, dreißig', deZh: '21，22，30' }
     ],
     words: [
-      C.num('null|零'), C.num('eins|一'), C.num('zwei|二|Ich hätte gerne zwei Brötchen.|我想要两个小面包。'), C.num('drei|三'),
-      C.num('vier|四'), C.num('fünf|五'), C.num('sechs|六'), C.num('sieben|七', { id: 'num.sieben' }),
-      C.num('acht|八'), C.num('neun|九'), C.num('zehn|十'), C.num('elf|十一'), C.num('zwölf|十二'),
-      C.num('dreizehn|十三'), C.num('vierzehn|十四'), C.num('fünfzehn|十五'), C.num('sechzehn|十六'),
-      C.num('siebzehn|十七'), C.num('achtzehn|十八'), C.num('neunzehn|十九'), C.num('zwanzig|二十')
+      C.num('null|零|Heute sind es null Grad.|今天气温是零度。'), C.num('eins|一'), C.num('zwei|二|Ich hätte gerne zwei Brötchen.|我想要两个小面包。'), C.num('drei|三|Ich nehme drei Äpfel.|我拿三个苹果。'),
+      C.num('vier|四|Der Tisch hat vier Beine.|这张桌子有四条腿。'), C.num('fünf|五|Ich arbeite fünf Tage pro Woche.|我每周工作五天。'), C.num('sechs|六|Der Kurs beginnt um sechs Uhr.|课程六点开始。'), C.num('sieben|七', { id: 'num.sieben' }),
+      C.num('acht|八|Ich schlafe acht Stunden.|我睡八个小时。'), C.num('neun|九|Die Bank öffnet um neun Uhr.|银行九点开门。'), C.num('zehn|十|Wir treffen uns um zehn Uhr.|我们十点见。'), C.num('elf|十一|Mein Bruder ist elf Jahre alt.|我弟弟十一岁。'), C.num('zwölf|十二|Ein Jahr hat zwölf Monate.|一年有十二个月。'),
+      C.num('dreizehn|十三|Meine Cousine ist dreizehn Jahre alt.|我表姐十三岁。'), C.num('vierzehn|十四|Der Bus fährt um vierzehn Uhr.|公交车十四点发车。'), C.num('fünfzehn|十五|Ich warte fünfzehn Minuten.|我等十五分钟。'), C.num('sechzehn|十六|Mein Nachbar ist sechzehn Jahre alt.|我的邻居十六岁。'),
+      C.num('siebzehn|十七|Das Kapitel beginnt auf Seite siebzehn.|这一章从第十七页开始。'), C.num('achtzehn|十八|Meine Schwester wird achtzehn.|我姐姐要满十八岁了。'), C.num('neunzehn|十九|Im Regal stehen neunzehn Bücher.|架子上有十九本书。'), C.num('zwanzig|二十|Ich habe zwanzig Euro dabei.|我带了二十欧元。')
     ],
     exercises: [
       { type: 'listen', audio: 'siebzehn', prompt: '听数字，选出你听到的。', options: ['17', '7', '70'], answer: '17', explain: 'siebzehn 是 17；sieben 是 7。注意 sieben 中的 -en 在 17 里省略。' },
@@ -178,7 +178,7 @@
       C.n('das Handy|die Handys|手机|Mein Handy ist leer.|我手机没电了。', { level: 'A1', topic: 'kommunikation', emoji: '📱' }),
       C.n('die E-Mail|die E-Mails|电子邮件|Ich schreibe eine E-Mail.|我在写邮件。', { level: 'A1', topic: 'kommunikation', emoji: '📧' }),
       C.p('Wie ist deine Nummer?|你的号码是多少？|Wie ist deine Nummer? — 0176 ...|你的号码是多少？——0176……', { level: 'A1', topic: 'kommunikation' }),
-      C.w({ id: 'n.anschrift', de: 'die Anschrift', pos: 'noun', g: 'die', pl: 'die Anschriften', zh: '地址（书面）', ex: 'Bitte schreiben Sie Ihre Anschrift.', exZh: '请写下您的地址。', level: 'A1', topic: 'buero', emoji: '🏠' })
+      C.w({ id: 'n.anschrift', de: 'Anschrift', pos: 'noun', g: 'die', pl: 'Anschriften', zh: '地址（书面）', ex: 'Bitte schreiben Sie Ihre Anschrift.', exZh: '请写下您的地址。', level: 'A1', topic: 'buero', emoji: '🏠' })
     ],
     exercises: [
       { type: 'listen', audio: 'Null eins sieben sechs eins zwei drei', prompt: '听号码，选出正确的数字序列。', options: ['0176 123', '0176 132', '017 6123'], answer: '0176 123', explain: 'zwei 是 2，drei 是 3；注意 eins 在号码中读 eins。' },
@@ -355,8 +355,8 @@
     words: [
       C.w({ id: 'det.dieser', de: 'dieser / diese / dieses', pos: 'pron', zh: '这个', ex: 'Dieses Buch ist interessant.', exZh: '这本书很有趣。', level: 'A1', topic: 'allgemein', emoji: '👇' }),
       C.w({ id: 'adv.dort', de: 'dort', pos: 'adv', zh: '那里', ex: 'Dort steht ein Schrank.', exZh: '那里有一个柜子。', level: 'A1', topic: 'allgemein', emoji: '👉' }),
-      C.w({ id: 'n.wand', de: 'die Wand', pos: 'noun', g: 'die', pl: 'die Wände', zh: '墙', ex: 'Das Regal hängt an der Wand.', exZh: '架子挂在墙上。', level: 'A1', topic: 'wohnen', emoji: '🧱' }),
-      C.w({ id: 'n.boden', de: 'der Boden', pos: 'noun', g: 'der', pl: 'die Böden', zh: '地板；地面', ex: 'Der Boden ist sauber.', exZh: '地板很干净。', level: 'A1', topic: 'wohnen', emoji: '🟫' })
+      C.w({ id: 'n.wand', de: 'Wand', pos: 'noun', g: 'die', pl: 'Wände', zh: '墙', ex: 'Das Regal hängt an der Wand.', exZh: '架子挂在墙上。', level: 'A1', topic: 'wohnen', emoji: '🧱' }),
+      C.w({ id: 'n.boden', de: 'Boden', pos: 'noun', g: 'der', pl: 'Böden', zh: '地板；地面', ex: 'Der Boden ist sauber.', exZh: '地板很干净。', level: 'A1', topic: 'wohnen', emoji: '🟫' })
     ],
     exercises: [
       { type: 'choice', prompt: '选择正确的指示词：', sentenceDe: '___ Lampe ist neu.', options: ['Diese', 'Dieser', 'Dieses'], answer: 'Diese', explain: 'die Lampe 是阴性，用 diese。' },
@@ -418,8 +418,8 @@
     words: [
       C.w({ id: 'adv.nicht', de: 'nicht', pos: 'adv', zh: '不；没有', ex: 'Das ist nicht mein Buch.', exZh: '这不是我的书。', level: 'A1', topic: 'allgemein', emoji: '🚫' }),
       C.w({ id: 'det.kein', de: 'kein / keine', pos: 'pron', zh: '没有；不是某个', ex: 'Ich habe keine Zeit.', exZh: '我没有时间。', level: 'A1', topic: 'allgemein', emoji: '❌' }),
-      C.w({ id: 'n.zeit', de: 'die Zeit', pos: 'noun', g: 'die', pl: 'die Zeiten', zh: '时间', ex: 'Ich habe heute keine Zeit.', exZh: '我今天没有时间。', level: 'A1', topic: 'zeit', emoji: '⏳' }),
-      C.w({ id: 'n.geld', de: 'das Geld', pos: 'noun', g: 'das', pl: '—', zh: '钱', ex: 'Ich habe kein Geld dabei.', exZh: '我没带钱。', level: 'A1', topic: 'alltag', emoji: '💶' })
+      C.w({ id: 'n.zeit', de: 'Zeit', pos: 'noun', g: 'die', pl: 'Zeiten', zh: '时间', ex: 'Ich habe heute keine Zeit.', exZh: '我今天没有时间。', level: 'A1', topic: 'zeit', emoji: '⏳' }),
+      C.w({ id: 'n.geld', de: 'Geld', pos: 'noun', g: 'das', pl: '—', zh: '钱', ex: 'Ich habe kein Geld dabei.', exZh: '我没带钱。', level: 'A1', topic: 'alltag', emoji: '💶' })
     ],
     exercises: [
       { type: 'choice', prompt: '选择正确形式：', sentenceDe: 'Ich habe ___ Stuhl.', options: ['keinen', 'kein', 'keine'], answer: 'keinen', explain: 'der Stuhl 作 haben 的宾语用第四格：keinen Stuhl。' },

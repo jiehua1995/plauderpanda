@@ -37,6 +37,8 @@
 | 在温暖的德国小城里上短小、好看的图文课 | FSRS-5 间隔复习，五个能力方向独立追踪 | 无账号、无广告、无追踪，不申请联网权限 |
 
 - 🇩🇪 **系统德语课程**：L0 发音入门（20 课）与完整 A1 课程（10 个单元、100 课），包含词卡、地道例句、拼写、语法与口语任务
+- 🎴 **像百词斩一样学单词**：先凭印象从 4 个选项猜词义，再看情景例句里怎么用（目标词高亮 + 发音），最后诚实地自评“不认识 / 有点模糊 / 记住了”；模糊或不认识会立刻加练一道语境填空题
+- 🧩 **词形变化也能认出来**：名词复数、形容词词尾、动词变位都能在例句中高亮；全部 982 个词义都有情景例句与语境题
 - 🗣️ **发音教室**：6 个嘴形/舌位主题、28 组最小对立词听辨、慢速重播，以及 Android 上可选的本地录音回放
 - 🧠 **真正的间隔复习**：FSRS-5 按看词识义、听音辨义、主动拼写、冠词性别、语境运用五个方向安排复习
 - 📕 **错题本**：答错的词会自动收集，并换一种题型或例句语境帮你重练
@@ -54,7 +56,7 @@
 <table>
   <tr>
     <td width="50%" align="center"><img src="assets/screenshot-home.png" width="260" alt="熊猫话匣子首页"><br><sub><b>今日学习计划</b></sub></td>
-    <td width="50%" align="center"><img src="assets/screenshot-lesson.png" width="260" alt="课程词卡"><br><sub><b>带例句的词卡学习</b></sub></td>
+    <td width="50%" align="center"><img src="assets/screenshot-lesson.png" width="260" alt="课程词卡"><br><sub><b>带情景用法与自评的词卡</b></sub></td>
   </tr>
   <tr>
     <td width="50%" align="center"><img src="assets/screenshot-pronunciation.png" width="260" alt="发音教室"><br><sub><b>发音教室</b></sub></td>
@@ -66,7 +68,7 @@
 
 | 平台 | 下载 |
 | :--- | :--- |
-| Android 8.0 及以上 | [Plauderpanda.apk（v1.0.7）](https://github.com/jiehua1995/plauderpanda/releases/download/v1.0.7/Plauderpanda.apk) |
+| Android 8.0 及以上 | [Plauderpanda.apk（v1.0.8）](https://github.com/jiehua1995/plauderpanda/releases/download/v1.0.8/Plauderpanda.apk) |
 | 全部版本 | [GitHub Releases](https://github.com/jiehua1995/plauderpanda/releases) |
 
 1. 在 Android 手机上下载 `Plauderpanda.apk`。
@@ -84,7 +86,7 @@
 
 ### 一步步学德语
 
-从德语字母和发音开始，沿着清晰的路径学到 A1 日常生活主题。每节课穿插简短讲解、词卡、听音、拼写和小任务；随时可以暂停，回来接着学。
+从德语字母和发音开始，沿着清晰的路径学到 A1 日常生活主题。每节课穿插简短讲解、词卡、听音、拼写和小任务。每个新词先让你猜词义，再看它在真实句子里的用法，最后按真实感觉自评——不只记单词，更学会怎么用。随时可以暂停，回来接着学。
 
 ### 练好发音
 

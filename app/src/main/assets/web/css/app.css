@@ -595,6 +595,46 @@ ul, ol { margin: 0; padding-left: 1.2em; }
 }
 .wordcard .example .zh { color: var(--ink-faint); font-size: 12px; margin-top: 2px; }
 
+/* 百词斩式词卡：猜词义 → 情景用法 → 自评 */
+.wordcard .hl {
+  color: inherit; padding: 0 2px; border-radius: 5px; font-weight: 800;
+  background: linear-gradient(180deg, transparent 54%, rgba(241, 182, 108, .42) 54%, rgba(241, 182, 108, .42) 94%, transparent 94%);
+}
+.wordcard .scene-box {
+  margin-top: 12px; padding: 12px 14px; border-radius: 16px;
+  background: var(--paper-2); box-shadow: var(--well); border: 1px solid var(--line);
+}
+.scene-label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; color: var(--bamboo-deep); letter-spacing: .3px; }
+.scene-label .faint { font-weight: 500; letter-spacing: 0; font-size: 11px; }
+.scene-de { font-family: var(--font-de); font-size: 17px; font-weight: 600; line-height: 1.45; margin-top: 8px; }
+.scene-zh { font-size: 12.5px; color: var(--ink-faint); margin-top: 3px; }
+.guess-fb {
+  margin-top: 12px; padding: 11px 14px; border-radius: 15px;
+  font-size: 13.5px; font-weight: 600; border: 1px solid var(--line);
+  box-shadow: var(--inset), var(--shadow-xs); animation: popIn .24s var(--ease);
+}
+.guess-fb.ok { background: var(--bamboo-tint); border-color: rgba(130, 174, 128, .5); color: var(--bamboo-deep); }
+.guess-fb.no { background: var(--rose-tint); border-color: rgba(225, 145, 136, .5); color: var(--rose-deep); }
+.assess-block { animation: popIn .24s var(--ease); }
+.assess-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+.assess-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.assess-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 84px; padding: 10px 5px; border-radius: 18px;
+  border: 1px solid var(--line-strong); background: var(--paper-grad); color: var(--ink);
+  box-shadow: var(--inset), var(--shadow-xs);
+  transition: transform .12s var(--ease), box-shadow .14s var(--ease), border-color .16s var(--ease);
+}
+.assess-btn .ic { font-size: 20px; line-height: 1.25; }
+.assess-btn b { font-size: 13.5px; font-weight: 800; }
+.assess-btn span:last-child { font-size: 10.5px; line-height: 1.25; text-align: center; opacity: .78; }
+.assess-btn:active { transform: scale(.97); box-shadow: var(--well); }
+.assess-btn:focus-visible { outline: 2.5px solid var(--bamboo); outline-offset: 2px; }
+.assess-btn.unknown { background: var(--rose-tint); border-color: rgba(225, 145, 136, .45); color: var(--rose-deep); }
+.assess-btn.fuzzy { background: var(--orange-tint); border-color: rgba(241, 182, 108, .5); color: var(--orange-deep); }
+.assess-btn.known { background: var(--bamboo-tint); border-color: rgba(130, 174, 128, .5); color: var(--bamboo-deep); }
+.assess-done { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
+
 .article-der { color: var(--blue-deep); }
 .article-die { color: var(--rose-deep); }
 .article-das { color: var(--bamboo-deep); }

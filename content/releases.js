@@ -6,10 +6,22 @@
   var C = window.PP_CONTENT;
 
   C.releaseInfo = {
-    fallbackVersion: '1.0.7',
+    fallbackVersion: '1.0.8',
     repoUrl: 'https://github.com/jiehua1995/plauderpanda',
     releasesUrl: 'https://github.com/jiehua1995/plauderpanda/releases'
   };
+
+  C.release({
+    version: '1.0.8', date: '2026-12-14', title: '百词斩式词卡与情景用法',
+    summary: '单词卡改为“先猜词义 → 看情景用法 → 自评认识/模糊/不认识”，不同自评会改变 FSRS 复习安排，模糊或不认识还会立刻加练一道语境题。',
+    items: [
+      '单词卡不再只有一个“记住了，继续”：先凭印象从 4 个中文选项中猜词义，答对答错都会立刻看到词义与情景例句。',
+      '新增“情景用法”区：在真实例句中高亮目标词，配中文翻译、正常/慢速示范发音与用法提示，让词和怎么用一起记。',
+      '学完词卡按真实感觉自评：不认识 / 有点模糊 / 记住了，分别对应 FSRS 的 Again / Hard / Good 初始复习安排。',
+      '自评“不认识”或“有点模糊”时，立刻插入一道该词的语境填空题（例句完形），当场再练一次；选择“记住了”则直接继续。',
+      '补齐 18 个数词（0–20）的情景例句，全部 982 个词义都有例句与中文翻译；内容包版本 1.3.0 → 1.4.0。'
+    ]
+  });
 
   C.release({
     version: '1.0.7', date: '2026-12-14', title: '更新提示与内容来源说明',

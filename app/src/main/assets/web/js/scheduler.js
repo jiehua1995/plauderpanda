@@ -155,7 +155,8 @@
     if (st.logs.length > 6000) st.logs = st.logs.slice(-4000);
     st.stats.totals.reviews += 1;
     PP.state.today().reviews += 1;
-    PP.state.recordAnswer(!!result.correct);
+    // 词卡自评只用于安排复习，不计入“作答/正确率”统计
+    if (result.source !== 'self-assess') PP.state.recordAnswer(!!result.correct);
     return { rating: rating, card: card };
   };
 
