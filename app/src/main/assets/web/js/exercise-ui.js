@@ -6,6 +6,15 @@
 
   var X = {};
 
+  function pictureArt(item, size) {
+    var s = size || 72;
+    if (item && item.art) {
+      return '<img src="art/words/' + h(item.art) + '.svg" alt="" style="width:' + s + 'px;height:' + s + 'px">';
+    }
+    var emoji = (item && item.emoji) || '🐼';
+    return '<span class="emoji" aria-hidden="true" style="font-size:' + Math.round(s * 0.72) + 'px;line-height:1">' + h(emoji) + '</span>';
+  }
+
   function seededShuffle(arr, seed) {
     var a = arr.slice();
     var s = 0;
@@ -35,7 +44,7 @@
             if (ex.deOptions) cls += ' de';
             if (answered) {
               if (U.normalizeDe(String(o)) === U.normalizeDe(String(ex.answer))) cls += ' correct';
-              else if (state.selected === o) cls += ' wrong';
+              else if (state.selected === o || state.userAnswer === o) cls += ' wrong';
               else cls += ' dim';
             }
             return '<button class="' + cls + '" data-option="' + h(o) + '" ' + (answered ? 'disabled' : '') + '>' +
@@ -53,7 +62,7 @@
             var style = 'justify-content:center;';
             if (answered) {
               if (o === ex.answer) cls += ' correct';
-              else if (state.selected === o) cls += ' wrong';
+              else if (state.selected === o || state.userAnswer === o) cls += ' wrong';
               else cls += ' dim';
             }
             return '<button class="' + cls + '" style="' + style + '" data-option="' + h(o) + '" ' + (answered ? 'disabled' : '') + '>' +
@@ -70,11 +79,43 @@
             var cls = 'option' + (ex.deOptions || true ? ' de' : '');
             if (answered) {
               if (String(o) === String(ex.answer)) cls += ' correct';
-              else if (state.selected === o) cls += ' wrong';
+              else if (state.selected === o || state.userAnswer === o) cls += ' wrong';
               else cls += ' dim';
             }
             return '<button class="' + cls + '" data-option="' + h(o) + '" ' + (answered ? 'disabled' : '') + '>' +
               '<span class="key">' + String.fromCharCode(65 + i) + '</span><span>' + h(o) + '</span></button>';
+          }).join('') + '</div>';
+
+      case 'picture':
+        if (ex.mode === 'word2img') {
+          return '<div class="prompt center">' + h(ex.prompt || '看词选图：选出与这个词对应的图片') + '</div>' +
+            '<div class="question-de center" style="margin-top:6px">' + h(ex.headline || '') + '</div>' +
+            '<div class="pic-grid">' + (ex.optionItems || []).map(function (it) {
+              var cls = 'pic-option';
+              if (answered) {
+                if (String(it.id) === String(ex.answer)) cls += ' correct';
+                else if (String(state.selected) === String(it.id) || String(state.userAnswer) === String(it.id)) cls += ' wrong';
+                else cls += ' dim';
+              }
+              return '<button class="' + cls + '" data-option="' + h(it.id) + '" aria-label="图片选项" ' + (answered ? 'disabled' : '') + '>' +
+                '<span class="pic-art">' + pictureArt(it, 66) + '</span>' +
+                (answered ? '<span class="pic-label">' + h(it.label || it.de) + '</span>' : '') +
+                '</button>';
+            }).join('') + '</div>';
+        }
+        return '<div class="prompt center">' + h(ex.prompt || '看图选词：这张图是哪个德语词？') + '</div>' +
+          '<div class="pic-question">' + pictureArt(ex.picture || {}, 128) + '</div>' +
+          '<div class="options">' + ex.options.map(function (o, i) {
+            var cls = 'option de';
+            if (answered) {
+              if (String(o) === String(ex.answer)) cls += ' correct';
+              else if (String(state.selected) === o || String(state.userAnswer) === o) cls += ' wrong';
+              else cls += ' dim';
+            }
+            return '<button class="' + cls + '" data-option="' + h(o) + '" ' + (answered ? 'disabled' : '') + '>' +
+              '<span class="key">' + String.fromCharCode(65 + i) + '</span><span>' + h(o) + '</span>' +
+              (answered && String(o) === String(ex.answer) ? '<span style="margin-left:auto">' + ui.icon('check') + '</span>' : '') +
+              '</button>';
           }).join('') + '</div>';
 
       case 'spell':

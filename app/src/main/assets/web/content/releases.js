@@ -6,10 +6,22 @@
   var C = window.PP_CONTENT;
 
   C.releaseInfo = {
-    fallbackVersion: '1.0.8',
+    fallbackVersion: '1.0.9',
     repoUrl: 'https://github.com/jiehua1995/plauderpanda',
     releasesUrl: 'https://github.com/jiehua1995/plauderpanda/releases'
   };
+
+  C.release({
+    version: '1.0.9', date: '2026-12-14', title: '看图记词与多题型练习',
+    summary: '词卡与练习更接近百词斩：有清晰图义的词先看词选图，课后练习和复习混入看图选词 / 看词选图，动词词卡展示变位，结算页提示本课待巩固词。',
+    items: [
+      '词卡首步升级：对有清晰图义的词先“看词选图”（4 张图义选项，SVG 插画或 emoji），其余词继续 4 选 1 猜中文词义；猜完同样进入情景用法与三档自评。',
+      '新增“看图选词 / 看词选图”题型：进入课后自动练习与复习队列的认词方向，和听音、拼写、冠词、完形交替出现；答对答错均有即时高亮与解析。',
+      '词卡新增“动词变位”：展示现在时（er/sie/es）与完成时形式，记词时连同用法一起记。',
+      '课程结算页新增“本课待巩固 N 个词”，提示自评“不认识 / 有点模糊”的词已缩短复习间隔。',
+      '为 8 个缺图义的词补齐图义（四分之一的 Viertel 与 7 个代词），内容构建 0 错误 0 警告；内容包版本 1.4.0 → 1.4.1。'
+    ]
+  });
 
   C.release({
     version: '1.0.8', date: '2026-12-14', title: '百词斩式词卡与情景用法',

@@ -235,7 +235,7 @@
     var titleText = (session && session.lessonTitle) ? session.lessonTitle : lesson.title;
     var flowText = isM
       ? '每道题只练你答错过的词，并会换一种技能方向或例句语境；首答正确即移入“已攻克”，答错可以重试，不扣分也不掉血。'
-      : '先看要点讲解 → 认识词汇（先猜词义，再看情景用法并自评）→ 穿插小练习 → ' + (lesson.dialogue ? '情景对话 → ' : '') + '应用任务 → 总结。答错可以重试，不扣分也不掉血。';
+      : '先看要点讲解 → 认识词汇（先看词选图或猜词义，再看情景用法并自评）→ 穿插看图/听音/拼写小练习 → ' + (lesson.dialogue ? '情景对话 → ' : '') + '应用任务 → 总结。答错可以重试，不扣分也不掉血。';
     var reviewChip = reviewBadgeForLesson(lesson);
     return '<div class="stage">' +
       '<div class="stage-title">' + h(unit ? unit.title : (isM ? '错题本 · 换题型重练' : (lesson.isDeck ? '词汇专项 · 独立背词' : lesson.level))) + ' · ' + h(lesson.level) + '</div>' +
@@ -292,12 +292,37 @@
     return h(p.before) + '<mark class="hl">' + h(p.form) + '</mark>' + h(p.after);
   }
 
+  function pictureArt(item, size) {
+    var s = size || 64;
+    if (item && item.art) {
+      return '<img src="art/words/' + h(item.art) + '.svg" alt="" style="width:' + s + 'px;height:' + s + 'px">';
+    }
+    var emoji = (item && item.emoji) || '🐼';
+    return '<span aria-hidden="true" style="font-size:' + Math.round(s * 0.72) + 'px;line-height:1">' + h(emoji) + '</span>';
+  }
+
+  function subline(w) {
+    if (w.pos === 'noun') {
+      var plural = w.pl && w.pl !== '—' ? '复数 die ' + w.pl : '无复数';
+      return '<div class="subline">' + h(plural) + ' · ' + h(U.grammarLabel(w.pos)) + ' · ' + h(w.level) + '</div>';
+    }
+    return '<div class="subline">' + h(U.grammarLabel(w.pos)) + ' · ' + h(w.level) + '</div>';
+  }
+
+  function morphRow(w) {
+    if (w.pos === 'verb' && (w.präsens || w.perfekt)) {
+      return '<div class="morph-row"><span class="morph-label">动词变位</span>' +
+        '<span class="chip">现在时 ' + h(w.präsens || '—') + '</span>' +
+        '<span class="chip">完成时 ' + h(w.perfekt || '—') + '</span></div>';
+    }
+    return '';
+  }
+
   function wordHead(w) {
-    var plural = w.pos === 'noun' ? (w.pl && w.pl !== '—' ? '复数 die ' + w.pl : '无复数') : U.grammarLabel(w.pos);
     return '<div class="head">' +
       '<div class="art">' + ui.wordArt(w, 84) + '</div>' +
       '<div class="grow"><div class="headline">' + (w.g ? ui.article(w.g) : '') + '<span class="de">' + h(w.de) + '</span></div>' +
-      '<div class="subline">' + h(plural) + ' · ' + h(U.grammarLabel(w.pos)) + ' · ' + h(w.level) + '</div>' +
+      subline(w) +
       '<div class="row mt-8" style="gap:8px">' +
         '<button class="btn small secondary" data-play="' + h(w.de) + '">' + ui.icon('speaker') + ' 听发音</button>' +
         '<button class="btn small secondary" data-play="' + h(w.de) + '" data-rate="0.65">🐢 慢速</button>' +
@@ -317,6 +342,26 @@
     var head = wordHead(w);
 
     if (!st.phase) {
+      var picQuiz = E.wordPictureQuiz ? E.wordPictureQuiz(w) : null;
+      if (picQuiz) {
+        return '<div class="stage" data-word-step>' +
+          '<div class="stage-title">认识一个词 · 看词选图</div>' +
+          '<div class="wordcard guess-word mt-8">' +
+            '<div class="headline">' + (w.g ? ui.article(w.g) : '') + '<span class="de">' + h(w.de) + '</span></div>' +
+            subline(w) +
+            '<div class="row mt-8" style="justify-content:center;gap:8px">' +
+              '<button class="btn small secondary" data-play="' + h(w.de) + '">' + ui.icon('speaker') + ' 听发音</button>' +
+              '<button class="btn small secondary" data-play="' + h(w.de) + '" data-rate="0.65">🐢 慢速</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="prompt mt-16 center"><b>看词选图</b>：哪张图是这个词？</div>' +
+          '<div class="pic-grid" data-word-pics>' + picQuiz.items.map(function (it, i) {
+            return '<button class="pic-option" data-word-pic="' + h(it.id) + '" aria-label="图片选项 ' + String.fromCharCode(65 + i) + '">' +
+              '<span class="pic-art">' + pictureArt(it, 60) + '</span></button>';
+          }).join('') + '</div>' +
+          '<div class="tip mt-16"><span class="ic">🐼</span><span>先凭印象选图，再看词义和情景用法，最后按真实感觉自评。</span></div>' +
+        '</div>';
+      }
       var opts = E.wordGuessOptions(w);
       if (opts.length) {
         return '<div class="stage" data-word-step>' +
@@ -334,9 +379,15 @@
 
     var guessFb = '';
     if (st.guess) {
-      guessFb = st.guessOk
-        ? '<div class="guess-fb ok">✅ 猜对了！现在把它放进情景里，看看怎么用。</div>'
-        : '<div class="guess-fb no">❌ 你选的是「' + h(st.guess) + '」，正确答案是「' + h(w.zh) + '」。跟着例句再看一遍。</div>';
+      if (st.guessMode === 'pic') {
+        guessFb = st.guessOk
+          ? '<div class="guess-fb ok">✅ 选对了！现在把它放进情景里，看看怎么用。</div>'
+          : '<div class="guess-fb no">❌ 这张图不对，正确答案是「' + h(w.zh) + '」。跟着例句再看一遍。</div>';
+      } else {
+        guessFb = st.guessOk
+          ? '<div class="guess-fb ok">✅ 猜对了！现在把它放进情景里，看看怎么用。</div>'
+          : '<div class="guess-fb no">❌ 你选的是「' + h(st.guess) + '」，正确答案是「' + h(w.zh) + '」。跟着例句再看一遍。</div>';
+      }
     }
     var scene = w.ex
       ? '<div class="scene-box">' +
@@ -372,6 +423,7 @@
       '<div class="stage-title">认识一个词</div>' +
       '<div class="wordcard mt-8">' + head +
         '<div class="meaning">' + h(w.zh) + '</div>' +
+        morphRow(w) +
         scene +
         (w.note ? '<div class="tip mt-8"><span class="ic">💡</span><span>用法提示：' + h(w.note) + '</span></div>' : '') +
       '</div>' +
@@ -393,8 +445,25 @@
         if (stp.state.phase) return;
         var pick = b.getAttribute('data-word-option');
         stp.state.phase = 'reveal';
+        stp.state.guessMode = 'text';
         stp.state.guess = pick;
         stp.state.guessOk = pick === w.zh;
+        if (stp.state.guessOk) PP.audio.success(); else PP.audio.fail();
+        E.saveSession(session);
+        PP.refresh();
+      });
+    });
+    root.querySelectorAll('[data-word-pic]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var stp = session.steps[session.index];
+        if (!stp || stp.kind !== 'word') return;
+        stp.state = stp.state || {};
+        if (stp.state.phase) return;
+        var pick = b.getAttribute('data-word-pic');
+        stp.state.phase = 'reveal';
+        stp.state.guessMode = 'pic';
+        stp.state.guess = pick;
+        stp.state.guessOk = pick === w.id;
         if (stp.state.guessOk) PP.audio.success(); else PP.audio.fail();
         E.saveSession(session);
         PP.refresh();
@@ -466,6 +535,7 @@
       elapsedMs: elapsed
     });
     attempt.userAnswer = response;
+    attempt.selected = response;
     attempt.answered = true;
     attempt.hints = (attempt.hints || 0) + (meta.hints || 0);
     feedback = resultObj;
@@ -493,6 +563,7 @@
         '<div class="b"><b>+' + res.coins + '</b><span>金币</span></div>' +
         '<div class="b"><b>' + res.answers + '</b><span>本次作答</span></div>' +
       '</div>' +
+      ((res.weakWords || 0) > 0 ? '<div class="card mt-12"><div class="card-title mb-4">📌 本课待巩固 ' + res.weakWords + ' 个词</div><p class="muted">自评“不认识 / 有点模糊”的词已缩短首次复习间隔，稍后会出现在复习队列里；下节课前也可以先去复习。</p></div>' : '') +
       (ach ? '<div class="card mt-16"><div class="card-title mb-8">🏆 新成就</div>' + ach + '</div>' : '') +
       (isM ? (activeLeft > 0
         ? '<div class="card mt-12"><div class="card-title mb-8">📕 错题本还有 ' + activeLeft + ' 道</div><p class="muted">本次答对的题已移入“已攻克”。剩下的可以继续换题重练。</p><a class="btn block orange mt-12" href="#/mistakes">回到错题本</a></div>'

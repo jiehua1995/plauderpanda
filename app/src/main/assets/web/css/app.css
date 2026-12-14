@@ -635,6 +635,39 @@ ul, ol { margin: 0; padding-left: 1.2em; }
 .assess-btn.known { background: var(--bamboo-tint); border-color: rgba(130, 174, 128, .5); color: var(--bamboo-deep); }
 .assess-done { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
 
+/* 看词选图 / 看图选词与动词变位 */
+.wordcard.guess-word { text-align: center; padding: 20px 16px; }
+.wordcard.guess-word .headline { font-size: 32px; }
+.morph-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.morph-label { font-size: 11px; font-weight: 800; color: var(--ink-faint); letter-spacing: .4px; }
+.morph-row .chip { font-size: 11.5px; padding: 4px 9px; }
+.pic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.pic-option {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 116px; padding: 10px 8px; border-radius: 20px;
+  border: 1px solid var(--line-strong); background: var(--paper-grad); color: var(--ink);
+  box-shadow: var(--inset), var(--shadow-xs);
+  transition: transform .12s var(--ease), border-color .16s var(--ease), box-shadow .16s var(--ease), opacity .16s var(--ease);
+}
+.pic-option:active { transform: scale(.98); box-shadow: var(--well); }
+.pic-option:focus-visible { outline: 2.5px solid var(--bamboo); outline-offset: 2px; }
+.pic-option.correct { border-color: var(--bamboo); background: var(--bamboo-tint); box-shadow: 0 0 0 3px var(--bamboo-tint-2), var(--inset); }
+.pic-option.wrong { border-color: var(--rose); background: var(--rose-tint); box-shadow: 0 0 0 3px rgba(225, 145, 136, .18), var(--inset); }
+.pic-option.dim { opacity: .5; }
+.pic-option[disabled] { pointer-events: none; }
+.pic-option .pic-art {
+  width: 76px; height: 76px; border-radius: 18px; display: grid; place-items: center;
+  background: var(--paper-2); box-shadow: var(--well); border: 1px solid var(--line);
+}
+.pic-option .pic-art img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+.pic-option .pic-label { font-size: 12px; font-weight: 700; color: var(--ink-soft); font-family: var(--font-de); }
+.pic-question {
+  width: 164px; height: 164px; margin: 12px auto 2px; border-radius: 28px;
+  display: grid; place-items: center; background: var(--paper-2);
+  border: 1px solid var(--line); box-shadow: var(--inset), var(--shadow-sm);
+}
+.pic-question img { width: 100%; height: 100%; object-fit: contain; padding: 12px; }
+
 .article-der { color: var(--blue-deep); }
 .article-die { color: var(--rose-deep); }
 .article-das { color: var(--bamboo-deep); }

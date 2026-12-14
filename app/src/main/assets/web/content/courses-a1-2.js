@@ -242,7 +242,7 @@
       C.n('die Stunde|die Stunden|小时|Der Kurs dauert zwei Stunden.|课程持续两小时。', { level: 'A1', topic: 'zeit', emoji: '⏰' }),
       C.n('die Minute|die Minuten|分钟|Der Bus kommt in fünf Minuten.|公交五分钟后来。', { level: 'A1', topic: 'zeit', emoji: '⏱️' }),
       C.a('halb|半|Es ist halb neun.|现在八点半。', { level: 'A1', topic: 'zeit' }),
-      C.n('das Viertel|die Viertel|四分之一；一刻钟|Es ist Viertel nach zehn.|现在十点一刻。', { level: 'A1', topic: 'zeit' }),
+      C.n('das Viertel|die Viertel|四分之一；一刻钟|Es ist Viertel nach zehn.|现在十点一刻。', { level: 'A1', topic: 'zeit', emoji: '🕙' }),
       C.p('Wie viel Uhr ist es?|现在几点？|Wie viel Uhr ist es? — Halb drei.|现在几点？——两点半。', { level: 'A1', topic: 'zeit' }),
       C.p('um ... Uhr|在……点|Der Termin ist um neun Uhr.|预约在九点。', { level: 'A1', topic: 'zeit' })
     ],

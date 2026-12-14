@@ -29,7 +29,7 @@
       titleDe: deck.titleDe,
       minutes: deck.minutes || 10,
       objectives: deck.objectives && deck.objectives.length ? deck.objectives.slice() : ['掌握本组主题词汇', '能在听、读、写中认出这些词'],
-      teach: deck.intro && deck.intro.length ? deck.intro : [{ h: '开始学习这组词', p: '词卡先猜词义、看情景用法并自评，再做混合作业。答错可重试，复习由 FSRS 安排。' }],
+      teach: deck.intro && deck.intro.length ? deck.intro : [{ h: '开始学习这组词', p: '词卡先看词选图或猜词义、看情景用法并自评，再做看图/听音/拼写混合作业。答错可重试，复习由 FSRS 安排。' }],
       words: (wordIds || deck.words).slice(),
       exercises: [],
       dialogue: null
@@ -361,6 +361,119 @@
   /* 供词卡“情景用法”高亮使用：返回例句中目标词的切分 */
   E.exampleParts = blankExample;
 
+  /* ---------------- 看图题型（看图选词 / 看词选图） ---------------- */
+  var GENERIC_PIC_EMOJI = { '🏃': 1, '✨': 1, '💬': 1, '🔢': 1 };
+  var PIC_POS = { noun: 1, verb: 1, adj: 1, adv: 1 };
+
+  function picKey(w) {
+    if (!w) return '';
+    if (w.art) return 'art:' + w.art;
+    if (w.emoji && !(w.pos !== 'noun' && GENERIC_PIC_EMOJI[w.emoji])) return 'emoji:' + w.emoji;
+    return '';
+  }
+
+  /* 有明确图义的词才出图片题；短语、数字、虚词与默认占位图不参与 */
+  E.hasPicture = function (word) {
+    if (!word) return false;
+    if (word.art) return true;
+    if (!word.emoji || !PIC_POS[word.pos]) return false;
+    if (word.pos !== 'noun' && GENERIC_PIC_EMOJI[word.emoji]) return false;
+    return true;
+  };
+
+  function picLabel(w) {
+    return (w.pos === 'noun' && w.g ? w.g + ' ' : '') + w.de;
+  }
+
+  function hashStr(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return h;
+  }
+
+  function pickPictureDistractors(word, n) {
+    var myKey = picKey(word);
+    var all = Object.keys(C.lexicon).map(function (k) { return C.lexicon[k]; });
+    var myLabel = picLabel(word);
+    var pool = all.filter(function (w) {
+      return w.id !== word.id && E.hasPicture(w) && picKey(w) !== myKey && picLabel(w) !== myLabel;
+    });
+    var samePos = pool.filter(function (w) { return w.pos === word.pos; });
+    var sameTopic = samePos.filter(function (w) { return w.topic === word.topic; });
+    var usedKey = {}, usedLabel = {};
+    usedKey[myKey] = true;
+    usedLabel[myLabel] = true;
+    var out = [];
+    function take(list) {
+      var sh = U.shuffle(list);
+      for (var i = 0; i < sh.length && out.length < n; i++) {
+        var w = sh[i];
+        var k = picKey(w), lb = picLabel(w);
+        if (!k || usedKey[k] || usedLabel[lb]) continue;
+        usedKey[k] = true; usedLabel[lb] = true;
+        out.push(w);
+      }
+    }
+    take(sameTopic);
+    take(samePos);
+    take(pool);
+    return out.length >= n ? out : null;
+  }
+
+  function pictureItem(w) {
+    return { id: w.id, art: w.art || '', emoji: w.emoji || '', de: w.de, zh: w.zh, label: picLabel(w) };
+  }
+
+  /* 词卡首步“看词选图”数据；无清晰图义或凑不齐 4 个不同图义时返回 null */
+  E.wordPictureQuiz = function (word) {
+    if (!E.hasPicture(word)) return null;
+    var others = pickPictureDistractors(word, 3);
+    if (!others) return null;
+    var items = [word].concat(others).map(pictureItem);
+    return { mode: 'word2img', items: U.shuffle(items), answer: word.id };
+  };
+
+  function makePicture(word, lesson, mode) {
+    if (!E.hasPicture(word)) return null;
+    var others = pickPictureDistractors(word, 3);
+    if (!others) return null;
+    if (mode === 'word2img') {
+      var items = [word].concat(others).map(pictureItem);
+      var label = picLabel(word);
+      return {
+        id: lesson.id + ':picw:' + word.id,
+        type: 'picture', mode: 'word2img',
+        prompt: '看词选图：选出与这个词对应的图片',
+        headline: label,
+        options: U.shuffle(items.map(function (it) { return it.id; })),
+        optionItems: items,
+        answer: word.id,
+        answerLabel: label + ' — ' + word.zh,
+        explain: label + ' — ' + word.zh + (word.ex ? '。' + word.ex + ' — ' + word.exZh : ''),
+        wordId: word.id,
+        dir: 'recognition',
+        audioText: word.de,
+        level: lesson.level
+      };
+    }
+    var labels = [word].concat(others).map(picLabel);
+    var correctLabel = picLabel(word);
+    return {
+      id: lesson.id + ':pici:' + word.id,
+      type: 'picture', mode: 'img2word',
+      prompt: '看图选词：这张图是哪个德语词？',
+      picture: { art: word.art || '', emoji: word.emoji || '' },
+      options: U.shuffle(labels),
+      answer: correctLabel,
+      explain: correctLabel + ' — ' + word.zh + (word.ex ? '。' + word.ex + ' — ' + word.exZh : ''),
+      wordId: word.id,
+      dir: 'recognition',
+      deOptions: true,
+      level: lesson.level
+    };
+  }
+  E.makePicture = makePicture;
+
   function makeRecognition(word, lesson) {
     var others = shuffledOtherWords(word, 3);
     if (others.length < 2) return null;
@@ -495,8 +608,12 @@
   E.autoExercises = function (word, lesson, order) {
     var out = [];
     if (order % 2 === 0) {
-      var r = makeRecognition(word, lesson);
-      if (r) out.push(r);
+      var p = makePicture(word, lesson, order % 4 === 0 ? 'img2word' : 'word2img');
+      if (p) out.push(p);
+      else {
+        var r = makeRecognition(word, lesson);
+        if (r) out.push(r);
+      }
     } else {
       var l = makeListening(word, lesson);
       if (l) out.push(l); else {
@@ -679,7 +796,15 @@
     if (!word) return null;
     var pseudoLesson = { id: id, level: word.level || 'A1' };
     var ex = null;
-    if (dir === 'recognition') ex = makeRecognition(word, pseudoLesson);
+    if (dir === 'recognition') {
+      if (E.hasPicture(word)) {
+        var picks = ['img2word', 'word2img', 'choice'];
+        var pick = picks[hashStr(word.id + ':' + id) % picks.length];
+        ex = pick === 'choice' ? makeRecognition(word, pseudoLesson) : (makePicture(word, pseudoLesson, pick) || makeRecognition(word, pseudoLesson));
+      } else {
+        ex = makeRecognition(word, pseudoLesson);
+      }
+    }
     else if (dir === 'listening') ex = makeListening(word, pseudoLesson);
     else if (dir === 'production') ex = makeSpelling(word, pseudoLesson);
     else if (dir === 'article') ex = (word.pos === 'noun' && (word.g === 'der' || word.g === 'die' || word.g === 'das')) ? makeArticle(word, pseudoLesson) : null;
@@ -691,7 +816,7 @@
 
   /* ---------------- 判分 ---------------- */
   E.grade = function (ex, response) {
-    if (ex.type === 'choice' || ex.type === 'listen' || ex.type === 'article') {
+    if (ex.type === 'choice' || ex.type === 'listen' || ex.type === 'article' || ex.type === 'picture') {
       return U.normalizeDe(String(response)) === U.normalizeDe(String(ex.answer));
     }
     if (ex.type === 'spell' || ex.type === 'translate') {
@@ -770,7 +895,7 @@
       correct: correct,
       first: !wasDone,
       explanation: ex.explain || '',
-      answer: ex.answer || (ex.accepted && ex.accepted[0]) || '',
+      answer: ex.answerLabel || ex.answer || (ex.accepted && ex.accepted[0]) || '',
       rating: correct ? PP.FSRS.Rating.Good : PP.FSRS.Rating.Again
     };
   };
@@ -841,6 +966,10 @@
       st().game.rewards['unit:' + unit.id] = Date.now();
       PP.state.awardXp(80, 60, 'unit-complete');
     }
+    var weakWords = [];
+    session.steps.forEach(function (s) {
+      if (s.kind === 'word' && s.state && (s.state.assess === 'unknown' || s.state.assess === 'fuzzy')) weakWords.push(s.wordId);
+    });
     E.clearSession();
     // 估算学习时长（用于每日进度展示）：按每道题约 10 秒计，至少 60 秒
     var estSec = Math.max(60, Math.round(total * 10));
@@ -856,7 +985,9 @@
       coins: session.coins + rewardCoins,
       answers: session.answers.length,
       newAchievements: newly,
-      unit: unit
+      unit: unit,
+      weakWords: weakWords.length,
+      weakWordIds: weakWords
     };
   };
 

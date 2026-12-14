@@ -76,8 +76,10 @@ await page.waitForTimeout(200);
 
 let wrongTested = false;
 let guard = 0;
-let wordUiChecked = false;
 let wordAssessedOnce = false;
+const wordUi = { picGuess: false, textGuess: false, reveal: false, morph: false, morphShot: false };
+let sawPictureEx = false;
+let pictureShot = false;
 while (guard++ < 200) {
   const step = await page.evaluate(() => {
     const s = window.PP._lessonSession();
@@ -98,30 +100,50 @@ while (guard++ < 200) {
   }
   if (step.kind === 'word') {
     if (!step.state || !step.state.phase) {
-      const zh = await page.evaluate((id) => window.PP_CONTENT.lexicon[id].zh, step.wordId);
-      if (!wordUiChecked) {
+      const hasPic = (await page.locator('[data-word-pic]').count()) === 4;
+      if (hasPic) {
+        if (!wordUi.picGuess) {
+          check(true, '词卡先看词选图：给出 4 张图片选项');
+          check((await page.locator('.stage').innerText()).includes('看词选图'), '图片猜词提示“看词选图”');
+          await shot(page, '05-lesson-word-pic.png');
+          wordUi.picGuess = true;
+        }
+        await clickAttr('[data-word-pic]', 'data-word-pic', step.wordId);
+      } else {
         const optCount = await page.locator('[data-word-option]').count();
-        check(optCount === 4, '词卡先猜词义：给出 4 个中文选项');
-        check((await page.locator('.stage').innerText()).includes('先猜一猜'), '词卡提示先猜词义');
+        if (!wordUi.textGuess) {
+          check(optCount === 4, '词卡先猜词义：给出 4 个中文选项');
+          check((await page.locator('.stage').innerText()).includes('先猜一猜'), '文字猜词提示先猜词义');
+          wordUi.textGuess = true;
+        }
+        const zh = await page.evaluate((id) => window.PP_CONTENT.lexicon[id].zh, step.wordId);
+        await clickAttr('[data-word-option]', 'data-word-option', zh);
       }
-      await clickAttr('[data-word-option]', 'data-word-option', zh);
       await page.waitForTimeout(200);
-      if (!wordUiChecked) {
+      if (!wordUi.reveal) {
         const reveal = await page.evaluate(() => ({
           scene: !!document.querySelector('.scene-de .hl'),
           sceneText: (document.querySelector('.scene-box') || {}).innerText || '',
           assess: document.querySelectorAll('[data-assess]').length,
           guessOk: !!document.querySelector('.guess-fb.ok')
         }));
-        check(reveal.guessOk, '猜对词义给出即时反馈');
+        check(reveal.guessOk, '猜对后给出即时反馈');
         check(reveal.scene && reveal.sceneText.includes('情景用法'), '猜完后展示高亮目标词的情景用法例句');
         check(reveal.assess === 3, '词卡自评 3 个选项：不认识 / 有点模糊 / 记住了');
         await shot(page, '05-lesson-word.png');
-        wordUiChecked = true;
+        wordUi.reveal = true;
+      }
+      if ((await page.locator('.morph-row').count()) > 0) {
+        wordUi.morph = true;
+        if (!wordUi.morphShot) { await shot(page, '05-lesson-word-verb.png'); wordUi.morphShot = true; }
       }
       continue;
     }
     if (!step.state.assess) {
+      if ((await page.locator('.morph-row').count()) > 0) {
+        wordUi.morph = true;
+        if (!wordUi.morphShot) { await shot(page, '05-lesson-word-verb.png'); wordUi.morphShot = true; }
+      }
       await clickAttr('[data-assess]', 'data-assess', wordAssessedOnce ? 'known' : 'unknown');
       await page.waitForTimeout(240);
       if (!wordAssessedOnce) {
@@ -146,9 +168,13 @@ while (guard++ < 200) {
     continue;
   }
   const ex = step.ex;
+  if (ex.type === 'picture') {
+    sawPictureEx = true;
+    if (!pictureShot) { await shot(page, '06-lesson-picture.png'); pictureShot = true; }
+  }
   const mod = await page.evaluate(() => window.PP._lessonSession().steps);
   void mod;
-  if (ex.type === 'choice' || ex.type === 'listen' || ex.type === 'article' || ex.type === 'cloze') {
+  if (ex.type === 'choice' || ex.type === 'listen' || ex.type === 'article' || ex.type === 'cloze' || ex.type === 'picture') {
     if (!wrongTested) {
       wrongTested = true;
       const wrongVal = ex.options.find(o => String(o) !== String(ex.answer));
@@ -213,7 +239,10 @@ while (guard++ < 200) {
     throw new Error('未知题型: ' + ex.type);
   }
 }
-check(guard < 120, '课程循环正常结束（共 ' + guard + ' 步）');
+check(guard < 200, '课程循环正常结束（共 ' + guard + ' 步）');
+check(wordUi.picGuess && wordUi.textGuess, '词卡首步同时覆盖“看词选图”与“猜中文词义”');
+check(wordUi.morph, '动词词卡展示现在时/完成时变位');
+check(sawPictureEx, '课后自动练习混入看图选词 / 看词选图题型');
 await page.waitForTimeout(400);
 const doneText = await page.locator('.stage').innerText();
 check(doneText.includes('课程完成'), '课程结算页出现');
@@ -275,7 +304,7 @@ while (rguard++ < 60) {
     await page.waitForTimeout(200);
     continue;
   }
-  if (ex.type === 'choice' || ex.type === 'listen' || ex.type === 'article' || ex.type === 'cloze') {
+  if (ex.type === 'choice' || ex.type === 'listen' || ex.type === 'article' || ex.type === 'cloze' || ex.type === 'picture') {
     await clickAttr('[data-option]', 'data-option', String(ex.answer));
   } else if (ex.type === 'spell' || ex.type === 'translate') {
     await page.fill('[data-input]', (ex.accepted && ex.accepted[0]) || ex.answer);
@@ -407,7 +436,7 @@ while (mguard++ < 80) {
   if (step.kind !== 'exercise') { await page.click('[data-next]'); await page.waitForTimeout(80); continue; }
   if (step.state && step.state.recorded && !step.state.retrying) { await page.click('[data-next]'); await page.waitForTimeout(80); continue; }
   const ex = step.ex;
-  if (ex.type === 'choice' || ex.type === 'listen' || ex.type === 'article' || ex.type === 'cloze') {
+  if (ex.type === 'choice' || ex.type === 'listen' || ex.type === 'article' || ex.type === 'cloze' || ex.type === 'picture') {
     await clickAttr('[data-option]', 'data-option', String(ex.answer));
   } else if (ex.type === 'spell' || ex.type === 'translate') {
     await page.fill('[data-input]', (ex.accepted && ex.accepted[0]) || ex.answer);
@@ -676,30 +705,30 @@ const upd = await page.evaluate(() => ({
 }));
 check(upd.title === '更新记录' && upd.cards >= 5 && upd.currentChip.includes('当前版本') && upd.hasRepo && upd.hasShow,
   '更新记录页显示 ' + upd.cards + ' 个版本、当前版本标记与 GitHub 发布页入口');
-check(upd.text.includes('1.0.8') && upd.text.includes('情景') && upd.text.includes('纯离线'), '更新记录列出 1.0.8 更新内容与离线说明');
+check(upd.text.includes('1.0.9') && upd.text.includes('看图') && upd.text.includes('纯离线'), '更新记录列出 1.0.9 更新内容与离线说明');
 await shot(page, '13m-updates.png');
 await page.click('[data-show-current]');
 await page.waitForTimeout(400);
-const manualSheet = page.locator('[data-update-sheet="1.0.8"]');
-check((await manualSheet.count()) === 1 && (await manualSheet.innerText()).includes('情景用法') && (await manualSheet.innerText()).includes('知道了'),
+const manualSheet = page.locator('[data-update-sheet="1.0.9"]');
+check((await manualSheet.count()) === 1 && (await manualSheet.innerText()).includes('看词选图') && (await manualSheet.innerText()).includes('知道了'),
   '可手动查看本次更新提示');
 await shot(page, '13n-update-sheet.png');
 await page.click('[data-update-ok]');
 await page.waitForTimeout(300);
 check((await page.locator('[data-update-sheet]').count()) === 0, '点击“知道了”关闭更新提示');
-// 模拟从 1.0.7 升级：重置已读版本并完整刷新，应自动弹出更新提示
-await page.evaluate(() => { window.PP.state.update(s => { s.profile.lastSeenRelease = '1.0.7'; }, true); });
+// 模拟从 1.0.8 升级：重置已读版本并完整刷新，应自动弹出更新提示
+await page.evaluate(() => { window.PP.state.update(s => { s.profile.lastSeenRelease = '1.0.8'; }, true); });
 await page.goto(base + '/index.html#/home');
 await page.reload();
 await page.waitForTimeout(1100);
-const autoSheet = page.locator('[data-update-sheet="1.0.8"]');
-check((await autoSheet.count()) === 1 && (await autoSheet.innerText()).includes('情景用法'), '升级后首次进入主页自动显示更新提示');
+const autoSheet = page.locator('[data-update-sheet="1.0.9"]');
+check((await autoSheet.count()) === 1 && (await autoSheet.innerText()).includes('看词选图'), '升级后首次进入主页自动显示更新提示');
 const seenBefore = await page.evaluate(() => window.PP.state.get().profile.lastSeenRelease);
-check(seenBefore === '1.0.7', '未关闭更新提示前不提前标记已读');
+check(seenBefore === '1.0.8', '未关闭更新提示前不提前标记已读');
 await page.click('[data-update-ok]');
 await page.waitForTimeout(350);
 const seenAfter = await page.evaluate(() => window.PP.state.get().profile.lastSeenRelease);
-check(seenAfter === '1.0.8', '关闭更新提示后记录已读版本 1.0.8');
+check(seenAfter === '1.0.9', '关闭更新提示后记录已读版本 1.0.9');
 await page.reload();
 await page.waitForTimeout(1000);
 check((await page.locator('[data-update-sheet]').count()) === 0, '同一版本不再重复弹出更新提示');

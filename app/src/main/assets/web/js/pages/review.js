@@ -303,7 +303,7 @@
       correct: correct,
       hints: hints,
       explain: ex.explain || '',
-      answer: ex.answer || (ex.accepted && ex.accepted[0]) || '',
+      answer: ex.answerLabel || ex.answer || (ex.accepted && ex.accepted[0]) || '',
       suggested: suggested,
       result: result
     };

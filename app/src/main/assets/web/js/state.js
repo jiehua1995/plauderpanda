@@ -5,7 +5,7 @@
 
   var STORAGE_KEY = 'plauderpanda.state.v1';
   var SCHEMA_VERSION = 1;
-  var CONTENT_VERSION = (window.PP_CONTENT && window.PP_CONTENT.version) || '1.4.0';
+  var CONTENT_VERSION = (window.PP_CONTENT && window.PP_CONTENT.version) || '1.4.1';
   var native = null;
 
   function bridge() {

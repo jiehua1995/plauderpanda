@@ -134,7 +134,7 @@ test('所有选择题/听力/冠词题答案均在选项中，输入题答案可
     for (const s of steps) {
       if (s.kind !== 'exercise') continue;
       const ex = s.ex;
-      if (['choice', 'listen', 'article', 'cloze'].includes(ex.type)) {
+      if (['choice', 'listen', 'article', 'cloze', 'picture'].includes(ex.type)) {
         ok(ex.options.includes(ex.answer), l.id + ' 选项缺答案: ' + ex.id);
         eq(PP.engine.grade(ex, ex.answer), true, l.id + ' 正确答案未判对: ' + ex.id);
         const wrong = ex.options.find(o => o !== ex.answer);
@@ -804,9 +804,9 @@ test('模拟卷补全：3 套 A1，模拟卷 C 含阅读/听力/写作/口语且
 
 console.log('\n[N] 更新提示与更新记录');
 test('更新记录结构完整，最新版本与当前版本一致', () => {
-  eq(C.version, '1.4.0');
-  ok(Array.isArray(C.releases) && C.releases.length >= 5, '更新记录过少');
-  ok(C.releaseInfo && C.releaseInfo.fallbackVersion === '1.0.8', 'fallbackVersion 应为 1.0.8');
+  eq(C.version, '1.4.1');
+  ok(Array.isArray(C.releases) && C.releases.length >= 6, '更新记录过少');
+  ok(C.releaseInfo && C.releaseInfo.fallbackVersion === '1.0.9', 'fallbackVersion 应为 1.0.9');
   ok(C.releaseInfo.repoUrl && /^https:\/\/github\.com\//.test(C.releaseInfo.repoUrl), '缺少 GitHub 仓库链接');
   const versions = new Set();
   C.releases.forEach(r => {
@@ -816,11 +816,11 @@ test('更新记录结构完整，最新版本与当前版本一致', () => {
     versions.add(r.version);
   });
   const list = PP.updates.list();
-  eq(list[0].version, '1.0.8');
+  eq(list[0].version, '1.0.9');
   eq(list[list.length - 1].version, '1.0.3');
-  eq(PP.updates.currentVersion(), '1.0.8');
-  eq(PP.updates.current().version, '1.0.8');
-  ok(PP.updates.current().title.indexOf('情景') >= 0, PP.updates.current().title);
+  eq(PP.updates.currentVersion(), '1.0.9');
+  eq(PP.updates.current().version, '1.0.9');
+  ok(PP.updates.current().title.indexOf('看图') >= 0, PP.updates.current().title);
   ok(PP.updates.cardHtml(list[0]).indexOf('当前版本') >= 0, '当前版本卡片标记');
 });
 test('更新提示：仅在已引导且上次查看版本落后时提示一次', () => {
@@ -829,23 +829,23 @@ test('更新提示：仅在已引导且上次查看版本落后时提示一次',
   eq(st.profile.lastSeenRelease, null);
   eq(PP.updates.pending(st), null, '未完成引导不提示');
   st.profile.onboarded = true;
-  eq(PP.updates.pending(st).version, '1.0.8', '升级后应提示当前版本');
-  st.profile.lastSeenRelease = '1.0.7';
-  eq(PP.updates.pending(st).version, '1.0.8', '旧版本查看记录应再次提示');
+  eq(PP.updates.pending(st).version, '1.0.9', '升级后应提示当前版本');
+  st.profile.lastSeenRelease = '1.0.8';
+  eq(PP.updates.pending(st).version, '1.0.9', '旧版本查看记录应再次提示');
   PP.updates.markSeen();
-  eq(PP.state.get().profile.lastSeenRelease, '1.0.8');
+  eq(PP.state.get().profile.lastSeenRelease, '1.0.9');
   eq(PP.updates.pending(PP.state.get()), null, '确认后不再重复提示');
   // 旧备份缺 lastSeenRelease 时自动补齐为 null，从而升级后提示
   PP.state.replaceState({ schema: 1, profile: { onboarded: true }, progress: { lessons: {} }, cards: {} });
   eq(PP.state.get().profile.lastSeenRelease, null);
-  eq(PP.updates.pending(PP.state.get()).version, '1.0.8');
+  eq(PP.updates.pending(PP.state.get()).version, '1.0.9');
   PP.updates.markSeen();
-  eq(PP.state.get().profile.lastSeenRelease, '1.0.8');
+  eq(PP.state.get().profile.lastSeenRelease, '1.0.9');
 });
 test('更新记录页与外部链接工具', () => {
   const html = PP.updates.cardHtml(PP.updates.current());
-  ok(html.indexOf('data-release="1.0.8"') >= 0, html);
-  ok(html.indexOf('情景') >= 0, html);
+  ok(html.indexOf('data-release="1.0.9"') >= 0, html);
+  ok(html.indexOf('看图') >= 0, html);
   ok(PP.updates.notesHtml(PP.updates.current()).indexOf('<li>') >= 0);
   ok(PP.updates.releasesUrl().indexOf('/releases') >= 0, PP.updates.releasesUrl());
   eq(PP.updates.openExternal('http://example.com'), false, '仅允许 https');
@@ -937,6 +937,105 @@ test('词卡自评：认识/模糊/不认识对应不同 FSRS 安排，模糊或
   const dueOf = (r) => Math.min.apply(null, r.cards.map(c => c.due));
   ok(dueOf(unknown) < dueOf(fuzzy), '不认识应比模糊更早复习');
   ok(dueOf(fuzzy) < dueOf(known), '模糊应比记住了更早复习');
+});
+
+console.log('\n[P] 看图题型与词卡增强（1.0.9）');
+test('看图题型：744 个词有明确图义且都能出看词选图', () => {
+  const words = Object.values(C.lexicon);
+  const picWords = words.filter(w => PP.engine.hasPicture(w));
+  eq(picWords.length, 744, '有图义词条数量');
+  const noQuiz = picWords.filter(w => !PP.engine.wordPictureQuiz(w));
+  eq(noQuiz.length, 0, '有图义但无法生成看词选图: ' + noQuiz.slice(0, 5).map(w => w.id).join(', '));
+  let quizCount = 0;
+  words.forEach(w => {
+    const q = PP.engine.wordPictureQuiz(w);
+    if (!q) return;
+    quizCount += 1;
+    eq(q.items.length, 4, '看词选图选项数: ' + w.id);
+    const keys = q.items.map(it => it.art ? ('art:' + it.art) : ('emoji:' + it.emoji));
+    eq(new Set(keys).size, 4, '选项图义重复: ' + w.id);
+    eq(new Set(q.items.map(it => it.label || it.de)).size, 4, '选项词形重复: ' + w.id);
+    ok(q.items.some(it => it.id === w.id) && q.answer === w.id, '缺少正确图: ' + w.id);
+  });
+  eq(quizCount, 744, '可出看词选图的词数（以名词为主）');
+  // 无清晰图义的词不硬出图片题
+  ok(!PP.engine.hasPicture(C.lexicon['p.guten-morgen']), '短语不出图片题');
+  ok(!PP.engine.hasPicture(C.lexicon['num.drei']), '数词不出图片题');
+  eq(PP.engine.wordPictureQuiz(C.lexicon['num.drei']), null);
+  eq(PP.engine.hasPicture(null), false);
+});
+test('看图选词 / 看词选图：两种模式选项与判分正确', () => {
+  const pseudo = { id: 'pic-test', level: 'A1' };
+  ['n.apfel', 'n.alphabet', 'a.rot'].forEach(id => {
+    const w = C.lexicon[id];
+    ['img2word', 'word2img'].forEach(mode => {
+      const ex = PP.engine.makePicture(w, pseudo, mode);
+      ok(ex && ex.type === 'picture' && ex.mode === mode && ex.dir === 'recognition', id + '/' + mode);
+      eq(ex.options.length, 4, id + '/' + mode + ' 选项数');
+      eq(new Set(ex.options).size, 4, id + '/' + mode + ' 选项重复');
+      ok(ex.options.includes(ex.answer), id + '/' + mode + ' 选项缺答案');
+      eq(PP.engine.grade(ex, ex.answer), true, id + '/' + mode + ' 正确答案未判对');
+      const wrong = ex.options.find(o => o !== ex.answer);
+      eq(PP.engine.grade(ex, wrong), false, id + '/' + mode + ' 错误选项被判对');
+      ok(ex.wordId === w.id && ex.explain, id + '/' + mode + ' 缺少解析/词 id');
+      if (mode === 'word2img') {
+        eq(ex.optionItems.length, 4, '选项图数据');
+        ok(ex.optionItems.every(it => it.art || it.emoji), '选项图缺少图义');
+        ok(ex.answerLabel && ex.answerLabel.indexOf(w.zh) >= 0, '缺少可读答案标签');
+      } else {
+        ok(ex.picture && (ex.picture.art || ex.picture.emoji), '题干缺少图义');
+      }
+    });
+  });
+  eq(PP.engine.makePicture(C.lexicon['num.drei'], pseudo, 'img2word'), null, '无图义词返回 null');
+});
+test('课后练习与复习队列混入看图题，且全部题目答案合法', () => {
+  let lessonPics = 0;
+  C.lessons.forEach(l => {
+    PP.engine.buildSteps(l).forEach(s => {
+      if (s.kind !== 'exercise' || s.ex.type !== 'picture') return;
+      lessonPics += 1;
+      const ex = s.ex;
+      ok(ex.options.includes(ex.answer), '图片题选项缺答案: ' + ex.id);
+      eq(new Set(ex.options).size, ex.options.length, '图片题选项重复: ' + ex.id);
+      eq(PP.engine.grade(ex, ex.answer), true, '图片题判分失败: ' + ex.id);
+    });
+  });
+  ok(lessonPics >= 200, '主线课程图片题过少: ' + lessonPics);
+  const s1 = PP.engine.startLesson('L0.01', true);
+  ok(s1.steps.some(s => s.kind === 'exercise' && s.ex.type === 'picture'), 'L0.01 应包含图片题');
+  const wordModes = s1.steps.filter(s => s.kind === 'word').map(s => PP.engine.wordPictureQuiz(C.lexicon[s.wordId]) ? 'pic' : 'text');
+  ok(wordModes.includes('pic') && wordModes.includes('text'), 'L0.01 词卡应同时覆盖看词选图与猜中文: ' + wordModes.join(','));
+  // 复习认词方向会混入图片题型
+  const types = {};
+  Object.values(C.lexicon).forEach(w => {
+    for (let i = 0; i < 2; i++) {
+      const ex = PP.engine.makeCardExercise(w, 'recognition', 'card:' + w.id + ':' + i);
+      if (ex) types[ex.type] = (types[ex.type] || 0) + 1;
+    }
+  });
+  ok(types.picture > 0 && types.choice > 0, '认词复习应同时包含普通选择题与图片题: ' + JSON.stringify(types));
+});
+test('词卡增强：动词变位数据完整、全部词条有图义、结算统计待巩固词', () => {
+  const words = Object.values(C.lexicon);
+  eq(words.filter(w => !w.emoji && !w.art).length, 0, '仍有词条缺少图义');
+  const verbs = words.filter(w => w.pos === 'verb');
+  eq(verbs.length, 113);
+  ok(verbs.every(w => w.präsens && w.perfekt), '动词缺少现在时/完成时: ' + verbs.filter(w => !w.präsens || !w.perfekt).slice(0, 3).map(w => w.id).join(','));
+  eq(C.lexicon['v.wohnen'].präsens, 'wohnt');
+  eq(C.lexicon['v.wohnen'].perfekt, 'hat gewohnt');
+
+  PP.state.resetAll();
+  const s = PP.engine.startLesson('L0.01', true);
+  const wi = s.steps.findIndex(x => x.kind === 'word');
+  const wi2 = s.steps.findIndex((x, i) => i > wi && x.kind === 'word');
+  s.index = wi;
+  PP.engine.assessWord(s, s.steps[wi], 'unknown');
+  s.index = wi2;
+  PP.engine.assessWord(s, s.steps[wi2], 'known');
+  const fin = PP.engine.finishLesson(s);
+  eq(fin.weakWords, 1, '待巩固词数量');
+  eq(fin.weakWordIds[0], s.steps[wi].wordId, '待巩固词 id');
 });
 
 console.log(`\n单元测试：通过 ${passed} 项，失败 ${failed} 项`);

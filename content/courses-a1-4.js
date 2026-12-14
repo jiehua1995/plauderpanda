@@ -125,8 +125,8 @@
     words: [
       C.v('gefallen|gefällt|hat gefallen|使喜欢|Die Wohnung gefällt mir.|我喜欢这套公寓。', { level: 'A1', topic: 'gefuehle' }),
       C.v('gehören|gehört|hat gehört|属于|Das Buch gehört mir.|这本书是我的。', { level: 'A1', topic: 'allgemein' }),
-      C.w({ id: 'pron.mir', de: 'mir', pos: 'pron', zh: '我（第三格）', ex: 'Kannst du mir helfen?', exZh: '你能帮我吗？', level: 'A1', topic: 'allgemein' }),
-      C.w({ id: 'pron.dir', de: 'dir', pos: 'pron', zh: '你（第三格）', ex: 'Wie geht es dir?', exZh: '你好吗？', level: 'A1', topic: 'allgemein' }),
+      C.w({ id: 'pron.mir', de: 'mir', pos: 'pron', zh: '我（第三格）', ex: 'Kannst du mir helfen?', exZh: '你能帮我吗？', level: 'A1', topic: 'allgemein', emoji: '🤲' }),
+      C.w({ id: 'pron.dir', de: 'dir', pos: 'pron', zh: '你（第三格）', ex: 'Wie geht es dir?', exZh: '你好吗？', level: 'A1', topic: 'allgemein', emoji: '💁' }),
       C.w({ id: 'prep.mit', de: 'mit', pos: 'prep', zh: '和……一起；用', ex: 'Ich fahre mit dem Bus.', exZh: '我坐公交。', level: 'A1', topic: 'allgemein', emoji: '🤝' }),
       C.n('der Nachbar|die Nachbarn|邻居（男）|Mein Nachbar ist freundlich.|我邻居很友好。', { level: 'A1', topic: 'wohnen', art: 'nachbar' })
     ],

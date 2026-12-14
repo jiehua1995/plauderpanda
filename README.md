@@ -37,8 +37,9 @@ Plauderpanda turns learning German into a gentle daily habit. It teaches with sh
 | Short, visual lessons set in a cozy German town | FSRS-5 spaced repetition across five skill directions | No account, no ads, no trackers — and no internet permission |
 
 - 🇩🇪 **Structured German course** — L0 pronunciation (20 lessons) and a complete A1 course (10 units, 100 lessons) with word cards, native-style example sentences, spelling, grammar and speaking tasks
-- 🎴 **Word cards like Baicizhan** — guess the meaning from four options, see the word highlighted in a real scene with audio, then rate yourself honestly (didn't know / fuzzy / got it); fuzzy or unknown words get an instant fill-in-the-blank follow-up
-- 🧩 **Word forms handled naturally** — plural nouns, adjective endings and conjugated verbs are highlighted in examples, and every one of the 982 words has a scene sentence and a context exercise
+- 🎴 **Word cards like Baicizhan** — pick the right picture for a word (744 illustrated words) or guess its meaning from four options, see it highlighted in a real scene with audio, then rate yourself honestly (didn't know / fuzzy / got it); fuzzy or unknown words get an instant fill-in-the-blank follow-up
+- 🖼️ **Picture questions in practice & review** — "image to word" and "word to image" exercises are mixed into lessons and FSRS reviews alongside listening, spelling, articles and cloze
+- 🧩 **Word forms handled naturally** — plural nouns, adjective endings and conjugated verbs are highlighted in examples; verb cards show present and perfect forms, and every one of the 982 words has a scene sentence and a context exercise
 - 🗣️ **Pronunciation studio** — 6 mouth-position topics, 28 minimal pairs, listen-and-choose drills, slow replay and optional local recording on Android
 - 🧠 **Real spaced repetition** — FSRS-5 schedules reviews in five directions: recognition, listening, spelling, article and context
 - 📕 **Mistake notebook** — wrong words are collected automatically and re-practised with a different question type or sentence context
@@ -68,7 +69,7 @@ Plauderpanda turns learning German into a gentle daily habit. It teaches with sh
 
 | Platform | Download |
 | :--- | :--- |
-| Android 8.0 or newer | [Plauderpanda.apk (v1.0.8)](https://github.com/jiehua1995/plauderpanda/releases/download/v1.0.8/Plauderpanda.apk) |
+| Android 8.0 or newer | [Plauderpanda.apk (v1.0.9)](https://github.com/jiehua1995/plauderpanda/releases/download/v1.0.9/Plauderpanda.apk) |
 | All releases | [GitHub Releases](https://github.com/jiehua1995/plauderpanda/releases) |
 
 1. Download `Plauderpanda.apk` on your Android phone.
@@ -86,7 +87,7 @@ Plauderpanda turns learning German into a gentle daily habit. It teaches with sh
 
 ### Learn step by step
 
-Follow a clear path from German letters and sounds to everyday A1 topics. Every lesson mixes short explanations, word cards, listening, spelling and small tasks. Each new word starts with a quick guess, then shows you how it is used in a real sentence, and asks you to rate yourself — so you learn not just the word, but how to use it. You can pause anytime and pick up where you left off.
+Follow a clear path from German letters and sounds to everyday A1 topics. Every lesson mixes short explanations, word cards, listening, spelling and small tasks. Each new word starts with a quick picture or meaning guess, then shows you how it is used in a real sentence, and asks you to rate yourself — so you learn not just the word, but how to use it. You can pause anytime and pick up where you left off.
 
 ### Practise pronunciation
 

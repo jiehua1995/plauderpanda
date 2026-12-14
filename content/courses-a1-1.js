@@ -394,11 +394,11 @@
     words: [
       C.v('sein|ist|ist gewesen|是|Ich bin müde.|我累了。', { level: 'A1', topic: 'allgemein', id: 'v.sein' }),
       C.v('haben|hat|hat gehabt|有|Ich habe eine Frage.|我有一个问题。', { level: 'A1', topic: 'allgemein', id: 'v.haben' }),
-      C.w({ id: 'pron.ich', de: 'ich', pos: 'pron', zh: '我', ex: 'Ich bin Bao.', exZh: '我是宝。', level: 'A1', topic: 'allgemein' }),
-      C.w({ id: 'pron.er', de: 'er', pos: 'pron', zh: '他', ex: 'Er ist Lehrer.', exZh: '他是老师。', level: 'A1', topic: 'allgemein' }),
-      C.w({ id: 'pron.sie', de: 'sie', pos: 'pron', zh: '她；他们', ex: 'Sie sind Studenten.', exZh: '他们是大学生。', level: 'A1', topic: 'allgemein' }),
-      C.w({ id: 'pron.wir', de: 'wir', pos: 'pron', zh: '我们', ex: 'Wir wohnen hier.', exZh: '我们住在这里。', level: 'A1', topic: 'allgemein' }),
-      C.w({ id: 'pron.ihr', de: 'ihr', pos: 'pron', zh: '你们', ex: 'Ihr seid spät.', exZh: '你们迟到了。', level: 'A1', topic: 'allgemein' })
+      C.w({ id: 'pron.ich', de: 'ich', pos: 'pron', zh: '我', ex: 'Ich bin Bao.', exZh: '我是宝。', level: 'A1', topic: 'allgemein', emoji: '🙋' }),
+      C.w({ id: 'pron.er', de: 'er', pos: 'pron', zh: '他', ex: 'Er ist Lehrer.', exZh: '他是老师。', level: 'A1', topic: 'allgemein', emoji: '👨' }),
+      C.w({ id: 'pron.sie', de: 'sie', pos: 'pron', zh: '她；他们', ex: 'Sie sind Studenten.', exZh: '他们是大学生。', level: 'A1', topic: 'allgemein', emoji: '👩' }),
+      C.w({ id: 'pron.wir', de: 'wir', pos: 'pron', zh: '我们', ex: 'Wir wohnen hier.', exZh: '我们住在这里。', level: 'A1', topic: 'allgemein', emoji: '👥' }),
+      C.w({ id: 'pron.ihr', de: 'ihr', pos: 'pron', zh: '你们', ex: 'Ihr seid spät.', exZh: '你们迟到了。', level: 'A1', topic: 'allgemein', emoji: '👫' })
     ],
     exercises: [
       { type: 'choice', prompt: '选择正确变位：', sentenceDe: '___ du ein Handy?', options: ['Hast', 'Habst', 'Haben'], answer: 'Hast', explain: 'du 的 haben 变位是 hast。' },
