@@ -23,4 +23,4 @@
 1. 在 `content/` 中追加单词、语法、对话、生活指南或模拟卷，运行 `node tools/build-content.mjs` 自动校验并同步到应用资源。
 2. 运行 `node tools/gen-docs.mjs` 更新 `CURRICULUM.md`、`provenance.json` 与 `content-stats.json`。
 3. 在 `content/releases.js` 追加新版本更新说明，并将 `app/build.gradle.kts` 的 `versionName` / `versionCode` 升级。
-4. 运行单元测试、Web E2E 与 APK E2E，构建新的 apk 后在 GitHub 发布新 Release；应用内会在安装新版后自动弹出更新提示。
+4. 运行单元测试、Web E2E 与 APK E2E，构建新的 apk 后在 GitHub 发布新 Release：只上传 `Plauderpanda.apk` 与 `Plauderpanda.apk.sha256`（附 SHA-256 说明），源码与内容由仓库自动提供；应用内会在安装新版后自动弹出更新提示。

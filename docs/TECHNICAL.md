@@ -216,8 +216,9 @@ node tools/test-fsrs.mjs
 | 文件 | 内容 |
 |---|---|
 | `Plauderpanda.apk` | 可直接安装的 release APK（测试签名，已校验；GitHub Releases 附件） |
-| `Plauderpanda-source.zip` | 完整源码、构建配置、内容工具、测试与文档（不含 `.toolchain`、构建缓存与 node_modules；GitHub Releases 附件） |
-| `Plauderpanda-content.zip` | 可分发教材（content/）、原创美术（art/）、许可与 provenance（GitHub Releases 附件） |
+| `Plauderpanda.apk.sha256` | APK 的 SHA-256 校验文件（GitHub Releases 附件，并写入 Release 说明） |
+| `Plauderpanda-source.zip` | 本地完整源码、构建配置、内容工具、测试与文档（不含 `.toolchain`、构建缓存与 node_modules）；不上传 Release——源码与内容已在仓库中，GitHub 自动提供源码压缩包 |
+| `Plauderpanda-content.zip` | 本地可分发教材（content/）、原创美术（art/）、许可与 provenance；同样不再上传 Release |
 | `README.md` / `README.zh-CN.md` | 面向用户的英文 / 简体中文介绍 |
 | `docs/TECHNICAL.md` | 本文件：架构、内部实现、构建与测试 |
 | `docs/CURRICULUM.md` | 分级覆盖率、120 课清单、语法/对话/指南/考试清单与已知差距 |
