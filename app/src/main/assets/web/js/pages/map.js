@@ -378,7 +378,7 @@
       return ui.topbar({ title: '应急德语', sub: '无需解锁 · 断网也能用 · 可点喇叭听发音', back: true }) +
         '<div class="tip"><span class="ic">🆘</span><span>紧急电话：急救/消防 <b>112</b>，报警 <b>110</b>。接通后先说地址（Straße + Hausnummer + Ort），再说发生了什么。语言不通也请先拨打，可请身边人帮忙翻译。</span></div>' +
         groups +
-        '<p class="faint center mt-16">语音为系统 TTS 合成。没有语音包时仍可展示文字。</p>';
+        '<p class="faint center mt-16">语音来自内置离线语音（失败时才回退系统 TTS）。没有语音时仍可展示文字。</p>';
     }
   });
 })();

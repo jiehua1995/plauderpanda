@@ -145,6 +145,51 @@
     return { session: session, lesson: lesson, count: lesson.exercises.length };
   };
 
+  /* 每日挑战：按日期固定选出 5 个词，混合认词/听音/拼写/冠词/语境题型 */
+  E.dailyLesson = function () {
+    var seed = U.dayKey();
+    var picked = [], seen = {};
+    function add(w) {
+      if (!w || seen[w.id] || picked.length >= 5) return;
+      if (!w.ex) return;
+      seen[w.id] = true;
+      picked.push(w);
+    }
+    try {
+      PP.scheduler.dailyQueue(30).forEach(function (c) { add(C.lexicon[c.senseId]); });
+    } catch (e) {}
+    var all = Object.keys(C.lexicon).map(function (k) { return C.lexicon[k]; })
+      .filter(function (w) { return w && w.ex && (w.pos === 'noun' || w.pos === 'verb' || w.pos === 'adj' || w.pos === 'adv'); });
+    all.sort(function (a, b) { return hashStr(seed + ':' + a.id) - hashStr(seed + ':' + b.id); });
+    for (var i = 0; i < all.length && picked.length < 5; i++) add(all[i]);
+    var dirs = ['recognition', 'listening', 'production', 'article', 'context'];
+    var exercises = [];
+    picked.forEach(function (w, idx) {
+      var dir = dirs[(hashStr(seed + ':' + w.id + ':d') + idx) % dirs.length];
+      if (dir === 'article' && !(w.pos === 'noun' && (w.g === 'der' || w.g === 'die' || w.g === 'das'))) dir = 'recognition';
+      var ex = E.makeCardExercise(w, dir, 'CUSTOM.daily:' + seed + ':' + idx + ':' + w.id);
+      if (!ex) ex = E.makeCardExercise(w, 'recognition', 'CUSTOM.daily:' + seed + ':' + idx + ':' + w.id);
+      if (ex) {
+        ex.daily = true;
+        ex.wordId = w.id;
+        ex.prompt = '每日挑战 · ' + ex.prompt;
+        exercises.push(ex);
+      }
+    });
+    if (!exercises.length && all.length) {
+      var w0 = all[0];
+      var ex0 = E.makeCardExercise(w0, 'recognition', 'CUSTOM.daily:' + seed + ':f:' + w0.id);
+      if (ex0) { ex0.daily = true; ex0.wordId = w0.id; exercises.push(ex0); }
+    }
+    return {
+      id: 'CUSTOM.daily', isDaily: true, isDeck: false, level: 'A2', unit: null, index: 12,
+      title: '每日挑战', titleDe: 'Tägliche Herausforderung', minutes: 5,
+      objectives: ['完成 5 道混合题型小测', '覆盖认词、听音、拼写、冠词或语境方向', '每天首次完成得 15 XP 与 8 金币'],
+      teach: [{ h: '每日挑战', p: '每天 5 道混合题，优先来自到期卡片与词库；答错可以重试不扣分。每天首次完成有额外奖励，隔天题目会更新。' }],
+      words: [], exercises: exercises, dialogue: null
+    };
+  };
+
   E.resolveLesson = function (id) {
     var l = C.lessonById(id);
     if (l) return l;
@@ -152,6 +197,7 @@
     if (d) return E.deckToLesson(d);
     if (id === 'CUSTOM.favorites') return E.favoritesLesson();
     if (id === 'CUSTOM.mistakes') return E.mistakesLesson({}) || mistakesBaseLesson();
+    if (id === 'CUSTOM.daily') return E.dailyLesson();
     return null;
   };
 
@@ -977,6 +1023,12 @@
       if (!st().game.rewards[mkey]) {
         rewardXp = 10; rewardCoins = 5;
         PP.state.awardOnce(mkey, rewardXp, rewardCoins, 'mistake-practice');
+      }
+    } else if (lesson.isDaily) {
+      var dkey = 'daily:' + U.dayKey();
+      if (!st().game.rewards[dkey]) {
+        rewardXp = 15; rewardCoins = 8;
+        PP.state.awardOnce(dkey, rewardXp, rewardCoins, 'daily-challenge');
       }
     } else if (lesson.isDeck && lesson.id === 'CUSTOM.favorites') {
       rewardXp = 8;

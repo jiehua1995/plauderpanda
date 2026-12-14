@@ -205,8 +205,35 @@
     return '<div class="progress ' + (cls || '') + '"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>';
   };
 
-  /* 全局事件：返回 / 说话 / 跳转 */
+  ui.ripple = function (host, x, y) {
+    if (!host || document.documentElement.getAttribute('data-reduce-motion') === '1') return;
+    try {
+      host.classList.add('ripple-host');
+      var r = host.getBoundingClientRect();
+      var size = Math.max(r.width, r.height) * 1.7;
+      var layer = document.createElement('span');
+      layer.className = 'ripple-layer';
+      var sp = document.createElement('span');
+      sp.className = 'ripple';
+      sp.style.width = sp.style.height = size + 'px';
+      sp.style.left = ((x || (r.left + r.width / 2)) - r.left) + 'px';
+      sp.style.top = ((y || (r.top + r.height / 2)) - r.top) + 'px';
+      layer.appendChild(sp);
+      host.appendChild(layer);
+      setTimeout(function () { try { layer.remove(); } catch (e) {} }, 600);
+    } catch (e) {}
+  };
+
+  /* 全局事件：触感与涟漪 / 返回 / 说话 / 跳转 */
   ui.bindGlobal = function () {
+    document.addEventListener('pointerdown', function (e) {
+      var tap = e.target && e.target.closest ? e.target.closest('button, a.btn, a.nav-item, .option, .pic-option, .assess-btn, .chip, .tile, .list-item, .lesson-row, .choice-card, .choice, .icon-btn, .switch') : null;
+      if (!tap || tap.disabled) return;
+      if (PP.audio && PP.audio.haptic) PP.audio.haptic('light');
+      if (tap.matches('.btn, .option, .pic-option, .assess-btn, .icon-btn, .chip, .tile, .lesson-row, .choice-card, .choice, .list-item, .nav-item')) {
+        ui.ripple(tap, e.clientX, e.clientY);
+      }
+    }, { passive: true });
     document.addEventListener('click', function (e) {
       var back = e.target.closest('[data-act="back"]');
       if (back) { history.back(); return; }

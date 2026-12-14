@@ -1,13 +1,17 @@
-Plauderpanda 1.1.0 APK 信息
+Plauderpanda 1.2.0 APK 信息
 文件: Plauderpanda.apk
-大小: 1037921 bytes
-SHA-256: 23b56d28ad65a5dfaaee42e21a18bdce3509307a0052bb538c6848ff8a3e026f
+大小: 1570446 bytes
+SHA-256: e83294bca4d5c95e4fb7b0861f66d875549b4baa94888cfcb2707978ed011ebf
 包名: org.pocketuniverse.plauderpanda
-版本: 1.1.0 (versionCode 11, 内容版本 1.5.0)
+版本: 1.2.0 (versionCode 12, 内容版本 1.6.0)
 minSdk: 26  targetSdk: 35  compileSdk: 35
 签名: APK Signature Scheme v2 (已验证)
 证书 DN: CN=Plauderpanda Dev, OU=Pocket Universe, O=Plauderpanda, L=Shanghai, ST=Shanghai, C=CN
 证书 SHA-256: 2097ac3726fce85b073e772219097161fc769c68114c3bd354085d12f2ce0c33
 权限: android.permission.VIBRATE, android.permission.RECORD_AUDIO（录音权限仅发音教室按需申请，拒绝仍可学习；无 INTERNET）
 签名性质: 项目测试签名（非生产发布密钥）
-内容来源与校验: 1270 条内容条目全部为 auto（已自动校验，来源可追溯），来源复核 0 条，已退役 0 条
+内置语音: 随 APK 打包 meSpeak / eSpeak 德语语音（vendor/mespeak/，约 1.6 MB，GPL-3.0-or-later；见 docs/LICENSES/MESPEAK-ESPEAK.md），不依赖手机语音包，加载失败才回退系统 TTS
+触感: 原生 haptic(kind)（success / warn / page / light / tap）；勿扰或静音模式自动不振动
+流体云: 应用内流体云胶囊（#fluid-cloud）与液态按钮；ColorOS 系统级流体云需 OPPO 厂商 SDK，本版为应用内同风格实现
+内容来源与校验: 1330 条内容条目全部为 auto（已自动校验，来源可追溯），来源复核 0 条，已退役 0 条
+内容规模: 140 课（L0 20 / A1 100 / A2 20）/ 1082 词义 / 138 个词 343 条搭配 / 语法 37（含 22 个语法点 66 道随堂小测）/ 生活指南 26 / 模拟卷 3

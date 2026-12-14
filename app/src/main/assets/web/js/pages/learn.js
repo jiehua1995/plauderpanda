@@ -111,6 +111,7 @@
 
   /* ================= 课程播放器 ================= */
   var session = null;
+  PP._lessonSession = function () { return session; };
   var attempt = {};
   var feedback = null;
   var result = null;

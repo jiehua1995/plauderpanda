@@ -1,24 +1,26 @@
 {
-  "generatedAt": "2026-12-14T16:29:56.447Z",
-  "contentVersion": "1.5.0",
+  "generatedAt": "2026-12-14T17:46:57.726Z",
+  "contentVersion": "1.6.0",
   "stats": {
-    "lessons": 130,
+    "lessons": 140,
     "l0": 20,
     "a1": 100,
-    "a2": 10,
-    "units": 12,
-    "words": 1032,
-    "nouns": 632,
-    "verbs": 127,
-    "adjectives": 105,
+    "a2": 20,
+    "units": 13,
+    "words": 1082,
+    "nouns": 659,
+    "verbs": 143,
+    "adjectives": 112,
     "others": 168,
-    "examples": 1032,
-    "collocationWords": 116,
-    "collocationItems": 299,
-    "oppositeWords": 43,
-    "familyWords": 144,
-    "authored": 286,
+    "examples": 1082,
+    "collocationWords": 138,
+    "collocationItems": 343,
+    "oppositeWords": 53,
+    "familyWords": 194,
+    "authored": 307,
     "grammar": 37,
+    "grammarDrillPoints": 22,
+    "grammarDrills": 66,
     "dialogues": 18,
     "dialogueNodes": 134,
     "comics": 6,
@@ -37,7 +39,7 @@
     "pronGroups": 6,
     "pronPairs": 28,
     "pronDrills": 5,
-    "reviewAuto": 1270,
+    "reviewAuto": 1330,
     "reviewReviewed": 0,
     "reviewRetired": 0
   },
@@ -93,6 +95,13 @@
       "license": "MIT",
       "url": "https://github.com/open-spaced-repetition/py-fsrs",
       "usage": "js/fsrs.js 移植参考与测试向量生成"
+    },
+    {
+      "name": "meSpeak.js (meSpeak-front 2.0.7 + meSpeak-core 2.0.6) + eSpeak 德语语音",
+      "version": "2.0.7 / 2.0.6",
+      "license": "GPL-3.0-or-later",
+      "url": "https://www.masswerk.at/mespeak/",
+      "usage": "随 APK 内置的离线德语语音合成（vendor/mespeak/），已做小补丁：voice-de.js 内联经 Blob URL 加载、卸载事件改用 pagehide"
     }
   ],
   "assets": [
@@ -352,5 +361,5 @@
     "bundled": false,
     "stack": "系统字体（Noto Sans SC / PingFang SC / Microsoft YaHei / Noto Sans）"
   },
-  "wordArtsMissing": 907
+  "wordArtsMissing": 957
 }

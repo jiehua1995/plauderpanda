@@ -1262,3 +1262,50 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- 1.2.0 液态按钮、触感涟漪与流体云胶囊 ---------- */
+.btn, .icon-btn, .option, .pic-option, .assess-btn, .chip, .tile, .lesson-row, .choice-card, .choice, .list-item, .nav-item { position: relative; }
+.btn { isolation: isolate; overflow: hidden; }
+.btn::before { content: ""; position: absolute; left: 8%; right: 8%; top: 2px; height: 44%; border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,0)); opacity: .75; pointer-events: none; z-index: 0; }
+.btn > * { position: relative; z-index: 1; }
+.btn::after { content: ""; position: absolute; top: -70%; left: -35%; width: 38%; height: 240%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.42), transparent); transform: rotate(18deg) translateX(-180%); transition: transform .6s var(--ease); pointer-events: none; z-index: 0; }
+.btn:hover::after, .btn:focus-visible::after, .btn.tap::after { transform: rotate(18deg) translateX(520%); }
+.btn:active { transform: translateY(1px) scale(.965); border-radius: 21px; transition: transform .12s var(--ease), border-radius .18s var(--ease), box-shadow .12s var(--ease); }
+.btn.secondary::before { opacity: .55; }
+.option, .pic-option, .assess-btn, .choice, .choice-card { overflow: hidden; transition: transform .14s var(--ease), border-radius .18s var(--ease), box-shadow .16s var(--ease), border-color .16s var(--ease), opacity .16s var(--ease); }
+.option:active, .pic-option:active, .assess-btn:active, .choice:active, .choice-card:active { border-radius: 20px; transform: scale(.972); }
+.ripple-host { position: relative; }
+.ripple-layer { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 3; }
+.ripple { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.65), rgba(255,255,255,0)); transform: translate(-50%, -50%) scale(0); animation: liquidRipple .5s var(--ease) forwards; pointer-events: none; }
+@keyframes liquidRipple { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+.nav { background-image: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0)); }
+.nav-item { overflow: hidden; }
+.nav-item.active { background: linear-gradient(135deg, var(--bamboo-tint-2), var(--bamboo-tint)); }
+
+.fluid-cloud {
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%;
+  transform: translateX(-50%) translateY(-8px); z-index: 65;
+  display: none; align-items: center; gap: 8px; max-width: 92vw;
+  padding: 5px 12px 5px 7px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.55);
+  background: rgba(255,253,247,.80); color: var(--ink);
+  backdrop-filter: blur(24px) saturate(1.7); -webkit-backdrop-filter: blur(24px) saturate(1.7);
+  box-shadow: 0 10px 28px -8px rgba(25,38,30,.28), inset 0 1px 0 rgba(255,255,255,.9);
+  font-size: 11.5px; font-weight: 800; letter-spacing: .1px; white-space: nowrap; overflow: hidden;
+  transition: padding .2s var(--ease), border-radius .2s var(--ease);
+}
+[data-theme="dark"] .fluid-cloud { background: rgba(33,44,38,.84); border-color: rgba(255,255,255,.12); box-shadow: 0 12px 32px -8px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08); }
+.fluid-cloud::before, .fluid-cloud::after { content: ""; position: absolute; border-radius: 50%; filter: blur(14px); opacity: .7; pointer-events: none; z-index: -1; }
+.fluid-cloud::before { width: 54px; height: 54px; left: -14px; top: -18px; background: radial-gradient(circle, rgba(241,182,108,.85), rgba(241,182,108,0)); animation: fluidBlob 7s ease-in-out infinite alternate; }
+.fluid-cloud::after { width: 60px; height: 60px; right: -16px; bottom: -22px; background: radial-gradient(circle, rgba(130,174,128,.85), rgba(130,174,128,0)); animation: fluidBlob 9s ease-in-out infinite alternate-reverse; }
+@keyframes fluidBlob { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(10px,4px) scale(1.15); } 100% { transform: translate(-6px,6px) scale(.95); } }
+.fluid-cloud.show { display: inline-flex; transform: translateX(-50%) translateY(0); animation: fluidIn .35s var(--ease); }
+@keyframes fluidIn { from { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(.92); } to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); } }
+.fluid-cloud .orb { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; background: linear-gradient(135deg, var(--orange), var(--bamboo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 2px 6px rgba(46,58,52,.18); flex: none; }
+.fluid-cloud .txt { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
+.fluid-cloud .txt small { font-size: 9.5px; font-weight: 600; color: var(--ink-faint); max-height: 0; opacity: 0; overflow: hidden; transition: max-height .2s var(--ease), opacity .2s var(--ease); }
+.fluid-cloud.expanded { border-radius: 18px; padding-right: 14px; }
+.fluid-cloud.expanded .txt small { max-height: 18px; opacity: 1; margin-top: 1px; }
+.fluid-cloud:active { transform: translateX(-50%) scale(.96); }
+body.fluid-show .page { padding-top: 46px; }
+body.fluid-show .page.no-nav { padding-top: 46px; }

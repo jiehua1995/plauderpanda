@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-14T16:32:18.394Z",
+  "at": "2026-12-14T17:49:15.433Z",
   "device": {
-    "versionName": "1.1.0-debug",
-    "versionCode": 11,
+    "versionName": "1.2.0-debug",
+    "versionCode": 12,
     "sdk": 33,
     "device": "Google sdk_gphone64_x86_64"
   },
@@ -12,21 +12,22 @@
     "engine": "com.google.android.tts"
   },
   "ua": "Mozilla/5.0 (Linux; Android 13; sdk_gphone64_x86_64 Build/TE1A.240213.009; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/109.0.5414.123 Mobile Safari/537.36",
-  "passed": 30,
+  "passed": 37,
   "failed": 0,
   "log": [
     "PASS 原生 JavaScript 桥 PlauderpandaNative 可用",
     "PASS 连接到真实 Android WebView（Android 13）",
     "PASS 首次启动进入引导页",
-    "PASS 原生 TTS 桥可调用（引擎 com.google.android.tts）",
-    "PASS 系统德语 TTS 引擎初始化就绪（ready=true, german=true）",
+    "PASS 随 APK 内置的离线德语语音在 Android WebView 加载成功（不依赖手机语音包，引擎 内置离线语音（eSpeak 德语））",
+    "PASS 内置离线语音可直接朗读德语句子",
+    "PASS 原生马达触感桥 haptic(kind) 可调用（勿扰/静音时自动静默，返回 true）",
     "PASS 在 WebView 中完成引导进入主页",
     "PASS Android WebView 中词卡看词选图/猜词义、情景用法高亮与自评可用（“不认识”会插入语境加练）",
     "PASS Android WebView 中看图猜词与动词变位展示可用",
     "PASS 在 Android WebView 中完成 L0.01 全部步骤（37 步）",
     "PASS Android WebView 中课末车轮战与斩词结算可用",
     "PASS Android WebView 中词卡展示常见搭配与词族联想",
-    "PASS 原生层 saveState 原子写入状态文件（13909 字符，含 L0.01）",
+    "PASS 原生层 saveState 原子写入状态文件（13965 字符，含 L0.01）",
     "PASS 在 Android WebView 中完成 FSRS 复习并评分（8 张）",
     "PASS 强杀重启后仍处于已引导主页",
     "PASS 强杀重启后课程完成状态保留",
@@ -37,14 +38,20 @@
     "PASS Android WebView 中词汇专项页正常渲染（12 个主题词库）",
     "PASS Android WebView 中错题本与薄弱点专项正常渲染（1 道错题）",
     "PASS Android WebView 中发音教室渲染，嘴形图加载且麦克风权限就绪（6 组）",
-    "PASS 原生本地录音与回放可用（39404 字节）",
+    "PASS 原生本地录音与回放可用（45644 字节）",
     "PASS Android WebView 中学习统计渲染：12 周热力图、7 天到期预测与 5 个技能方向",
-    "PASS Android WebView 中内容来源与校验页正常渲染（1270 条 / 已自动校验 1270 / 9 类来源依据）",
-    "PASS Android WebView 中 A2 目录显示 1 个单元 10 课",
+    "PASS Android WebView 中内容来源与校验页正常渲染（1330 条 / 已自动校验 1330 / 9 类来源依据）",
+    "PASS Android WebView 中 A2 目录显示 2 个单元 20 课",
     "PASS Android WebView 中考试中心 3 套模拟卷（含模拟卷 C）与写作规则提示可用",
-    "PASS Android WebView 中更新记录页与升级后更新提示可用（8 个版本，关闭后记录已读 1.1.0）",
+    "PASS Android WebView 中显示应用内流体云胶囊：今日记忆任务已清空",
+    "PASS Android WebView 中按钮液态高光层生效",
+    "PASS Android WebView 中精听练习页可用（盲听 + 语境填空）",
+    "PASS Android WebView 中语法随堂小测可开始作答",
+    "PASS Android WebView 中每日挑战（5 道混合题）可打开",
+    "PASS Android WebView 中写作草稿自动保存到本机",
+    "PASS Android WebView 中更新记录页与升级后更新提示可用（9 个版本，关闭后记录已读 1.2.0）",
     "PASS 权限仅 VIBRATE 与 RECORD_AUDIO，无 INTERNET（android.permission.VIBRATE; android.permission.RECORD_AUDIO）",
-    "PASS 应用处于前台运行: topResumedActivity=ActivityRecord{ee9124b u0 org.pocketuniverse.plauderpanda.deb"
+    "PASS 应用处于前台运行: topResumedActivity=ActivityRecord{d171047 u0 org.pocketuniverse.plauderpanda.deb"
   ],
   "flow": {
     "guard": 37,
@@ -64,6 +71,6 @@
     "xp": 186,
     "cards": 8,
     "loadError": null,
-    "nativeLen": 13909
+    "nativeLen": 13965
   }
 }

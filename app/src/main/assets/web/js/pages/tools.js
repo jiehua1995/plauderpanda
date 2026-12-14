@@ -16,18 +16,19 @@
         '<div class="tool-grid mt-12">' +
           toolTile('🎴', '词汇专项', '12 个主题词库与收藏词单，每天限量学新词', '#/vocab', 'orange') +
           toolTile('📖', '离线词典', '中德互查、冠词、复数、例句', '#/tools/dict', 'green') +
-          toolTile('🧩', '语法工坊', C.grammarItems.length + ' 个语法点，配例句与课程', '#/tools/grammar', 'orange') +
+          toolTile('🧩', '语法工坊', C.grammarItems.length + ' 个语法点，配例句与随堂小测', '#/tools/grammar', 'orange') +
+          toolTile('🎧', '精听练习', '盲听句子 → 语境填空 → 原文对照', '#/listen', 'blue') +
           toolTile('📝', '考试中心', '原创 A1 模拟卷与成绩解析', '#/exam', 'blue') +
           toolTile('🇩🇪', '德国生活指南', C.lifeItems.length + ' 个主题：登记、保险、垃圾分类…', '#/tools/life', 'rose') +
           toolTile('🆘', '应急德语', '无需解锁，马上能用', '#/emergency', 'rose') +
           toolTile('🏠', '熊猫公寓', '用金币装饰你的小屋', '#/apartment', 'green') +
         '</div>' +
         '<div class="section-head"><h2>发音与语音</h2></div>' +
-        '<div class="card"><div class="row"><span class="ic" style="font-size:22px">' + (tts.ready && tts.german ? '🔊' : '🔇') + '</span>' +
-        '<div class="grow"><b style="font-size:14px">' + (tts.ready && tts.german ? '德语语音可用' : '未检测到德语语音包') + '</b>' +
-        '<div class="faint">' + h(tts.engine || '系统 TTS') + ' · 合成语音，不联网</div></div>' +
+        '<div class="card"><div class="row"><span class="ic" style="font-size:22px">' + (tts.bundledReady || (tts.ready && tts.german) ? '🔊' : '🔇') + '</span>' +
+        '<div class="grow"><b style="font-size:14px">' + (tts.bundledReady ? '内置离线德语语音可用' : (tts.bundledError ? '内置语音加载失败，回退系统 TTS' : '内置离线语音加载中…')) + '</b>' +
+        '<div class="faint">' + h(tts.bundledReady ? tts.engine : (tts.engine || 'eSpeak 德语')) + ' · 不依赖手机语音包，不联网</div></div>' +
         '<button class="btn small secondary" data-play="Guten Tag! Willkommen bei Plauderpanda.">' + ui.icon('speaker') + ' 试听</button></div>' +
-        '<p class="faint mt-8">语音由设备系统 TTS 合成，用于示范和跟读，不是专业发音评估，也不是真人教材录音。可在设置中调整语速。</p></div>' +
+        '<p class="faint mt-8">内置 eSpeak 德语语音随应用打包，用于示范和跟读，不是专业发音评估，也不是真人教材录音。可在设置中调整语速。</p></div>' +
         '<div class="section-head"><h2>我的词库</h2></div>' +
         '<div class="card"><div class="stat-grid">' +
           '<div class="stat-box"><b>' + wordCount + '</b><span>总词条</span></div>' +
@@ -175,7 +176,45 @@
   /* ================= 语法工坊 ================= */
   var grammarOpen = {};
   var grammarFilter = 'all';
+  var grammarDrillState = {};
   var lifeFilter = 'all';
+
+  function grammarDrillOf(gid) { return (C.grammarDrills && C.grammarDrills[gid]) || []; }
+
+  function renderGrammarDrill(g) {
+    var qs = grammarDrillOf(g.id);
+    if (!qs.length) return '';
+    var ds = grammarDrillState[g.id];
+    if (!ds || !ds.started) {
+      var best = PP.state.get().flags && PP.state.get().flags.grammarDrills && PP.state.get().flags.grammarDrills[g.id];
+      return '<div class="row wrap mt-12"><button class="btn small orange" data-drill-start="' + g.id + '">🧩 随堂小测 ' + qs.length + ' 题</button>' +
+        (best ? '<span class="chip green">最佳 ' + best.best + ' / ' + qs.length + '</span>' : '') + '</div>';
+    }
+    if (ds.i >= qs.length) {
+      var st = PP.state.get();
+      if (!st.flags.grammarDrills) st.flags.grammarDrills = {};
+      var prev = st.flags.grammarDrills[g.id] || { best: 0, at: 0 };
+      if (ds.correct > prev.best) { st.flags.grammarDrills[g.id] = { best: ds.correct, at: Date.now() }; PP.state.save(); }
+      return '<div class="card tight mt-12"><div class="row"><b class="grow">🎉 小测完成：' + ds.correct + ' / ' + qs.length + ' 正确</b>' +
+        '<button class="btn small secondary" data-drill-start="' + g.id + '">再练一次</button></div></div>';
+    }
+    var q = qs[ds.i];
+    var answered = ds.selected !== null && ds.selected !== undefined;
+    return '<div class="card tight mt-12" data-grammar-drill="' + g.id + '">' +
+      '<div class="faint mb-8">随堂小测 ' + (ds.i + 1) + ' / ' + qs.length + ' · 已对 ' + ds.correct + '</div>' +
+      '<div style="font-weight:700;font-size:14px">' + h(q.q) + '</div>' +
+      '<div class="options" style="margin-top:8px">' + q.options.map(function (o, i) {
+        var cls = 'option';
+        if (answered) {
+          if (o === q.answer) cls += ' correct';
+          else if (o === ds.selected) cls += ' wrong';
+        }
+        return '<button class="' + cls + '" data-drill-opt="' + g.id + '" data-val="' + h(o) + '" ' + (answered ? 'disabled' : '') + '><span class="key">' + String.fromCharCode(65 + i) + '</span><span>' + h(o) + '</span></button>';
+      }).join('') + '</div>' +
+      (answered ? '<div class="feedback ' + (ds.selected === q.answer ? 'ok' : 'no') + '"><h4>' + (ds.selected === q.answer ? '✅ 答对了！' : '❌ 正确答案：' + h(q.answer)) + '</h4><p>' + h(q.explain) + '</p></div>' +
+        '<button class="btn small mt-8" data-drill-next="' + g.id + '">' + (ds.i + 1 >= qs.length ? '查看结果' : '下一题') + '</button>' : '') +
+      '</div>';
+  }
 
   PP.registerPage('tools/grammar', {
     nav: 'tools',
@@ -200,10 +239,7 @@
           }
           return out;
         }).join('') +
-        ((g.lessons || []).length ? '<div class="row wrap mt-12">' + g.lessons.map(function (lid) {
-          var l = C.lessonById(lid);
-          return l ? '<a class="chip green" href="#/lesson/' + l.id + '">去练习：' + h(l.title) + '</a>' : '';
-        }).join('') + '</div>' : '') + '</div>' : '';
+        beforeLessonLinks(g) + renderGrammarDrill(g) + '</div>' : '';
         return '<div class="grammar-item" data-grammar-item="' + g.id + '"><button class="row" style="width:100%;text-align:left;padding:14px 2px" data-grammar="' + g.id + '">' +
           '<span class="chip ' + C.levelColor(g.level) + '">' + h(g.level) + '</span><span class="grow" style="font-weight:700;font-size:14px">' + h(g.title) + '</span>' +
           (PP.review ? PP.review.badge('grammar', g.id) : '') + '<span class="faint">' + (open ? '▴' : '▾') + '</span></button>' + body + '</div>';
@@ -234,8 +270,45 @@
           PP.refresh();
         });
       });
+      root.querySelectorAll('[data-drill-start]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var gid = b.getAttribute('data-drill-start');
+          grammarDrillState[gid] = { started: true, i: 0, selected: null, correct: 0 };
+          grammarOpen[gid] = true;
+          PP.refresh();
+        });
+      });
+      root.querySelectorAll('[data-drill-opt]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var gid = b.getAttribute('data-drill-opt');
+          var ds = grammarDrillState[gid];
+          var qs = grammarDrillOf(gid);
+          if (!ds || ds.selected !== null || !qs[ds.i]) return;
+          ds.selected = b.getAttribute('data-val');
+          if (ds.selected === qs[ds.i].answer) { ds.correct += 1; PP.audio.success(); } else { PP.audio.fail(); }
+          PP.refresh();
+        });
+      });
+      root.querySelectorAll('[data-drill-next]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var gid = b.getAttribute('data-drill-next');
+          var ds = grammarDrillState[gid];
+          if (!ds) return;
+          ds.i += 1;
+          ds.selected = null;
+          PP.refresh();
+        });
+      });
     }
   });
+
+  function beforeLessonLinks(g) {
+    if (!(g.lessons || []).length) return '';
+    return '<div class="row wrap mt-12">' + g.lessons.map(function (lid) {
+      var l = C.lessonById(lid);
+      return l ? '<a class="chip green" href="#/lesson/' + l.id + '">去练习：' + h(l.title) + '</a>' : '';
+    }).join('') + '</div>';
+  }
 
   /* ================= 德国生活指南 ================= */
   PP.registerPage('tools/life', {
@@ -351,7 +424,8 @@
     if (!ex) return ui.topbar({ title: '考试不存在', back: true }) + ui.empty({ title: '找不到这套试卷' });
     if (exState && exState.examId === id && exState.result) return renderExamResult();
     if (!exState || exState.examId !== id) {
-      exState = { examId: id, running: true, answers: {}, texts: {}, submitted: false, result: null, startedAt: Date.now() };
+      var savedDrafts = (PP.state.get().drafts && PP.state.get().drafts[id]) || {};
+      exState = { examId: id, running: true, answers: {}, texts: Object.assign({}, savedDrafts), submitted: false, result: null, startedAt: Date.now() };
       startExamTimer(ex);
     }
     var remaining = Math.max(0, ex.minutes * 60 - Math.floor((Date.now() - exState.startedAt) / 1000));
@@ -378,7 +452,8 @@
             (isWrite ?
               '<textarea data-text="' + key + '" rows="5" placeholder="在这里写德语…" style="width:100%;margin-top:10px;padding:12px;border-radius:14px;border:1px solid var(--line-strong);background:var(--paper-2);box-shadow:var(--well);color:var(--ink);font-family:var(--font-de);font-size:16px;resize:vertical;outline:none">' + h(exState.texts[key] || '') + '</textarea>' +
               '<div class="faint mt-8" data-count="' + key + '">' + countWords(exState.texts[key] || '') + ' 词</div>' +
-              '<div class="write-hints mt-8" data-write-hints="' + key + '" aria-live="polite">' + writeHintsHtml(exState.texts[key] || '', t) + '</div>' :
+              '<div class="write-hints mt-8" data-write-hints="' + key + '" aria-live="polite">' + writeHintsHtml(exState.texts[key] || '', t) + '</div>' +
+              '<div class="faint mt-8" data-draft-saved="' + key + '">' + (exState.texts[key] ? '已载入上次草稿（自动保存在本机）' : '草稿会自动保存在本机，下次打开继续写') + '</div>' :
               '<div class="tip mt-8"><span class="ic">🎤</span><span>这是口语任务：请大声说出来，并对照量规自评。想听自己的发音，可到“发音教室”按需开启本地录音回放。</span></div>') +
             '</div>';
         }).join('');
@@ -438,6 +513,15 @@
       ta.addEventListener('input', function () {
         var key = ta.getAttribute('data-text');
         exState.texts[key] = ta.value;
+        try {
+          var st = PP.state.get();
+          if (!st.drafts) st.drafts = {};
+          if (!st.drafts[exState.examId]) st.drafts[exState.examId] = {};
+          st.drafts[exState.examId][key] = ta.value;
+          PP.state.save();
+          var sv = root.querySelector('[data-draft-saved="' + key + '"]');
+          if (sv) sv.textContent = '草稿已自动保存（仅存本机）';
+        } catch (e) {}
         var c = root.querySelector('[data-count="' + key + '"]');
         if (c) c.textContent = countWords(ta.value) + ' 词';
         var hints = root.querySelector('[data-write-hints="' + key + '"]');

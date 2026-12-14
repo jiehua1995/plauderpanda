@@ -220,7 +220,7 @@
         body = '<div class="section-head"><h2>最小对立词听辨</h2><span class="faint">' + g.pairs.length + ' 组</span></div>' + pairCard;
       }
 
-      var tip = '<div class="tip mt-12"><span class="ic">🗣️</span><span>示范发音来自设备系统 TTS，可慢速跟读；录音回放只给你自己对比参考，不做自动发音评分，也不等同于真人教师纠音。</span></div>';
+      var tip = '<div class="tip mt-12"><span class="ic">🗣️</span><span>示范发音优先使用随应用打包的内置离线语音（不依赖手机语音包），可慢速跟读；录音回放只给你自己对比参考，不做自动发音评分，也不等同于真人教师纠音。</span></div>';
 
       return head + groupChips + infoCard + body + renderRecordingCard() + tip;
     },

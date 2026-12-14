@@ -25,12 +25,14 @@ const ORDER = [
   'courses-a1-4.js',
   'courses-a1-5.js',
   'courses-a2-1.js',
+  'courses-a2-2.js',
   'vocab-decks.js',
   'vocab-a1-ext.js',
   'pron-lab.js',
   'dialogues.js',
   'comics.js',
   'grammar.js',
+  'grammar-drills.js',
   'life.js',
   'exams.js',
   'world.js',
@@ -328,6 +330,18 @@ for (const g of C.grammarItems) {
   if (!g.id || !g.title || !g.body || !g.body.length) err(`语法条目不完整: ${g.id || g.title}`);
   for (const lid of (g.lessons || [])) if (!lessonIds.has(lid)) err(`语法 ${g.id} 引用了不存在的课程 ${lid}`);
 }
+const grammarIds = new Set(C.grammarItems.map(g => g.id));
+let grammarDrillCount = 0;
+for (const [gid, list] of Object.entries(C.grammarDrills || {})) {
+  if (!grammarIds.has(gid)) err(`语法小测引用了不存在的语法条目: ${gid}`);
+  if (!Array.isArray(list) || !list.length) err(`语法小测 ${gid} 为空`);
+  else list.forEach((q, i) => {
+    if (!q.q || !Array.isArray(q.options) || q.options.length < 2) err(`语法小测 ${gid}/${i} 题干或选项不完整`);
+    else if (!q.options.includes(q.answer)) err(`语法小测 ${gid}/${i} 答案不在选项中`);
+    if (!q.explain) warn(`语法小测 ${gid}/${i} 缺少解释`);
+    grammarDrillCount += 1;
+  });
+}
 const lifeRequired = ['id', 'title', 'summary', 'jurisdiction', 'source_url', 'checked_at', 'review_due', 'disclaimer', 'sections', 'phrases'];
 for (const t of C.lifeItems) {
   for (const k of lifeRequired) if (!t[k]) err(`生活指南 ${t.id || '?'} 缺少字段 ${k}`);
@@ -387,6 +401,7 @@ const stats = {
   dialogues: Object.keys(C.dialogues).length,
   comics: Object.keys(C.comics).length,
   grammar: C.grammarItems.length,
+  grammarDrills: grammarDrillCount,
   life: C.lifeItems.length,
   exams: C.exams.length,
   examItems: C.exams.reduce((n, e) => n + e.sections.reduce((m, s) => m + (s.items ? s.items.length : 0), 0), 0),

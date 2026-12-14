@@ -108,12 +108,24 @@ check(env.ua.includes('Android'), '连接到真实 Android WebView（' + (env.ua
 check(env.hash === '#/onboarding', '首次启动进入引导页');
 await cdp.screenshot(path.join(shots, 'apk-08-webview-onboarding.png'));
 const ttsStatus = await cdp.eval(`(async () => {
-  for (let i = 0; i < 14; i++) { const st = PP.audio.refreshStatus(); if (st.ready && st.german) break; await new Promise(r => setTimeout(r, 500)); }
+  for (let i = 0; i < 30; i++) { const st = PP.audio.status(); if (st.bundledReady || st.bundledError) break; await new Promise(r => setTimeout(r, 400)); }
   const ok = PP.audio.speak('Guten Tag! Ich heiße Bao.');
-  return { ok, status: PP.audio.status() };
+  return { ok, status: JSON.parse(JSON.stringify(PP.audio.status())) };
 })()`);
-check(ttsStatus.ok === true && ttsStatus.status.native === true, '原生 TTS 桥可调用（引擎 ' + (ttsStatus.status.engine || '?') + '）');
-check(ttsStatus.status.ready === true && ttsStatus.status.german === true, '系统德语 TTS 引擎初始化就绪（ready=' + ttsStatus.status.ready + ', german=' + ttsStatus.status.german + '）');
+check(ttsStatus.status.bundledReady === true && ttsStatus.status.bundledError === null && String(ttsStatus.status.engine || '').includes('内置离线语音'),
+  '随 APK 内置的离线德语语音在 Android WebView 加载成功（不依赖手机语音包，引擎 ' + (ttsStatus.status.engine || '?') + '）');
+check(ttsStatus.ok === true, '内置离线语音可直接朗读德语句子');
+const hapticStatus = await cdp.eval(`(() => {
+  const b = window.PlauderpandaNative;
+  const has = !!(b && typeof b.haptic === 'function');
+  let ret = null, err = null;
+  try { ret = b.haptic('light'); } catch (e) { err = String(e); }
+  let page = null;
+  try { page = PP.audio.haptic('tap'); } catch (e) { page = 'err:' + e; }
+  return { has, ret, err, page };
+})()`);
+check(hapticStatus.has && hapticStatus.err === null && typeof hapticStatus.ret === 'boolean' && hapticStatus.page === true,
+  '原生马达触感桥 haptic(kind) 可调用（勿扰/静音时自动静默，返回 ' + hapticStatus.ret + '）');
 
 /* 引导 + 完整一课 + 复习（全部在 WebView 页面内真实点击 DOM） */
 const flow = await cdp.eval(`(async () => {
@@ -353,8 +365,8 @@ const reviewInfo = await cdp.eval(`(async () => {
     note: text.includes('已通过自动校验') && text.includes('官方公开门户') && text.includes('数据来源与校验原则')
   };
 })()`);
-check(reviewInfo.title === '内容来源与校验' && reviewInfo.total === '1270' && reviewInfo.auto === '1270' && reviewInfo.reviewed === '0' && reviewInfo.kinds === 9 && reviewInfo.sources === 9 && reviewInfo.note,
-  'Android WebView 中内容来源与校验页正常渲染（1270 条 / 已自动校验 1270 / 9 类来源依据）');
+check(reviewInfo.title === '内容来源与校验' && reviewInfo.total === '1330' && reviewInfo.auto === '1330' && reviewInfo.reviewed === '0' && reviewInfo.kinds === 9 && reviewInfo.sources === 9 && reviewInfo.note,
+  'Android WebView 中内容来源与校验页正常渲染（1330 条 / 已自动校验 1330 / 9 类来源依据）');
 await cdp.screenshot(path.join(shots, 'apk-16-review-status.png'));
 
 const a2Info = await cdp.eval(`(async () => {
@@ -366,10 +378,10 @@ const a2Info = await cdp.eval(`(async () => {
   return {
     cards: document.querySelectorAll('.unit-card').length,
     rows: document.querySelectorAll('.lesson-row').length,
-    hasTitle: text.includes('职场与求职进阶') && text.includes('招聘广告')
+    hasTitle: text.includes('职场与求职进阶') && text.includes('城市生活与绿色日常') && text.includes('招聘广告')
   };
 })()`);
-check(a2Info.cards === 1 && a2Info.rows === 10 && a2Info.hasTitle, 'Android WebView 中 A2 目录显示 1 个单元 10 课');
+check(a2Info.cards === 2 && a2Info.rows === 20 && a2Info.hasTitle, 'Android WebView 中 A2 目录显示 2 个单元 20 课');
 await cdp.screenshot(path.join(shots, 'apk-19-catalog-a2.png'));
 
 const examCInfo = await cdp.eval(`(async () => {
@@ -397,15 +409,61 @@ check(examCInfo.cards === 3 && examCInfo.hasC && examCInfo.title === 'A1 模拟�
   'Android WebView 中考试中心 3 套模拟卷（含模拟卷 C）与写作规则提示可用');
 await cdp.screenshot(path.join(shots, 'apk-17-exam-c.png'));
 
+const featureInfo = await cdp.eval(`(async () => {
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  location.hash = '#/home'; await sleep(900);
+  const fc = document.getElementById('fluid-cloud');
+  const fluid = { show: !!(fc && fc.classList.contains('show')), title: fc ? (fc.getAttribute('data-fluid-title') || '') : '', text: fc ? fc.innerText : '' };
+  const btn = document.querySelector('.btn');
+  const sheen = btn ? getComputedStyle(btn, '::before').content : 'none';
+  // 精听练习
+  location.hash = '#/listen'; await sleep(900);
+  const listen = {
+    title: (document.querySelector('.topbar h1') || {}).textContent || '',
+    opts: document.querySelectorAll('[data-listen-opt]').length,
+    plays: document.querySelectorAll('[data-play]').length
+  };
+  // 语法随堂小测
+  location.hash = '#/tools/grammar'; await sleep(900);
+  const item = document.querySelector('[data-grammar="g.artikel"]');
+  if (item) item.click(); await sleep(500);
+  const drillStart = document.querySelector('[data-drill-start="g.artikel"]');
+  if (drillStart) drillStart.click(); await sleep(500);
+  const drill = {
+    hasStart: !!drillStart,
+    opts: document.querySelectorAll('[data-drill-opt="g.artikel"]').length
+  };
+  // 每日挑战
+  location.hash = '#/lesson/CUSTOM.daily'; await sleep(900);
+  const dailyText = document.querySelector('.page').innerText;
+  const daily = { title: dailyText.includes('每日挑战'), five: dailyText.includes('5 道') };
+  // 写作草稿自动保存
+  location.hash = '#/exam/exam.a1.c'; await sleep(900);
+  const ta = document.querySelector('[data-text="schreiben:0"]');
+  if (ta) { ta.value = 'Hallo Felix, ich habe einen Apfel.'; ta.dispatchEvent(new Event('input', { bubbles: true })); await sleep(300); }
+  const drafts = PP.state.get().drafts || {};
+  const saved = drafts['exam.a1.c'] && drafts['exam.a1.c']['schreiben:0'];
+  const savedHint = ((document.querySelector('[data-draft-saved]') || {}).innerText || '');
+  return { fluid, sheen, listen, drill, daily, draftSaved: !!saved, savedHint };
+})()`);
+check(featureInfo.fluid.show && featureInfo.fluid.text.length > 0, 'Android WebView 中显示应用内流体云胶囊：' + featureInfo.fluid.title);
+check(featureInfo.sheen && featureInfo.sheen !== 'none', 'Android WebView 中按钮液态高光层生效');
+check(featureInfo.listen.title === '精听练习' && featureInfo.listen.opts >= 2 && featureInfo.listen.plays >= 2,
+  'Android WebView 中精听练习页可用（盲听 + 语境填空）');
+check(featureInfo.drill.hasStart && featureInfo.drill.opts >= 2, 'Android WebView 中语法随堂小测可开始作答');
+check(featureInfo.daily.title && featureInfo.daily.five, 'Android WebView 中每日挑战（5 道混合题）可打开');
+check(featureInfo.draftSaved && featureInfo.savedHint.includes('已自动保存'), 'Android WebView 中写作草稿自动保存到本机');
+await cdp.screenshot(path.join(shots, 'apk-21-features.png'));
+
 const updateInfo = await cdp.eval(`(async () => {
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   location.hash = '#/updates'; await sleep(800);
   const pageText = document.body.innerText;
   const cards = document.querySelectorAll('[data-release]').length;
   const hasShow = !!document.querySelector('[data-show-current]');
-  PP.state.update(s => { s.profile.lastSeenRelease = '1.0.9'; }, true);
+  PP.state.update(s => { s.profile.lastSeenRelease = '1.1.0'; }, true);
   PP.updates.showPending(); await sleep(600);
-  const sheet = document.querySelector('[data-update-sheet="1.1.0"]');
+  const sheet = document.querySelector('[data-update-sheet="1.2.0"]');
   const sheetText = sheet ? sheet.innerText : '';
   const ok = document.querySelector('[data-update-ok]');
   if (ok) ok.click(); await sleep(300);
@@ -413,14 +471,14 @@ const updateInfo = await cdp.eval(`(async () => {
     title: (document.querySelector('.topbar h1') || {}).textContent || '',
     cards: cards,
     hasShow: hasShow,
-    hasText: pageText.includes('1.1.0') && pageText.includes('车轮战'),
-    sheetOk: !!sheet && sheetText.includes('车轮战') && sheetText.includes('知道了'),
+    hasText: pageText.includes('1.2.0') && pageText.includes('内置离线语音'),
+    sheetOk: !!sheet && sheetText.includes('内置离线语音') && sheetText.includes('知道了'),
     closed: !document.querySelector('[data-update-sheet]'),
     seen: PP.state.get().profile.lastSeenRelease
   };
 })()`);
-check(updateInfo.title === '更新记录' && updateInfo.cards >= 5 && updateInfo.hasShow && updateInfo.hasText && updateInfo.sheetOk && updateInfo.closed && updateInfo.seen === '1.1.0',
-  'Android WebView 中更新记录页与升级后更新提示可用（' + updateInfo.cards + ' 个版本，关闭后记录已读 1.1.0）');
+check(updateInfo.title === '更新记录' && updateInfo.cards >= 9 && updateInfo.hasShow && updateInfo.hasText && updateInfo.sheetOk && updateInfo.closed && updateInfo.seen === '1.2.0',
+  'Android WebView 中更新记录页与升级后更新提示可用（' + updateInfo.cards + ' 个版本，关闭后记录已读 1.2.0）');
 await cdp.screenshot(path.join(shots, 'apk-18-updates.png'));
 
 const perms = adbRun(['shell', 'dumpsys', 'package', pkg]).split('\n').filter(l => l.includes('android.permission'));

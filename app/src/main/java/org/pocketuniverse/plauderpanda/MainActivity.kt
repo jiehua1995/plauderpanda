@@ -6,7 +6,10 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.app.NotificationManager
+import android.content.Context
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.MediaPlayer
 import android.media.MediaRecorder
@@ -15,6 +18,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
+import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
@@ -366,6 +370,57 @@ class MainActivity : Activity() {
         engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "pp-${System.currentTimeMillis()}")
     }
 
+    /** 勿扰模式（含静音/仅闹钟/优先模式）时不触发触感反馈 */
+    private fun isDndOrSilent(): Boolean {
+        return try {
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            val filter = nm?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL
+            when (filter) {
+                NotificationManager.INTERRUPTION_FILTER_ALL -> false
+                NotificationManager.INTERRUPTION_FILTER_PRIORITY,
+                NotificationManager.INTERRUPTION_FILTER_NONE,
+                NotificationManager.INTERRUPTION_FILTER_ALARMS -> true
+                else -> {
+                    val zen = try {
+                        Settings.Global.getInt(contentResolver, "zen_mode", 0)
+                    } catch (e: Exception) { 0 }
+                    if (zen != 0) true else {
+                        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                        am != null && am.ringerMode != AudioManager.RINGER_MODE_NORMAL
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    private fun hapticInternal(kind: String): Boolean {
+        if (isDndOrSilent()) return false
+        val v = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator ?: return false
+        if (!v.hasVibrator()) return false
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val effect: VibrationEffect = when (kind) {
+                    "success" -> VibrationEffect.createWaveform(longArrayOf(0, 12, 36, 18), intArrayOf(0, 110, 0, 80), -1)
+                    "warn" -> VibrationEffect.createWaveform(longArrayOf(0, 16, 42, 16), intArrayOf(0, 90, 0, 70), -1)
+                    "page" -> VibrationEffect.createOneShot(12, 80)
+                    "light" -> VibrationEffect.createOneShot(6, 50)
+                    "tap" -> VibrationEffect.createOneShot(9, 65)
+                    else -> VibrationEffect.createOneShot(8, 55)
+                }
+                v.vibrate(effect)
+            } else {
+                @Suppress("DEPRECATION")
+                v.vibrate(if (kind == "success" || kind == "warn") 20L else 10L)
+            }
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "震动失败: ${e.message}")
+            false
+        }
+    }
+
     private fun stateFile(): File = File(filesDir, "learner_state.json")
     private fun backupFile(): File = File(filesDir, "learner_state.bak.json")
 
@@ -567,8 +622,12 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun haptic(kind: String): Boolean = hapticInternal(kind)
+
+        @JavascriptInterface
         fun vibrate(ms: Int) {
-            val v = getSystemService(VIBRATOR_SERVICE) as? Vibrator ?: return
+            if (isDndOrSilent()) return
+            val v = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator ?: return
             val duration = ms.coerceIn(5, 120)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 v.vibrate(VibrationEffect.createOneShot(duration.toLong(), VibrationEffect.DEFAULT_AMPLITUDE))

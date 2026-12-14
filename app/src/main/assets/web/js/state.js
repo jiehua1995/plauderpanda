@@ -5,7 +5,7 @@
 
   var STORAGE_KEY = 'plauderpanda.state.v1';
   var SCHEMA_VERSION = 1;
-  var CONTENT_VERSION = (window.PP_CONTENT && window.PP_CONTENT.version) || '1.5.0';
+  var CONTENT_VERSION = (window.PP_CONTENT && window.PP_CONTENT.version) || '1.6.0';
   var native = null;
 
   function bridge() {
@@ -66,6 +66,7 @@
         roomStyle: 'default'
       },
       exams: [],
+      drafts: {},
       favorites: [],
       mistakes: {},
       flags: {},

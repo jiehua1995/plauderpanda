@@ -3,13 +3,14 @@
  */
 (function () {
   var C = window.PP_CONTENT = window.PP_CONTENT || {
-    version: '1.5.0',
+    version: '1.6.0',
     lexicon: {},
     lessons: [],
     units: [],
     dialogues: {},
     npcs: {},
     grammarItems: [],
+    grammarDrills: {},
     lifeItems: [],
     exams: [],
     achievements: [],

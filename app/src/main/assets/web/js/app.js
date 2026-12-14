@@ -57,6 +57,7 @@
       return;
     }
     var sameRoute = currentPage === page && currentRoute && currentRoute.raw === route.raw;
+    var isNewRoute = !sameRoute;
     if (currentPage && currentPage.unmount && !sameRoute) {
       try { currentPage.unmount(); } catch (e) { console.warn(e); }
     }
@@ -80,6 +81,10 @@
       }
       if (page.mount) page.mount(view, route.args, route.query);
       view.setAttribute('data-study', page.study ? '1' : '0');
+      if (isNewRoute && st.profile.onboarded && PP.audio && PP.audio.haptic) {
+        try { PP.audio.haptic('page'); } catch (e) {}
+      }
+      updateFluidCloud(route, page, st);
     } catch (e) {
       console.error('页面渲染失败', e);
       view.innerHTML = '<div class="page"><div class="card"><h2>页面出了点问题</h2><p class="muted">' +
@@ -87,6 +92,76 @@
     }
   }
   PP.refresh = render;
+
+  /* 应用内“流体云”胶囊：随页面显示当前学习上下文，点击展开一行详情 */
+  function updateFluidCloud(route, page, st) {
+    var el = document.getElementById('fluid-cloud');
+    if (!el) return;
+    var show = st.profile.onboarded && route.name !== 'onboarding';
+    if (!show) {
+      el.classList.remove('show', 'expanded');
+      document.body.classList.remove('fluid-show');
+      return;
+    }
+    var title = '', detail = '', orb = '🐼';
+    var due = PP.scheduler ? PP.scheduler.dueCount() : 0;
+    var streakObj = PP.engine ? PP.engine.streakStatus() : { alive: false, count: 0 };
+    var streak = streakObj.alive ? streakObj.count : 0;
+    if (route.name === 'lesson') {
+      var sess = (PP._lessonSession && PP._lessonSession()) || null;
+      if (sess) {
+        var total = Math.max(1, sess.steps.length - 1);
+        var cur = Math.min(total, sess.index + 1);
+        title = '课程 ' + cur + ' / ' + total;
+        detail = (sess.lessonTitle || '正在学习') + ' · 第 ' + cur + ' 步';
+        orb = '📖';
+      } else {
+        title = '准备开始课程';
+        detail = '保持节奏，每天 10 分钟';
+        orb = '📖';
+      }
+    } else if (route.name === 'review') {
+      title = due > 0 ? ('待复习 ' + due + ' 张') : '今日复习已清空';
+      detail = 'FSRS-5 间隔复习';
+      orb = '🔁';
+    } else if (route.name === 'learn') {
+      var done = Object.keys(st.progress.lessons).filter(function (id) { return window.PP_CONTENT.lessonById(id) && st.progress.lessons[id].status === 'done'; }).length;
+      title = '已完成 ' + done + ' / ' + window.PP_CONTENT.lessons.length + ' 课';
+      detail = 'L0 · A1 · A2 课程目录';
+      orb = '🎓';
+    } else if (route.name === 'vocab') {
+      title = '词汇专项';
+      detail = '12 个主题词库 · 每日新词上限可调';
+      orb = '🎴';
+    } else if (route.name === 'home') {
+      title = due > 0 ? ('今日 ' + due + ' 张待复习') : '今日记忆任务已清空';
+      detail = '连续 ' + streak + ' 天 · 已掌握 ' + (PP.scheduler ? PP.scheduler.knownWords() : 0) + ' 词';
+      orb = streak > 0 ? '🔥' : '🐼';
+    } else {
+      title = '🔥 ' + streak + ' 天 · 🪙 ' + st.game.coins;
+      detail = '内置离线语音 · 无网络权限';
+      orb = '🐼';
+    }
+    el.innerHTML = '<span class="orb" aria-hidden="true">' + orb + '</span><span class="txt"><span>' + U.esc(title) + '</span><small>' + U.esc(detail) + '</small></span>';
+    el.setAttribute('data-fluid-title', title);
+    el.classList.add('show');
+    document.body.classList.add('fluid-show');
+  }
+
+  function bindFluidCloud() {
+    var el = document.getElementById('fluid-cloud');
+    if (!el) return;
+    el.addEventListener('click', function () {
+      el.classList.toggle('expanded');
+      if (PP.audio && PP.audio.haptic) PP.audio.haptic('light');
+      if (currentRoute && currentRoute.name === 'lesson') {
+        try { window.scrollTo(0, 0); } catch (e) {}
+      }
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+    });
+  }
 
   function updateClock() {
     var st = PP.state.get();
@@ -145,6 +220,7 @@
     applyDisplaySettings();
     PP.audio.init();
     PP.ui.bindGlobal();
+    bindFluidCloud();
     if (!location.hash) {
       location.hash = st.profile.onboarded ? '#/home' : '#/onboarding';
     }

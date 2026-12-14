@@ -1,6 +1,6 @@
 # DESIGN SYSTEM · 熊猫话匣子
 
-版本 1.1.0 / 2026-12-15。视觉方向：**极简 · 柔和拟态（soft UI）**——克制的留白、纸感渐变表面、发丝描边、顶部内高光与多层柔和投影，触感按钮与悬浮毛玻璃导航；借鉴 Apple 式细腻层次，但保持原创、圆润、幽默、适合成年人长期使用。全部插画为手写 SVG 形状，无第三方素材、无 AI 生成位图。
+版本 1.2.0 / 2026-12-15。视觉方向：**极简 · 柔和拟态（soft UI）**——克制的留白、纸感渐变表面、发丝描边、顶部内高光与多层柔和投影，触感按钮与悬浮毛玻璃导航；1.2.0 起加入液态按钮反馈（高光层、扫光、按压圆角形变、液体涟漪）与应用内流体云胶囊。借鉴 Apple 式细腻层次与 ColorOS 流体云的轻盈感，但保持原创、圆润、幽默、适合成年人长期使用。全部插画为手写 SVG 形状，无第三方素材、无 AI 生成位图。
 
 设计令牌全部集中在 `app/src/main/assets/web/css/app.css` 的 `:root` 与 `[data-theme="dark"]`；**不使用 `color-mix()`**，以兼容较旧的 Android WebView（Chrome 109）。
 
@@ -82,7 +82,9 @@
 |---|---|---|
 | 顶部栏 | `.topbar` / `ui.topbar` | 全宽负边距吸顶毛玻璃条（`backdrop-filter` + 发丝底线），返回键为带内高光的圆角方钮 |
 | 底部导航 | `.nav` / `ui.nav` | **悬浮玻璃胶囊**（左右 12px、底部 10px 偏移、24px 圆角、模糊+饱和度、外投影+内高光）；激活项为竹绿浅底胶囊 + 图标微上移；复习角标为橙色渐变 + 纸色描边 |
-| 主按钮 / 次级 / 幽灵 / 橙 / 蓝 | `.btn` `.secondary` `.ghost` `.orange` `.blue` | 渐变表面 + 内高光 + 柔和投影；按下时轻压下陷并转内阴影（无旧版粗硬 3D 边）；小按钮 `.small` |
+| 主按钮 / 次级 / 幽灵 / 橙 / 蓝 | `.btn` `.secondary` `.ghost` `.orange` `.blue` | 渐变表面 + 内高光 + 柔和投影；按下时轻压下陷并转内阴影（无旧版粗硬 3D 边）；小按钮 `.small`；1.2.0 液态效果：`::before` 上半高光层、`::after` 悬停/聚焦扫光、`:active` 圆角 16px→21px 的液态形变 |
+| 液态涟漪 | `.ripple-layer` `.ripple` / `ui.ripple` | `pointerdown` 时在控件内叠加一个 `position:absolute; inset:0; border-radius:inherit; overflow:hidden` 的裁切层，内部径向白色涟漪 0.5s 扩散；不改变宿主布局、不引起 flex 收缩；`data-reduce-motion="1"` 时跳过 |
+| 流体云（应用内） | `.fluid-cloud` / `updateFluidCloud` | 顶部居中固定毛玻璃胶囊（`top: safe-area + 6px`，`backdrop-filter` + 内高光 + 双层流动光斑 `fluidBlob`）；左侧渐变圆形图标 `.orb` + 两行 `.txt`（主文案 + 展开后的次行 `small`）；随页面显示课程进度 / 待复习 / 已完成课数 / 连续天数与金币；点击切换 `.expanded`；`body.fluid-show .page` 预留 46px 顶部留白。ColorOS 系统级流体云需 OPPO 厂商 SDK，本版为应用内同风格实现 |
 | 卡片 | `.card` | 纸感渐变、22px 圆角、发丝描边、顶部内高光 + 柔和投影 |
 | 进度条 | `.progress` / `ui.progress` | 凹槽轨道（`--well`）+ 渐变填充 + 内高光，宽度过渡 0.5s |
 | 选项按钮 | `.option`（`.correct` `.wrong` `.dim`） | 表面卡片 + 键帽式 `.key`（凹槽浅底 + 细边 + 投影）；正确/错误带浅色底与 3px 柔光外环 |
@@ -110,8 +112,9 @@
 | 引导 | `.onboard` `.choice-card` | 全屏构图、熊猫柔光光环与浮动、圆点进度、选中选项卡竹绿浅底 + 柔光外环 |
 
 ## 5. 动效与无障碍
-- 页面进入 300ms 上浮淡入、反馈气泡弹入、大喇叭播放双环脉冲、熊猫缓慢悬浮、按钮 120–160ms 触感反馈；悬浮/按压均有轻微缩放与阴影变化。
-- 尊重 `prefers-reduced-motion`，设置中也可关闭动效（`data-reduce-motion`）。
+- 页面进入 300ms 上浮淡入、反馈气泡弹入、大喇叭播放双环脉冲、熊猫缓慢悬浮、按钮 120–160ms 触感反馈；悬浮/按压均有轻微缩放与阴影变化；1.2.0 增加按钮液态高光/扫光/圆角形变、选项与自评键的按压形变、涟漪扩散与流体云光斑缓慢流动。
+- Android 原生触感（`PP.audio.haptic` → 原生 `haptic(kind)`）：轻触（light/tap）、翻页（page）、答对（success 双脉冲）与答错（warn 低沉双脉冲）使用不同的 `VibrationEffect` 波形；勿扰或静音模式自动不振动，设置中也可关闭触感。
+- 尊重 `prefers-reduced-motion`，设置中也可关闭动效（`data-reduce-motion`，同时禁用涟漪动画）。
 - 文本对比度：主文字 `#2E3A34` 对 `#F7F3EA` 对比度 > 10:1；深色主题同步校验；橙色/竹绿文字使用加深令牌（`--orange-deep` / `--bamboo-deep`）。
 - 非颜色编码：正确/错误/锁定同时有图标与文字；冠词始终显示文字。
 - 语义与标签：按钮/图标均有中文 `aria-label`；弹层 `role="dialog" aria-modal="true"`；输入框带 `aria-label`；底部导航 `aria-current`。
@@ -120,6 +123,6 @@
 - 系统字体缩放：字号设置 90%–140%；WebView 不覆盖系统缩放策略。
 
 ## 6. 声音
-- 德语发音：Android `TextToSpeech`（Locale.GERMANY，回退 Locale.GERMAN），语速 0.5–1.3 可调；WebView 预览回退 `speechSynthesis`。
+- 德语发音：优先使用随 APK 内置的离线语音 meSpeak / eSpeak 德语语音（`vendor/mespeak/`，约 1.6 MB，GPLv3），语速按设置 0.55–1.25 映射到 eSpeak speed；内置语音加载中会先排队，加载失败才回退系统 TTS（Android `TextToSpeech` / WebView `speechSynthesis`）。
 - 音效：WebAudio 实时合成（成功双音、失败低音、金币音），无音频资源文件。
-- 透明标识：设置、引导与工具页均明确说明“系统 TTS 合成，不联网，不等于真人教材录音或专业发音评估”；缺少德语语音包时给出明确替代提示，学习功能不受影响。
+- 透明标识：引导、设置、工具页、关于与来源页均如实显示当前语音引擎（内置离线语音优先，失败回退系统 TTS），说明合成语音不联网、不等于真人教材录音或专业发音评估。

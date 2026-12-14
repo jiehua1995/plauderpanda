@@ -19,7 +19,7 @@ const load = (rel) => vm.runInContext(fs.readFileSync(path.join(web, rel), 'utf8
 
 // 内容与引擎
 ['content/content-lib.js', 'content/courses-l0.js', 'content/courses-a1-1.js', 'content/courses-a1-2.js', 'content/courses-a1-3.js',
- 'content/courses-a1-4.js', 'content/courses-a1-5.js', 'content/courses-a2-1.js', 'content/vocab-decks.js', 'content/vocab-a1-ext.js', 'content/pron-lab.js', 'content/dialogues.js', 'content/comics.js', 'content/grammar.js',
+ 'content/courses-a1-4.js', 'content/courses-a1-5.js', 'content/courses-a2-1.js', 'content/courses-a2-2.js', 'content/vocab-decks.js', 'content/vocab-a1-ext.js', 'content/pron-lab.js', 'content/dialogues.js', 'content/comics.js', 'content/grammar.js', 'content/grammar-drills.js',
  'content/life.js', 'content/exams.js', 'content/world.js', 'content/enrich.js', 'content/review-status.js', 'content/releases.js',
  'js/registry.js', 'js/util.js', 'js/fsrs.js', 'js/state.js', 'js/audio.js', 'js/ui.js', 'js/review-status.js', 'js/writing.js', 'js/updates.js', 'js/scheduler.js', 'js/analytics.js', 'js/engine.js'
 ].forEach(load);
@@ -118,8 +118,8 @@ test('掌握度按方向独立统计', () => {
 });
 
 console.log('\n[C] 课程内容与练习生成');
-test('全部 130 课可生成步骤，且每课至少 1 道练习', () => {
-  eq(C.lessons.length, 130);
+test('全部 140 课可生成步骤，且每课至少 1 道练习', () => {
+  eq(C.lessons.length, 140);
   for (const l of C.lessons) {
     const steps = PP.engine.buildSteps(l);
     ok(steps.length > 4, l.id + ' 步骤过少');
@@ -627,18 +627,18 @@ test('总览：累计时长、正确率、到期数与连续学习', () => {
 });
 
 console.log('\n[K] 内容来源与校验');
-test('默认全部内容为已自动校验：总数 1270，来源可追溯', () => {
+test('默认全部内容为已自动校验：总数 1330，来源可追溯', () => {
   ok(C.review, '缺少 PP_CONTENT.review');
   eq(C.review.defaultStatus, 'auto');
   eq(C.review.origin, 'original');
   eq(Object.keys(C.review.items).length, 0, '当前不应有额外复核记录');
   const s = PP.review.summary();
-  eq(s.total, 1270);
-  eq(s.auto, 1270);
+  eq(s.total, 1330);
+  eq(s.auto, 1330);
   eq(s.reviewed, 0);
   eq(s.retired, 0);
-  eq(s.byKind.lesson.total, 130);
-  eq(s.byKind.word.total, 1032);
+  eq(s.byKind.lesson.total, 140);
+  eq(s.byKind.word.total, 1082);
   eq(s.byKind.deck.total, 12);
   eq(s.byKind.grammar.total, 37);
   eq(s.byKind.dialogue.total, 18);
@@ -680,7 +680,7 @@ test('statusOf/badge/filter：默认 auto 与来源复核登记叠加', () => {
     ok(b1.indexOf('data-review-status="reviewed"') >= 0 && b1.indexOf('来源复核') >= 0, b1);
     const sum = PP.review.summary();
     eq(sum.reviewed, 1);
-    eq(sum.auto, 1269);
+    eq(sum.auto, 1329);
   } finally { C.review.items = orig; }
   eq(PP.review.statusOf('grammar', 'g.imperativ').status, 'auto');
 });
@@ -727,8 +727,8 @@ test('书信规则：称呼与结尾提示，完整文本无问题', () => {
 });
 
 console.log('\n[M] A1 内容补强（1.0.6）');
-test('A1 词汇扩充：总词条 1032，新增名词/动词/形容词均有例句与释义', () => {
-  eq(Object.keys(C.lexicon).length, 1032);
+test('A1 词汇扩充：总词条 1082，新增名词/动词/形容词均有例句与释义', () => {
+  eq(Object.keys(C.lexicon).length, 1082);
   const byDe = {};
   Object.values(C.lexicon).forEach(w => { if (w && w.de) byDe[w.de] = w; });
   ['Seife', 'Handtuch', 'Kartoffel', 'Taxi', 'U-Bahn', 'Tochter', 'Polizei', 'Mond', 'Schal'].forEach(de => {
@@ -804,9 +804,9 @@ test('模拟卷补全：3 套 A1，模拟卷 C 含阅读/听力/写作/口语且
 
 console.log('\n[N] 更新提示与更新记录');
 test('更新记录结构完整，最新版本与当前版本一致', () => {
-  eq(C.version, '1.5.0');
-  ok(Array.isArray(C.releases) && C.releases.length >= 8, '更新记录过少');
-  ok(C.releaseInfo && C.releaseInfo.fallbackVersion === '1.1.0', 'fallbackVersion 应为 1.1.0');
+  eq(C.version, '1.6.0');
+  ok(Array.isArray(C.releases) && C.releases.length >= 9, '更新记录过少');
+  ok(C.releaseInfo && C.releaseInfo.fallbackVersion === '1.2.0', 'fallbackVersion 应为 1.2.0');
   ok(C.releaseInfo.repoUrl && /^https:\/\/github\.com\//.test(C.releaseInfo.repoUrl), '缺少 GitHub 仓库链接');
   const versions = new Set();
   C.releases.forEach(r => {
@@ -816,11 +816,11 @@ test('更新记录结构完整，最新版本与当前版本一致', () => {
     versions.add(r.version);
   });
   const list = PP.updates.list();
-  eq(list[0].version, '1.1.0');
+  eq(list[0].version, '1.2.0');
   eq(list[list.length - 1].version, '1.0.3');
-  eq(PP.updates.currentVersion(), '1.1.0');
-  eq(PP.updates.current().version, '1.1.0');
-  ok(PP.updates.current().title.indexOf('车轮战') >= 0, PP.updates.current().title);
+  eq(PP.updates.currentVersion(), '1.2.0');
+  eq(PP.updates.current().version, '1.2.0');
+  ok(PP.updates.current().title.indexOf('离线语音') >= 0, PP.updates.current().title);
   ok(PP.updates.cardHtml(list[0]).indexOf('当前版本') >= 0, '当前版本卡片标记');
 });
 test('更新提示：仅在已引导且上次查看版本落后时提示一次', () => {
@@ -829,23 +829,23 @@ test('更新提示：仅在已引导且上次查看版本落后时提示一次',
   eq(st.profile.lastSeenRelease, null);
   eq(PP.updates.pending(st), null, '未完成引导不提示');
   st.profile.onboarded = true;
-  eq(PP.updates.pending(st).version, '1.1.0', '升级后应提示当前版本');
-  st.profile.lastSeenRelease = '1.0.9';
-  eq(PP.updates.pending(st).version, '1.1.0', '旧版本查看记录应再次提示');
+  eq(PP.updates.pending(st).version, '1.2.0', '升级后应提示当前版本');
+  st.profile.lastSeenRelease = '1.1.0';
+  eq(PP.updates.pending(st).version, '1.2.0', '旧版本查看记录应再次提示');
   PP.updates.markSeen();
-  eq(PP.state.get().profile.lastSeenRelease, '1.1.0');
+  eq(PP.state.get().profile.lastSeenRelease, '1.2.0');
   eq(PP.updates.pending(PP.state.get()), null, '确认后不再重复提示');
   // 旧备份缺 lastSeenRelease 时自动补齐为 null，从而升级后提示
   PP.state.replaceState({ schema: 1, profile: { onboarded: true }, progress: { lessons: {} }, cards: {} });
   eq(PP.state.get().profile.lastSeenRelease, null);
-  eq(PP.updates.pending(PP.state.get()).version, '1.1.0');
+  eq(PP.updates.pending(PP.state.get()).version, '1.2.0');
   PP.updates.markSeen();
-  eq(PP.state.get().profile.lastSeenRelease, '1.1.0');
+  eq(PP.state.get().profile.lastSeenRelease, '1.2.0');
 });
 test('更新记录页与外部链接工具', () => {
   const html = PP.updates.cardHtml(PP.updates.current());
-  ok(html.indexOf('data-release="1.1.0"') >= 0, html);
-  ok(html.indexOf('车轮战') >= 0, html);
+  ok(html.indexOf('data-release="1.2.0"') >= 0, html);
+  ok(html.indexOf('离线语音') >= 0, html);
   ok(PP.updates.notesHtml(PP.updates.current()).indexOf('<li>') >= 0);
   ok(PP.updates.releasesUrl().indexOf('/releases') >= 0, PP.updates.releasesUrl());
   eq(PP.updates.openExternal('http://example.com'), false, '仅允许 https');
@@ -854,7 +854,7 @@ test('更新记录页与外部链接工具', () => {
 
 console.log('\n[O] 百词斩式词卡与情景用法');
 test('全部词条都有情景例句，数词 18 条缺口已补齐', () => {
-  eq(Object.keys(C.lexicon).length, 1032);
+  eq(Object.keys(C.lexicon).length, 1082);
   const missing = Object.values(C.lexicon).filter(w => !w.ex || !w.exZh);
   eq(missing.length, 0, '缺例句词条: ' + missing.slice(0, 5).map(w => w.id).join(', '));
   const nums = Object.keys(C.lexicon).filter(id => id.indexOf('num.') === 0);
@@ -875,7 +875,7 @@ test('全部词条都有情景例句，数词 18 条缺口已补齐', () => {
     ok(ex.options.includes(ex.answer), '语境题答案不在选项中: ' + w.id);
     contextCount += 1;
   });
-  eq(contextCount, 1032, '全部词条可生成语境题');
+  eq(contextCount, 1082, '全部词条可生成语境题');
 });
 test('词卡猜词义：每个词都能生成 4 个不重复中文选项且含正确答案', () => {
   Object.values(C.lexicon).forEach(w => {
@@ -1039,10 +1039,10 @@ test('搭配用于语境题解析与词卡展示数据', () => {
 });
 
 console.log('\n[P] 看图题型与词卡增强（1.0.9）');
-test('看图题型：774 个词有明确图义且都能出看词选图', () => {
+test('看图题型：801 个词有明确图义且都能出看词选图', () => {
   const words = Object.values(C.lexicon);
   const picWords = words.filter(w => PP.engine.hasPicture(w));
-  eq(picWords.length, 774, '有图义词条数量');
+  eq(picWords.length, 801, '有图义词条数量');
   const noQuiz = picWords.filter(w => !PP.engine.wordPictureQuiz(w));
   eq(noQuiz.length, 0, '有图义但无法生成看词选图: ' + noQuiz.slice(0, 5).map(w => w.id).join(', '));
   let quizCount = 0;
@@ -1056,7 +1056,7 @@ test('看图题型：774 个词有明确图义且都能出看词选图', () => {
     eq(new Set(q.items.map(it => it.label || it.de)).size, 4, '选项词形重复: ' + w.id);
     ok(q.items.some(it => it.id === w.id) && q.answer === w.id, '缺少正确图: ' + w.id);
   });
-  eq(quizCount, 774, '可出看词选图的词数（以名词为主）');
+  eq(quizCount, 801, '可出看词选图的词数（以名词为主）');
   // 无清晰图义的词不硬出图片题
   ok(!PP.engine.hasPicture(C.lexicon['p.guten-morgen']), '短语不出图片题');
   ok(!PP.engine.hasPicture(C.lexicon['num.drei']), '数词不出图片题');
@@ -1119,7 +1119,7 @@ test('词卡增强：动词变位数据完整、全部词条有图义、结算�
   const words = Object.values(C.lexicon);
   eq(words.filter(w => !w.emoji && !w.art).length, 0, '仍有词条缺少图义');
   const verbs = words.filter(w => w.pos === 'verb');
-  eq(verbs.length, 127);
+  eq(verbs.length, 143);
   ok(verbs.every(w => w.präsens && w.perfekt), '动词缺少现在时/完成时: ' + verbs.filter(w => !w.präsens || !w.perfekt).slice(0, 3).map(w => w.id).join(','));
   eq(C.lexicon['v.wohnen'].präsens, 'wohnt');
   eq(C.lexicon['v.wohnen'].perfekt, 'hat gewohnt');
@@ -1137,15 +1137,18 @@ test('词卡增强：动词变位数据完整、全部词条有图义、结算�
   eq(fin.weakWordIds[0], s.steps[wi].wordId, '待巩固词 id');
 });
 
-console.log('\n[R] A2 职场单元与原创插画（1.1.0）');
-test('A2-U01：10 课 50 词，可生成练习，按单元顺序解锁', () => {
+console.log('\n[R] A2 单元与原创插画（1.1.0 / 1.2.0）');
+test('A2-U01/U02：20 课 100 词，可生成练习，按单元顺序解锁', () => {
   const a2unit = C.units.find(u => u.id === 'A2-U01');
   ok(a2unit && a2unit.level === 'A2' && a2unit.index === 1, '缺少 A2-U01');
   eq(a2unit.lessonIds.length, 10);
+  const a2unit2 = C.units.find(u => u.id === 'A2-U02');
+  ok(a2unit2 && a2unit2.level === 'A2' && a2unit2.index === 2, '缺少 A2-U02');
+  eq(a2unit2.lessonIds.length, 10);
   const a2Lessons = C.lessons.filter(l => l.level === 'A2');
-  eq(a2Lessons.length, 10);
+  eq(a2Lessons.length, 20);
   a2Lessons.forEach(l => {
-    eq(l.unit, 'A2-U01', l.id + ' 应属于 A2-U01');
+    ok(l.unit === 'A2-U01' || l.unit === 'A2-U02', l.id + ' 应属于 A2 单元');
     ok(l.objectives.length >= 2, l.id + ' 学习目标不足');
     ok(l.teach.length >= 1, l.id + ' 缺讲解');
     ok(l.words.length >= 5, l.id + ' 词汇不足');
@@ -1153,9 +1156,10 @@ test('A2-U01：10 课 50 词，可生成练习，按单元顺序解锁', () => {
     const steps = PP.engine.buildSteps(l);
     ok(steps.length > 6 && steps.some(s => s.kind === 'exercise'), l.id + ' 无法生成练习步骤');
   });
-  ok(a2Lessons.some(l => l.title.indexOf('综合') >= 0), 'A2 单元第 10 课应为综合挑战');
+  ok(a2unit.lessonIds.some(id => C.lessonById(id).title.indexOf('综合') >= 0), 'A2-U01 第 10 课应为综合挑战');
+  ok(a2unit2.lessonIds.some(id => C.lessonById(id).title.indexOf('综合') >= 0), 'A2-U02 第 10 课应为综合挑战');
   const a2Words = Object.values(C.lexicon).filter(w => w.level === 'A2');
-  eq(a2Words.length, 50, 'A2 新词数量');
+  eq(a2Words.length, 100, 'A2 新词数量');
   a2Words.forEach(w => {
     ok(w.ex && w.exZh, 'A2 词缺例句: ' + w.id);
     ok(w.emoji || w.art, 'A2 词缺图义: ' + w.id);
@@ -1172,6 +1176,12 @@ test('A2-U01：10 课 50 词，可生成练习，按单元顺序解锁', () => {
   }, true);
   eq(PP.engine.unitUnlocked('A2-U01'), true, '完成 A1-U10 后应解锁 A2-U01');
   eq(PP.engine.lessonStatus('A2-U01-01'), 'available');
+  eq(PP.engine.unitUnlocked('A2-U02'), false, '未完成 A2-U01 时 A2-U02 应锁定');
+  PP.state.update(s => {
+    a2unit.lessonIds.forEach(id => { s.progress.lessons[id] = { status: 'done' }; });
+  }, true);
+  eq(PP.engine.unitUnlocked('A2-U02'), true, '完成 A2-U01 后应解锁 A2-U02');
+  eq(PP.engine.lessonStatus('A2-U02-01'), 'available');
   // A2 课也能按正常流程生成完整会话并完成
   PP.state.resetAll();
   const s = PP.engine.startLesson('A2-U01-04', true);
@@ -1207,6 +1217,73 @@ test('原创词义 SVG 插画扩充到 124 个，词条引用均存在', () => {
   eq(C.lexicon['n.kopf'].art, 'kopf');
   ok(PP.engine.hasPicture(C.lexicon['n.kopf']), '有 SVG 插画的词应可出图片题');
   ok(PP.engine.wordPictureQuiz(C.lexicon['n.kopf']), '头词卡应能生成看词选图');
+});
+
+console.log('\n[S] 离线语音、触感与学习功能（1.2.0）');
+test('内置离线语音与触感接口', () => {
+  ok(PP.audio && typeof PP.audio.preloadBundled === 'function', '缺少内置语音预加载接口');
+  ok(typeof PP.audio.haptic === 'function', '缺少触感接口');
+  const st = PP.audio.status();
+  ok(st && typeof st.bundled === 'boolean' && typeof st.bundledReady === 'boolean', '语音状态缺少 bundled 字段');
+  ok(typeof PP.audio.speak === 'function' && typeof PP.audio.stop === 'function');
+  // 无 DOM/无原生桥环境下调用触感应安全返回 false 而不抛错
+  const r = PP.audio.haptic('tap');
+  ok(r === false || r === true, 'haptic 应返回布尔值');
+  // 声音总开关关闭时不播放
+  PP.state.resetAll();
+  PP.state.get().profile.sound = false;
+  eq(PP.audio.speak('Guten Tag', { el: null }), false, '声音关闭时不播放');
+  PP.state.get().profile.sound = true;
+});
+test('语法随堂小测：22 个语法点 66 题，答案均在选项中', () => {
+  const drills = C.grammarDrills || {};
+  const keys = Object.keys(drills);
+  eq(keys.length, 22, '语法小测覆盖的语法点数');
+  const gids = new Set(C.grammarItems.map(g => g.id));
+  let total = 0;
+  keys.forEach(gid => {
+    ok(gids.has(gid), '小测引用了不存在的语法点: ' + gid);
+    ok(Array.isArray(drills[gid]) && drills[gid].length === 3, gid + ' 应有 3 道题');
+    drills[gid].forEach((q, i) => {
+      ok(q.q && Array.isArray(q.options) && q.options.length >= 2, gid + '/' + i + ' 题干或选项不完整');
+      ok(q.options.includes(q.answer), gid + '/' + i + ' 答案不在选项中');
+      ok(q.explain, gid + '/' + i + ' 缺少解释');
+      total += 1;
+    });
+  });
+  eq(total, 66);
+});
+test('每日挑战：每日 5 题、同一天题目稳定、首次完成发奖', () => {
+  PP.state.resetAll();
+  const l1 = PP.engine.dailyLesson();
+  const l2 = PP.engine.dailyLesson();
+  eq(l1.id, 'CUSTOM.daily');
+  ok(l1.isDaily === true, '应标记 isDaily');
+  eq(l1.exercises.length, 5, '每日挑战应为 5 题');
+  eq(l1.exercises.map(e => e.id).join('|'), l2.exercises.map(e => e.id).join('|'), '同一天题目应稳定');
+  l1.exercises.forEach(ex => {
+    ok(ex.wordId && C.lexicon[ex.wordId], '题目缺少词条引用');
+    ok(ex.prompt.indexOf('每日挑战') >= 0, '题干应带每日挑战标识');
+  });
+  eq(PP.engine.resolveLesson('CUSTOM.daily').id, 'CUSTOM.daily', 'resolveLesson 应支持每日挑战');
+  const s = PP.engine.startLesson('CUSTOM.daily', true);
+  let guard = 0;
+  while (guard++ < 100) {
+    const step = PP.engine.currentStep(s);
+    if (step.kind === 'done') break;
+    if (step.kind === 'exercise') {
+      const ex = step.ex;
+      const ans = ex.type === 'spell' || ex.type === 'translate' ? ((ex.accepted && ex.accepted[0]) || ex.answer) : ex.answer;
+      PP.engine.submit(s, ex, ans, {});
+    }
+    PP.engine.advance(s);
+  }
+  const fin = PP.engine.finishLesson(s);
+  const dayKey = 'daily:' + U.dayKey();
+  ok(PP.state.get().game.rewards[dayKey], '首次完成应记录每日奖励');
+  ok(fin.xp >= 15 && fin.coins >= 8, '首次完成应发放奖励: xp=' + fin.xp + ' coins=' + fin.coins);
+  eq(PP.state.get().profile.haptics, true, '默认开启触感反馈');
+  eq(PP.state.get().drafts && typeof PP.state.get().drafts, 'object', '状态应包含写作草稿容器');
 });
 
 console.log(`\n单元测试：通过 ${passed} 项，失败 ${failed} 项`);

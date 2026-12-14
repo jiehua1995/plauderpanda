@@ -50,12 +50,12 @@
         var ok = PP.audio.canSpeakGerman();
         content =
           '<div class="stage-title">第 3 步 / 4</div><h1>试试德语发音</h1>' +
-          '<p class="body">点一下听示范：“Guten Tag! Ich heiße Bao.” 德语发音用系统语音合成，不联网，也不冒充真人教材录音。</p>' +
+          '<p class="body">点一下听示范：“Guten Tag! Ich heiße Bao.” 内置离线德语语音已随应用打包，不依赖手机自带的语音包，也不联网；示范语音不冒充真人教材录音。</p>' +
           '<div class="card center mt-16"><button class="big-audio" data-test-tts aria-label="播放示范">' + ui.icon('speaker') + '</button>' +
           '<div class="de" style="font-size:18px;font-weight:600">Guten Tag! Ich heiße Bao.</div>' +
-          '<div class="faint mt-8">' + h(PP.audio.status().engine || '系统 TTS') + '</div></div>' +
+          '<div class="faint mt-8">' + h(PP.audio.status().engine || '内置离线语音') + '</div></div>' +
           '<div class="tip mt-16"><span class="ic">' + (ok ? '🔊' : 'ℹ️') + '</span><span>' +
-          (ok ? '语音已就绪。你可以在设置里调整语速。' : '没有检测到可用的德语语音包。你仍然可以正常学习，所有内容都有文字与中文解释；安装或更新系统“文字转语音”的德语语音后即可播放。') +
+          (ok ? '内置离线语音已就绪（不依赖手机语音包）。你可以在设置里调整语速。' : '内置离线语音正在后台加载；若加载失败才会尝试系统语音。你仍然可以正常学习，所有内容都有文字与中文解释。') +
           '</span></div>' +
           '<div class="actions"><button class="btn block" data-next>继续</button><button class="btn ghost" data-prev>上一步</button></div>' +
           '<div class="dots">' + dots(steps, 3) + '</div>';
@@ -181,6 +181,7 @@
       var resumeLesson = active ? C.lessonById(active.lessonId) : null;
       var streak = PP.engine.streakStatus();
       var mistakeN = PP.state.activeMistakes().length;
+      var dailyDone = !!(st.game.rewards && st.game.rewards['daily:' + U.dayKey()]);
       var mood = resumeLesson ? 'think' : 'happy';
       var greet = '早上好' + (st.profile.startLevel === 'a1' ? '' : '');
       var hour = new Date().getHours();
@@ -221,6 +222,7 @@
 
       '<div class="section-head"><h2>今日安排</h2><span class="faint">' + U.fmtDate(Date.now()) + '</span></div>' +
       '<div class="card">' +
+        planRow('🎯', '每日挑战', dailyDone ? '今日挑战已完成，明天题目会更新' : '5 道混合题，完成得 15 XP 与 8 金币', dailyDone ? '已完成' : '去挑战', dailyDone ? 'green' : 'orange', '#/lesson/CUSTOM.daily') +
         planRow('📖', resumeLesson ? '继续上次课程' : '主线课程', resumeLesson ? resumeLesson.title : (next ? next.title : '已完成全部首发课程'), resumeLesson ? '未完成' : (next ? next.unit : ''), 'green') +
         planRow('🔁', '到期复习', due > 0 ? (due + ' 张卡片等你') : '目前没有到期卡片', due > 0 ? '优先' : '已清空', due > 0 ? 'orange' : 'blue') +
         planRow('📕', '错题本', mistakeN > 0 ? (mistakeN + ' 道错题待巩固，换题型重练') : '目前没有待巩固的错题', mistakeN > 0 ? '去重练' : '已清空', mistakeN > 0 ? 'rose' : 'blue', '#/mistakes') +
@@ -235,12 +237,13 @@
       '<div class="tile-grid">' +
         tile('🎴', 'vocab', '词汇专项', '12 个主题词库 · 自由背词', 'orange', '#/vocab') +
         tile('💬', 'npc', '找 NPC 练习', '布鲁诺、吉塞拉、费利克斯和莫莫', 'blue', '#/map') +
-        tile('📚', 'learn', '课程目录', 'L0 发音 20 课 + A1 100 课', '', '#/learn') +
+        tile('📚', 'learn', '课程目录', 'L0 20 课 + A1 100 课 + A2 20 课', '', '#/learn') +
         tile('🔍', 'dict', '词典', Object.keys(C.lexicon).length + ' 个词条', 'orange', '#/tools/dict') +
         tile('📝', 'exam', 'A1 模拟考试', C.exams.length + ' 套原创模拟卷', 'rose', '#/exam') +
         tile('🇩🇪', 'life', '德国生活指南', '登记、医保、垃圾分类…', 'green', '#/tools/life') +
         tile('📕', 'mistakes', '错题本', mistakeN > 0 ? (mistakeN + ' 道错题待巩固') : '换题型重练薄弱点', 'rose', '#/mistakes') +
         tile('🗣️', 'pron', '发音教室', '嘴形 · 最小对立词 · 慢速跟读 · 录音', 'blue', '#/pron') +
+        tile('🎧', 'listen', '精听练习', '盲听句子 · 语境填空 · 原文对照', 'blue', '#/listen') +
       '</div>' +
       '<div class="tip mt-16"><span class="ic">🐼</span><span>' + h(HOME_TIPS[new Date().getDate() % HOME_TIPS.length]) + '</span></div>';
     }
@@ -353,11 +356,11 @@
 
       '<div class="card mt-12">' +
         '<div class="card-title mb-8">声音与发音</div>' +
-        '<div class="setting-row"><div class="txt"><b>音效与语音</b><span>关闭后不播放 TTS 与练习音效</span></div><button class="switch ' + (p.sound ? 'on' : '') + '" data-toggle="sound" aria-label="声音"></button></div>' +
-        '<div class="setting-row"><div class="txt"><b>触感反馈</b><span>答对时轻微振动（需系统支持）</span></div><button class="switch ' + (p.haptics ? 'on' : '') + '" data-toggle="haptics" aria-label="触感"></button></div>' +
+        '<div class="setting-row"><div class="txt"><b>音效与语音</b><span>关闭后不播放内置语音与练习音效</span></div><button class="switch ' + (p.sound ? 'on' : '') + '" data-toggle="sound" aria-label="声音"></button></div>' +
+        '<div class="setting-row"><div class="txt"><b>触感反馈</b><span>点击、切换页面和答题时轻微振动（勿扰/静音模式自动关闭）</span></div><button class="switch ' + (p.haptics ? 'on' : '') + '" data-toggle="haptics" aria-label="触感"></button></div>' +
         '<div class="setting-row"><div class="txt"><b>德语语速</b><span>当前 ' + Math.round((p.speechRate || 0.9) * 100) + '%（越慢越适合跟读）</span></div></div>' +
         '<div class="range-row"><input type="range" min="60" max="120" step="5" value="' + Math.round((p.speechRate || 0.9) * 100) + '" data-range="speechRate"><button class="btn small secondary" data-test-tts>试听</button></div>' +
-        '<div class="tip mt-8"><span class="ic">ℹ️</span><span>' + (tts.ready && tts.german ? '德语语音可用（' + h(tts.engine || '系统 TTS') + '）。语音为系统合成，用于示范与跟读，不等同于真人教材录音。' : '未检测到德语语音包。可在系统设置 → 文字转语音中安装/启用德语语音；没有语音时其他功能照常使用。') + '</span></div>' +
+        '<div class="tip mt-8"><span class="ic">ℹ️</span><span>' + (tts.bundledReady ? '内置离线语音已就绪（' + h(tts.engine || 'eSpeak 德语') + '），不依赖手机语音包、不联网；用于示范与跟读，不等同于真人教材录音。' : (tts.bundledError ? '内置语音加载失败，已回退系统 TTS；可在系统设置 → 文字转语音中检查德语语音。' : '内置离线语音加载中… 加载失败时会回退系统 TTS；没有语音时其他功能照常使用。')) + '</span></div>' +
       '</div>' +
 
       '<div class="card mt-12">' +
@@ -465,7 +468,7 @@
           '<div class="tip"><span class="ic">🔒</span><span><b>隐私：</b>应用不申请网络权限，不内置统计或广告 SDK，不需要账号。学习记录只保存在本机；只有你主动导出备份时才会写入你选择的位置。发音教室的本地录音只存在应用私有目录，只在开始录音时按需请求麦克风权限，拒绝后仍可正常学习；录音不上传、不自动导出，也不包含在备份中。</span></div>' +
           '<div><b style="font-size:14px">原创内容与来源说明</b><p class="muted">课程讲解、例句、对话、模拟题、插画与漫画角色均为本项目原创（© 2026 Plauderpanda / Pocket Universe），随项目分发。内容以来源可追溯与自动校验为准，不依赖人工逐字审校：当前 ' + (revSum ? revSum.auto : 0) + ' 条已通过结构、答案与引用自动校验，' + (revSum ? revSum.reviewed : 0) + ' 条完成来源复核；德国生活指南逐条附官方来源与核查日期。可在“我的 → 内容来源与校验”查看。</p></div>' +
           '<div><b style="font-size:14px">开源与参考来源</b><ul style="padding-left:18px;font-size:12.5px" class="muted">' + sources + '</ul></div>' +
-          '<div><b style="font-size:14px">发音说明</b><p class="muted">德语发音使用设备系统 TTS 合成，不联网。它适合示范与跟读，不是专业语音评估，也不是真人教材录音。</p></div>' +
+          '<div><b style="font-size:14px">发音说明</b><p class="muted">德语发音优先使用随应用打包的内置离线语音（eSpeak），不联网、不依赖手机语音包，失败时才回退系统 TTS。它适合示范与跟读，不是专业语音评估，也不是真人教材录音。</p></div>' +
           '</div>'
         );
       });
