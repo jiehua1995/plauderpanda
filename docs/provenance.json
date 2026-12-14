@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T14:12:47.226Z",
+  "generatedAt": "2026-12-14T14:42:19.946Z",
   "contentVersion": "1.3.0",
   "stats": {
     "lessons": 120,
@@ -80,7 +80,7 @@
       "checked_at": "2026-12-14"
     }
   ],
-  "contentLicense": "原创内容 © 2026 Plauderpanda / Pocket Universe；随项目分发；见 LICENSES/ORIGINAL-CONTENT.md",
+  "contentLicense": "原创内容 © 2026 Plauderpanda / Pocket Universe；随项目分发；见 docs/LICENSES/ORIGINAL-CONTENT.md",
   "software": [
     {
       "name": "py-fsrs",

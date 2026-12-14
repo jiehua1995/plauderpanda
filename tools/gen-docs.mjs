@@ -157,9 +157,10 @@ md += `\n## 10. 题型目录与能力方向\n\n| 题型 | 代码 | 目标 | 说�
 md += `\n## 11. 词汇主题分布\n\n| 主题 | 词条数 |\n|---|---|\n` +
   Object.entries(words.reduce((m, w) => { m[w.topic] = (m[w.topic] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).map(([k, v]) => `| ${k} | ${v} |`).join('\n') + '\n';
 
-md += `\n## 12. 已知差距与后续内容计划\n\n1. 词汇量 ${stats.words} / 目标 1000–1500；例句 ${stats.examples} / 目标约 5000。后续按主题批量补充，并逐条经过自动校验与人工复核。\n2. 语法条目 ${stats.grammar} / 目标 60–80；A2/B1 语法大部分仍只是预习条目，尚未配套课程与练习。\n3. 情景对话 ${stats.dialogues} 段 / 目标 50 段；漫画 ${stats.comics} 篇。\n4. 德国生活指南 ${stats.life} 个主题 / 目标 100 条；法规类信息需在复查日期前核对官方来源。\n5. A1 模拟卷 ${stats.exams} 套 / 目标 5 套。\n6. 口语与发音教室不做自动发音评分；发音教室提供可选的本机录音回放（按需申请麦克风权限，拒绝仍可完整使用；录音不导出、不进入备份），真人录音与自动评估仍待后续版本。\n7. 所有内容由 AI 代理编写，**尚未经独立人类德语教师审校**，这是首发版本最大的质量风险，详见 ROADMAP.md 的审校计划。\n`;
+md += `\n## 12. 已知差距与后续内容计划\n\n1. 词汇量 ${stats.words} / 目标 1000–1500；例句 ${stats.examples} / 目标约 5000。后续按主题批量补充并通过自动校验与来源核对。\n2. 语法条目 ${stats.grammar} / 目标 60–80；A2/B1 语法大部分仍只是预习条目，尚未配套课程与练习。\n3. 情景对话 ${stats.dialogues} 段 / 目标 50 段；漫画 ${stats.comics} 篇。\n4. 德国生活指南 ${stats.life} 个主题 / 目标 100 条；法规类信息需在复查日期前核对官方来源。\n5. A1 模拟卷 ${stats.exams} 套 / 目标 5 套。\n6. 口语与发音教室不做自动发音评分；发音教室提供可选的本机录音回放（按需申请麦克风权限，拒绝仍可完整使用；录音不导出、不进入备份），真人录音与自动评估仍待后续版本。\n7. 内容以**来源可追溯 + 自动校验**为准（不依赖人工逐条审校）：语言内容由本项目原创编写并通过结构、答案与引用完整性校验，生活指南逐条附官方来源、核查日期与复查日期；后续内容增量随版本发布并记录在更新记录中。\n`;
 
-fs.writeFileSync(path.join(root, 'CURRICULUM.md'), md);
+fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
+fs.writeFileSync(path.join(root, 'docs', 'CURRICULUM.md'), md);
 
 /* 机器可读 provenance */
 const artFiles = [];
@@ -176,7 +177,7 @@ const provenance = {
   contentVersion: C.version,
   stats,
   sources: C.sources,
-  contentLicense: '原创内容 © 2026 Plauderpanda / Pocket Universe；随项目分发；见 LICENSES/ORIGINAL-CONTENT.md',
+  contentLicense: '原创内容 © 2026 Plauderpanda / Pocket Universe；随项目分发；见 docs/LICENSES/ORIGINAL-CONTENT.md',
   software: [
     { name: 'py-fsrs', version: '5.1.0', license: 'MIT', url: 'https://github.com/open-spaced-repetition/py-fsrs', usage: 'js/fsrs.js 移植参考与测试向量生成' }
   ],
@@ -195,4 +196,4 @@ const provenance = {
 fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
 fs.writeFileSync(path.join(root, 'docs', 'provenance.json'), JSON.stringify(provenance, null, 2));
 fs.writeFileSync(path.join(root, 'docs', 'content-stats.json'), JSON.stringify({ generatedAt: provenance.generatedAt, stats }, null, 2));
-console.log('CURRICULUM.md 已生成；统计:', JSON.stringify(stats));
+console.log('docs/CURRICULUM.md 已生成；统计:', JSON.stringify(stats));

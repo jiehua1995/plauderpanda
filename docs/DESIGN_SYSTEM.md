@@ -74,7 +74,7 @@
 - 生成脚本：`tools/gen-characters.mjs`（角色/头像/地图/房间/物品/徽章）、`tools/gen-words.mjs`（词义插画）。全部使用统一调色板与圆头描边（`stroke-width 3.5–4`，`stroke-linecap: round`）。
 - 命名：`角色-表情.svg`、`npc-身份.svg`、`items/名称.svg`、`badge/成就图标名.svg`、`words/词图名.svg`。词条通过 `art` 字段引用 `art/words/<name>.svg`。
 - 文字不烘焙进图片：漫画与对话的德语/中文文本全部位于 HTML 中，可点、可朗读、可局部翻译。
-- 来源与许可：全部原创，记录在 `docs/provenance.json` 与 `ATTRIBUTION.md`。
+- 来源与许可：全部原创，记录在 `provenance.json` 与 `ATTRIBUTION.md`。
 - 视觉层次补充：熊猫/角色图使用柔和 `drop-shadow`，引导页熊猫背后有径向柔光光环；地图图钉、房间家具带轻投影。
 
 ## 4. 组件库（`css/app.css` + `js/ui.js`）
