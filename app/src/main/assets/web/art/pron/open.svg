@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200" role="img" aria-label="张口与气流：长元音示意图">
+  <rect x="6" y="6" width="248" height="188" rx="34" fill="#F3EADB"/>
+  <g>
+    <ellipse cx="130" cy="104" rx="72" ry="50" fill="#E19188" stroke="#B85F56" stroke-width="3"/>
+    <ellipse cx="130" cy="104" rx="62.25" ry="40.25" fill="#7E4540"/>
+    <ellipse cx="130" cy="112.05" rx="57.27" ry="36.225" fill="#6B3935"/>
+    <path d="M91.405,128.95499999999998 Q100.12,104.805 130,108.83 Q159.88,104.805 168.595,128.95499999999998 Q130,140.225 91.405,128.95499999999998 Z" fill="#F2A8A0" stroke="#D67E75" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M85.18,70.995 Q130,81.8625 174.82,70.995 L171.085,90.315 Q130,99.975 88.91499999999999,90.315 Z" fill="#FFFDF7"/>
+    <path d="M85.36,147 Q130,159 174.64,147" fill="none" stroke="#B85F56" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>
+  </g>
+  <g fill="none" stroke="#4C7D9B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+    <path d="M96,30 Q100,47 96,68"/>
+    <path d="M84,63 L96,68 L90,79"/>
+  </g>
+  <g fill="none" stroke="#4C7D9B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+    <path d="M164,30 Q160,47 164,68"/>
+    <path d="M152,63 L164,68 L158,79"/>
+  </g>
+  <circle cx="112" cy="20" r="3.2" fill="#4C7D9B" opacity="0.75"/><circle cx="122" cy="20" r="3.2" fill="#4C7D9B" opacity="0.63"/><circle cx="132" cy="20" r="3.2" fill="#4C7D9B" opacity="0.51"/><circle cx="142" cy="20" r="3.2" fill="#4C7D9B" opacity="0.39"/>
+  <circle cx="112" cy="186" r="3.2" fill="#4C7D9B" opacity="0.75"/><circle cx="122" cy="186" r="3.2" fill="#4C7D9B" opacity="0.63"/><circle cx="132" cy="186" r="3.2" fill="#4C7D9B" opacity="0.51"/><circle cx="142" cy="186" r="3.2" fill="#4C7D9B" opacity="0.39"/>
+</svg>

@@ -1,0 +1,20 @@
+.toolchain/
+.gradle-home/
+.gradle/
+.kotlin/
+.screenshots/
+.trae-html-share-packages/
+app/build/
+build/
+tools/pw/node_modules/
+local.properties
+keystore/
+*.iml
+.idea/
+captures/
+
+# 构建与测试产物（不进仓库，另行发布到 Releases）
+Plauderpanda.apk
+Plauderpanda-source.zip
+Plauderpanda-content.zip
+docs/screenshots/

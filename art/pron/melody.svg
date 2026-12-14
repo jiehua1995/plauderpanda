@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200" role="img" aria-label="句调上扬与下降示意图">
+  <rect x="6" y="6" width="248" height="188" rx="34" fill="#F3EADB"/>
+  <g>
+    <ellipse cx="78" cy="116" rx="38" ry="30" fill="#E19188" stroke="#B85F56" stroke-width="3"/>
+    <ellipse cx="78" cy="116" rx="30.5" ry="22.5" fill="#7E4540"/>
+    <ellipse cx="78" cy="120.5" rx="28.060000000000002" ry="20.25" fill="#6B3935"/>
+    <path d="M59.09,129.95 Q63.36,116.45 78,118.7 Q92.64,116.45 96.91,129.95 Q78,136.25 59.09,129.95 Z" fill="#F2A8A0" stroke="#D67E75" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M56.04,97.55 Q78,103.625 99.96000000000001,97.55 L98.13,108.35 Q78,113.75 57.87,108.35 Z" fill="#FFFDF7"/>
+    <path d="M54.44,141.8 Q78,149 101.56,141.8" fill="none" stroke="#B85F56" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>
+  </g>
+  <path d="M138,148 C150,96 172,80 206,56" fill="none" stroke="#C9883B" stroke-width="6" stroke-linecap="round"/>
+  <path d="M206,56 L188,58 M206,56 L199,73" fill="none" stroke="#C9883B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M138,58 C152,82 170,104 204,142" fill="none" stroke="#4C7D9B" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13"/>
+  <circle cx="206" cy="143" r="5" fill="#4C7D9B"/>
+  <circle cx="144" cy="170" r="3.2" fill="#2E3A34" opacity="0.75"/><circle cx="155" cy="170" r="3.2" fill="#2E3A34" opacity="0.63"/><circle cx="166" cy="170" r="3.2" fill="#2E3A34" opacity="0.51"/><circle cx="177" cy="170" r="3.2" fill="#2E3A34" opacity="0.39"/>
+</svg>

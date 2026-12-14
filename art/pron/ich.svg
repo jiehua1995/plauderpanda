@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200" role="img" aria-label="展唇与舌前部抬高（ich-Laut）示意图">
+  <rect x="6" y="6" width="248" height="188" rx="34" fill="#F3EADB"/>
+  <g>
+    <ellipse cx="130" cy="108" rx="74" ry="34" fill="#E19188" stroke="#B85F56" stroke-width="3"/>
+    <ellipse cx="130" cy="108" rx="65" ry="25" fill="#7E4540"/>
+    <ellipse cx="130" cy="113" rx="59.800000000000004" ry="22.5" fill="#6B3935"/>
+    <path d="M93.6,117.5 Q97.5,105 130,106.5 Q162.5,105 166.4,117.5 Q130,123.5 93.6,117.5 Z" fill="#F2A8A0" stroke="#D67E75" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M83.2,87.5 Q130,94.25 176.8,87.5 L172.9,99.5 Q130,105.5 87.1,99.5 Z" fill="#FFFDF7"/>
+    <path d="M84.12,137.24 Q130,145.4 175.88,137.24" fill="none" stroke="#B85F56" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>
+  </g>
+  <g fill="none" stroke="#4C7D9B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+    <path d="M96,46 Q124,61 132,86"/>
+    <path d="M120,81 L132,86 L126,97"/>
+  </g>
+  <path d="M58,96 L74,90 M202,96 L186,90" stroke="#B85F56" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+  <circle cx="150" cy="76" r="4" fill="#4C7D9B" opacity=".85"/>
+  <circle cx="164" cy="84" r="3.2" fill="#4C7D9B" opacity=".6"/>
+  <circle cx="176" cy="93" r="2.6" fill="#4C7D9B" opacity=".4"/>
+</svg>

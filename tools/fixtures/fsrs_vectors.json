@@ -1,0 +1,592 @@
+{
+ "algorithm": "py-fsrs",
+ "version": "5.1.0",
+ "desiredRetention": 0.9,
+ "vectors": [
+  {
+   "name": "learning_steps_mix",
+   "records": [
+    {
+     "ts": 1768032000000,
+     "rating": 3,
+     "state": 1,
+     "step": 1,
+     "stability": 3.173,
+     "difficulty": 5.282434422319005,
+     "due": 1768032600000,
+     "lastReview": 1768032000000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1768032600000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 4.466858064362218,
+     "difficulty": 5.272967931287446,
+     "due": 1768378200000,
+     "lastReview": 1768032600000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1768033500000,
+     "rating": 1,
+     "state": 3,
+     "step": 0,
+     "stability": 2.2380233037692734,
+     "difficulty": 6.790567694566929,
+     "due": 1768034100000,
+     "lastReview": 1768033500000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1768033560000,
+     "rating": 2,
+     "state": 3,
+     "step": 0,
+     "stability": 1.8795845673341403,
+     "difficulty": 7.292552066720332,
+     "due": 1768034460000,
+     "lastReview": 1768033560000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1768034160000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 2.6460250495579185,
+     "difficulty": 7.273839034524527,
+     "due": 1768293360000,
+     "lastReview": 1768034160000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1768291200000,
+     "rating": 4,
+     "state": 2,
+     "step": null,
+     "stability": 12.886615480748416,
+     "difficulty": 6.814881908854592,
+     "due": 1769414400000,
+     "lastReview": 1768291200000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1769760000000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 38.476494621618215,
+     "difficulty": 6.798366159384969,
+     "due": 1773043200000,
+     "lastReview": 1769760000000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1769846400000,
+     "rating": 1,
+     "state": 3,
+     "step": 0,
+     "stability": 3.114158935603108,
+     "difficulty": 7.816183715019429,
+     "due": 1769847000000,
+     "lastReview": 1769846400000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1769847000000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 4.3840233076597555,
+     "difficulty": 7.795061977241448,
+     "due": 1770192600000,
+     "lastReview": 1769847000000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1771920000000,
+     "rating": 2,
+     "state": 2,
+     "step": null,
+     "stability": 9.508005616947765,
+     "difficulty": 8.13017951807833,
+     "due": 1772784000000,
+     "lastReview": 1771920000000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1774944000000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 40.1786535099034,
+     "difficulty": 8.107613399606278,
+     "due": 1778400000000,
+     "lastReview": 1774944000000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1785312000000,
+     "rating": 4,
+     "state": 2,
+     "step": null,
+     "stability": 321.7438119950951,
+     "difficulty": 7.779492347410819,
+     "due": 1813132800000,
+     "lastReview": 1785312000000,
+     "retrievabilityAfter": 1.0
+    }
+   ]
+  },
+  {
+   "name": "all_good_dst",
+   "records": [
+    {
+     "ts": 1772350200000,
+     "rating": 3,
+     "state": 1,
+     "step": 1,
+     "stability": 3.173,
+     "difficulty": 5.282434422319005,
+     "due": 1772350800000,
+     "lastReview": 1772350200000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1772436600000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 5.869141822641378,
+     "difficulty": 5.272967931287446,
+     "due": 1772955000000,
+     "lastReview": 1772436600000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1772695800000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 13.238825364380796,
+     "difficulty": 5.263544986114632,
+     "due": 1773819000000,
+     "lastReview": 1772695800000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1773300600000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 28.841796700460318,
+     "difficulty": 5.254165386489613,
+     "due": 1775806200000,
+     "lastReview": 1773300600000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1774596600000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 59.3913215512627,
+     "difficulty": 5.244828933022869,
+     "due": 1779694200000,
+     "lastReview": 1774596600000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1776756600000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 106.6877211324073,
+     "difficulty": 5.2355354272420715,
+     "due": 1786001400000,
+     "lastReview": 1776756600000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1780212600000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 177.72921288591857,
+     "difficulty": 5.226284671587866,
+     "due": 1795591800000,
+     "lastReview": 1780212600000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1786260600000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 294.6589537733102,
+     "difficulty": 5.21707646940967,
+     "due": 1811748600000,
+     "lastReview": 1786260600000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1795764600000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 468.32643633908935,
+     "difficulty": 5.207910624961493,
+     "due": 1836199800000,
+     "lastReview": 1795764600000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1809588600000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 708.5752170448918,
+     "difficulty": 5.198786943397779,
+     "due": 1870846200000,
+     "lastReview": 1809588600000,
+     "retrievabilityAfter": 1.0
+    }
+   ]
+  },
+  {
+   "name": "again_hard_mix",
+   "records": [
+    {
+     "ts": 1792540500000,
+     "rating": 1,
+     "state": 1,
+     "step": 0,
+     "stability": 0.40255,
+     "difficulty": 7.1949,
+     "due": 1792540560000,
+     "lastReview": 1792540500000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1792540500000,
+     "rating": 1,
+     "state": 1,
+     "step": 0,
+     "stability": 0.20168903241409677,
+     "difficulty": 8.082797017759107,
+     "due": 1792540560000,
+     "lastReview": 1792540500000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1792540500000,
+     "rating": 2,
+     "state": 1,
+     "step": 0,
+     "stability": 0.16938679418021535,
+     "difficulty": 8.370115944608788,
+     "due": 1792540830000,
+     "lastReview": 1792540500000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1792544100000,
+     "rating": 2,
+     "state": 1,
+     "step": 0,
+     "stability": 0.14225803802629208,
+     "difficulty": 8.609705382373656,
+     "due": 1792544430000,
+     "lastReview": 1792544100000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1792587300000,
+     "rating": 1,
+     "state": 1,
+     "step": 0,
+     "stability": 0.07127533484697711,
+     "difficulty": 9.034054885545274,
+     "due": 1792587360000,
+     "lastReview": 1792587300000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1792673700000,
+     "rating": 3,
+     "state": 1,
+     "step": 1,
+     "stability": 0.6964974090749815,
+     "difficulty": 9.007330940382873,
+     "due": 1792674300000,
+     "lastReview": 1792673700000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1792846500000,
+     "rating": 1,
+     "state": 1,
+     "step": 0,
+     "stability": 0.43185708615352286,
+     "difficulty": 9.301402214868084,
+     "due": 1792846560000,
+     "lastReview": 1792846500000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1793105700000,
+     "rating": 2,
+     "state": 1,
+     "step": 0,
+     "stability": 0.8527680189053495,
+     "difficulty": 9.386286153908772,
+     "due": 1793106030000,
+     "lastReview": 1793105700000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1793537700000,
+     "rating": 3,
+     "state": 1,
+     "step": 1,
+     "stability": 3.684391034878224,
+     "difficulty": 9.357941944911898,
+     "due": 1793538300000,
+     "lastReview": 1793537700000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1794401700000,
+     "rating": 4,
+     "state": 2,
+     "step": null,
+     "stability": 21.79010187869534,
+     "difficulty": 9.226022748124647,
+     "due": 1796302500000,
+     "lastReview": 1794401700000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1796129700000,
+     "rating": 1,
+     "state": 3,
+     "step": 0,
+     "stability": 2.856802693653423,
+     "difficulty": 9.448441733749277,
+     "due": 1796130300000,
+     "lastReview": 1796129700000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1796165700000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 4.02172459830996,
+     "difficulty": 9.419811609085137,
+     "due": 1796511300000,
+     "lastReview": 1796165700000,
+     "retrievabilityAfter": 1.0
+    }
+   ]
+  },
+  {
+   "name": "initial_1",
+   "records": [
+    {
+     "ts": 1768032000000,
+     "rating": 1,
+     "state": 1,
+     "step": 0,
+     "stability": 0.40255,
+     "difficulty": 7.1949,
+     "due": 1768032060000,
+     "lastReview": 1768032000000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1768118400000,
+     "rating": 3,
+     "state": 1,
+     "step": 1,
+     "stability": 2.2650094350890537,
+     "difficulty": 7.176636167311107,
+     "due": 1768119000000,
+     "lastReview": 1768118400000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1768377600000,
+     "rating": 1,
+     "state": 1,
+     "step": 0,
+     "stability": 0.8729581639578576,
+     "difficulty": 8.070517155979042,
+     "due": 1768377660000,
+     "lastReview": 1768377600000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1770624000000,
+     "rating": 3,
+     "state": 1,
+     "step": 1,
+     "stability": 12.237931390645722,
+     "difficulty": 8.048225484372646,
+     "due": 1770624600000,
+     "lastReview": 1770624000000,
+     "retrievabilityAfter": 1.0
+    }
+   ]
+  },
+  {
+   "name": "initial_2",
+   "records": [
+    {
+     "ts": 1768032000000,
+     "rating": 2,
+     "state": 1,
+     "step": 0,
+     "stability": 1.18385,
+     "difficulty": 6.488305268471453,
+     "due": 1768032330000,
+     "lastReview": 1768032000000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1768118400000,
+     "rating": 3,
+     "state": 1,
+     "step": 1,
+     "stability": 3.4452449488138597,
+     "difficulty": 6.473291771547592,
+     "due": 1768119000000,
+     "lastReview": 1768118400000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1768377600000,
+     "rating": 2,
+     "state": 1,
+     "step": 1,
+     "stability": 4.8289076084075315,
+     "difficulty": 7.027982096179189,
+     "due": 1768378200000,
+     "lastReview": 1768377600000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1770624000000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 35.21053455204108,
+     "difficulty": 7.010486085847873,
+     "due": 1773648000000,
+     "lastReview": 1770624000000,
+     "retrievabilityAfter": 1.0
+    }
+   ]
+  },
+  {
+   "name": "initial_3",
+   "records": [
+    {
+     "ts": 1768032000000,
+     "rating": 3,
+     "state": 1,
+     "step": 1,
+     "stability": 3.173,
+     "difficulty": 5.282434422319005,
+     "due": 1768032600000,
+     "lastReview": 1768032000000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1768118400000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 5.869141822641378,
+     "difficulty": 5.272967931287446,
+     "due": 1768636800000,
+     "lastReview": 1768118400000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1768377600000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 13.238825364380796,
+     "difficulty": 5.263544986114632,
+     "due": 1769500800000,
+     "lastReview": 1768377600000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1770624000000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 63.60277946196739,
+     "difficulty": 5.254165386489613,
+     "due": 1776153600000,
+     "lastReview": 1770624000000,
+     "retrievabilityAfter": 1.0
+    }
+   ]
+  },
+  {
+   "name": "initial_4",
+   "records": [
+    {
+     "ts": 1768032000000,
+     "rating": 4,
+     "state": 2,
+     "step": null,
+     "stability": 15.69105,
+     "difficulty": 3.2245015893713678,
+     "due": 1769414400000,
+     "lastReview": 1768032000000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1768118400000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 18.808771749217765,
+     "difficulty": 3.2245015893713673,
+     "due": 1769760000000,
+     "lastReview": 1768118400000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1768377600000,
+     "rating": 4,
+     "state": 2,
+     "step": null,
+     "stability": 45.87760188121077,
+     "difficulty": 2.130121459967012,
+     "due": 1772352000000,
+     "lastReview": 1768377600000,
+     "retrievabilityAfter": 1.0
+    },
+    {
+     "ts": 1770624000000,
+     "rating": 3,
+     "state": 2,
+     "step": null,
+     "stability": 122.83524109092721,
+     "difficulty": 2.135155608562272,
+     "due": 1781251200000,
+     "lastReview": 1770624000000,
+     "retrievabilityAfter": 1.0
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200" role="img" aria-label="圆唇（ü/ö）嘴形示意图">
+  <rect x="6" y="6" width="248" height="188" rx="34" fill="#F3EADB"/>
+  <g>
+    <ellipse cx="130" cy="104" rx="40" ry="40" fill="#E19188" stroke="#B85F56" stroke-width="3"/>
+    <ellipse cx="130" cy="104" rx="29.5" ry="29.5" fill="#7E4540"/>
+    <ellipse cx="130" cy="109.9" rx="27.14" ry="26.55" fill="#6B3935"/>
+    <path d="M113.47999999999999,115.21000000000001 Q115.25,100.46 130,102.23 Q144.75,100.46 146.52,115.21000000000001 Q130,122.28999999999999 113.47999999999999,115.21000000000001 Z" fill="#F2A8A0" stroke="#D67E75" stroke-width="2.4" stroke-linejoin="round"/>
+    
+    <path d="M105.2,138.4 Q130,148 154.8,138.4" fill="none" stroke="#B85F56" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>
+  </g>
+  <g fill="none" stroke="#4C7D9B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+    <path d="M44,74 Q55,79 82,92"/>
+    <path d="M70,87 L82,92 L76,103"/>
+  </g>
+  <g fill="none" stroke="#4C7D9B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+    <path d="M216,74 Q205,79 178,92"/>
+    <path d="M166,87 L178,92 L172,103"/>
+  </g>
+  <path d="M36,112 Q56,118 76,112" fill="none" stroke="#B85F56" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+  <path d="M224,112 Q204,118 184,112" fill="none" stroke="#B85F56" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+  <circle cx="102" cy="172" r="3.2" fill="#C9883B" opacity="0.75"/><circle cx="114" cy="172" r="3.2" fill="#C9883B" opacity="0.63"/><circle cx="126" cy="172" r="3.2" fill="#C9883B" opacity="0.51"/><circle cx="138" cy="172" r="3.2" fill="#C9883B" opacity="0.39"/><circle cx="150" cy="172" r="3.2" fill="#C9883B" opacity="0.27"/>
+</svg>

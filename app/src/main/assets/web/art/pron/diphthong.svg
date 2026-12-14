@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200" role="img" aria-label="双元音：从一个口形滑向另一个口形">
+  <rect x="6" y="6" width="248" height="188" rx="34" fill="#F3EADB"/>
+  <g>
+    <ellipse cx="88" cy="106" rx="42" ry="36" fill="#E19188" stroke="#B85F56" stroke-width="3"/>
+    <ellipse cx="88" cy="106" rx="33.75" ry="27.75" fill="#7E4540"/>
+    <ellipse cx="88" cy="111.55" rx="31.05" ry="24.975" fill="#6B3935"/>
+    <path d="M67.075,123.205 Q71.8,106.555 88,109.33 Q104.2,106.555 108.925,123.205 Q88,130.975 67.075,123.205 Z" fill="#F2A8A0" stroke="#D67E75" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M63.7,83.245 Q88,90.7375 112.3,83.245 L110.275,96.565 Q88,103.225 65.725,96.565 Z" fill="#FFFDF7"/>
+    <path d="M61.96,136.96 Q88,145.6 114.03999999999999,136.96" fill="none" stroke="#B85F56" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>
+  </g>
+  <g>
+    <ellipse cx="178" cy="106" rx="24" ry="30" fill="#E19188" stroke="#B85F56" stroke-width="3"/>
+    <ellipse cx="178" cy="106" rx="16.5" ry="22.5" fill="#7E4540"/>
+    <ellipse cx="178" cy="110.5" rx="15.180000000000001" ry="20.25" fill="#6B3935"/>
+    <path d="M168.76,114.55 Q169.75,103.3 178,104.65 Q186.25,103.3 187.24,114.55 Q178,119.95 168.76,114.55 Z" fill="#F2A8A0" stroke="#D67E75" stroke-width="2.4" stroke-linejoin="round"/>
+    
+    <path d="M163.12,131.8 Q178,139 192.88,131.8" fill="none" stroke="#B85F56" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>
+  </g>
+  <g fill="none" stroke="#C9883B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+    <path d="M126,106 Q125,100 148,106"/>
+    <path d="M136,101 L148,106 L142,117"/>
+  </g>
+  <path d="M62,164 Q130,186 198,160" fill="none" stroke="#2E3A34" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 11" opacity=".4"/>
+</svg>

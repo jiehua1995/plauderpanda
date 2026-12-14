@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs>
+      <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBEED8"/><stop offset="1" stop-color="#F3E2C6"/></linearGradient>
+      <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDBB8B"/><stop offset="1" stop-color="#C79E6C"/></linearGradient>
+      <linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE0F2"/><stop offset="1" stop-color="#DDEBCF"/></linearGradient>
+    </defs>
+    <rect width="800" height="600" fill="url(#wall)"/>
+    <rect y="410" width="800" height="190" fill="url(#floor)"/>
+    <rect y="398" width="800" height="16" fill="#FFF8EB"/>
+    <path d="M0,470 H800 M0,522 H800 M0,566 H800 M120,410 L80,600 M300,410 L280,600 M500,410 L510,600 M680,410 L730,600" stroke="#B88F5E" stroke-width="2.5" opacity=".55"/>
+    <!-- 窗外竹林 -->
+    <rect x="300" y="58" width="220" height="170" rx="14" fill="url(#win)" stroke="#FFF8EB" stroke-width="14"/>
+    <rect x="300" y="58" width="220" height="170" rx="14" fill="none" stroke="#36443D" stroke-width="3.5" opacity=".55"/>
+    <path d="M408,58 V228 M330,120 C360,100 380,90 400,96 M470,150 C450,120 430,112 418,118" stroke="#5F8F66" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M345,180 q18,-14 36,0 M440,100 q18,-14 36,0 M360,90 q14,-10 28,0" stroke="#4F7C57" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="470" cy="100" r="18" fill="#F4D06F" opacity=".9"/>
+    <path d="M410,58 V228 M300,142 H520" stroke="#FFF8EB" stroke-width="8"/>
+    <!-- 小装饰：挂灯 -->
+    <path d="M120,0 V46" stroke="#36443D" stroke-width="3"/><path d="M92,46 H148 L138,78 H102 Z" fill="#F2B66A" stroke="#36443D" stroke-width="3.5" stroke-linejoin="round"/>
+    <ellipse cx="120" cy="84" rx="16" ry="6" fill="#FFE6A8" opacity=".8"/>
+</svg>
