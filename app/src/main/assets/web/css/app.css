@@ -608,6 +608,16 @@ ul, ol { margin: 0; padding-left: 1.2em; }
 .scene-label .faint { font-weight: 500; letter-spacing: 0; font-size: 11px; }
 .scene-de { font-family: var(--font-de); font-size: 17px; font-weight: 600; line-height: 1.45; margin-top: 8px; }
 .scene-zh { font-size: 12.5px; color: var(--ink-faint); margin-top: 3px; }
+/* 词卡搭配与联想记忆 */
+.assoc-box {
+  margin-top: 10px; padding: 10px 12px; border-radius: 14px;
+  background: var(--paper-2); box-shadow: var(--well); border: 1px solid var(--line);
+}
+.assoc-label { font-size: 11.5px; font-weight: 800; color: var(--ink-soft); letter-spacing: .3px; margin-bottom: 5px; }
+.assoc-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; padding: 3px 0; font-size: 13px; line-height: 1.4; }
+.assoc-row .de { font-family: var(--font-de); font-weight: 700; }
+.assoc-row .faint { font-size: 12px; }
+.roundup-tip { border-color: rgba(241, 182, 108, .5); }
 .guess-fb {
   margin-top: 12px; padding: 11px 14px; border-radius: 15px;
   font-size: 13.5px; font-weight: 600; border: 1px solid var(--line);

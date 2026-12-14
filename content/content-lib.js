@@ -3,7 +3,7 @@
  */
 (function () {
   var C = window.PP_CONTENT = window.PP_CONTENT || {
-    version: '1.4.1',
+    version: '1.5.0',
     lexicon: {},
     lessons: [],
     units: [],
@@ -21,7 +21,8 @@
     pron: null,
     review: null,
     releases: [],
-    releaseInfo: null
+    releaseInfo: null,
+    enrichErrors: []
   };
 
   function slug(s) {
@@ -32,15 +33,56 @@
       .replace(/^-+|-+$/g, '');
   }
 
+  /* 搭配 / 反义 / 词族：支持 "de|zh" 字符串、{de,zh} 对象或数组，统一成 {de, zh}[] */
+  function normPairs(v) {
+    if (!v) return undefined;
+    var list = Array.isArray(v) ? v : String(v).split(';');
+    var out = [];
+    list.forEach(function (item) {
+      if (!item) return;
+      if (typeof item === 'object') {
+        var de = String(item.de || '').trim();
+        var zh = String(item.zh || '').trim();
+        if (de) out.push({ de: de, zh: zh });
+        return;
+      }
+      var s = String(item).trim();
+      if (!s) return;
+      var idx = s.indexOf('|');
+      out.push({ de: (idx >= 0 ? s.slice(0, idx) : s).trim(), zh: (idx >= 0 ? s.slice(idx + 1) : '').trim() });
+    });
+    return out.length ? out : undefined;
+  }
+  C.normPairs = normPairs;
+
   function register(w) {
     w.level = w.level || 'A1';
     w.topic = w.topic || 'allgemein';
     w.zh = C.clean(w.zh);
     if (!w.source) w.source = '原创教材';
+    if (w.collocations) w.collocations = normPairs(w.collocations);
+    if (w.opposite) w.opposite = normPairs(w.opposite);
+    if (w.family) w.family = normPairs(w.family);
     if (C.lexicon[w.id]) return w.id;
     C.lexicon[w.id] = w;
     return w.id;
   }
+
+  /* 为已有词条补充搭配、反义/易混、词族联想（供 content/enrich.js 使用） */
+  C.enrich = function (id, data) {
+    var w = C.lexicon[id];
+    if (!w) {
+      C.enrichErrors.push(id);
+      return false;
+    }
+    data = data || {};
+    if (data.collocations) w.collocations = normPairs(data.collocations);
+    if (data.opposite) w.opposite = normPairs(data.opposite);
+    if (data.family) w.family = normPairs(data.family);
+    if (data.note) w.note = data.note;
+    if (data.art) w.art = data.art;
+    return true;
+  };
 
   /* 统一中文标点与空白 */
   C.clean = function (s) {
@@ -74,6 +116,7 @@
       exZh: p[4],
       level: opts.level, topic: opts.topic, art: opts.art,
       emoji: opts.emoji, note: opts.note, ipa: opts.ipa,
+      collocations: opts.collocations, opposite: opts.opposite, family: opts.family,
       source: opts.source || '原创教材'
     };
     return register(w);
@@ -89,7 +132,8 @@
       zh: p[3], ex: p[4], exZh: p[5],
       level: opts.level, topic: opts.topic, art: opts.art, emoji: opts.emoji || '🏃',
       separable: opts.separable, aux: (p[2] || '').indexOf('ist ') === 0 ? 'sein' : 'haben',
-      note: opts.note, source: opts.source || '原创教材'
+      note: opts.note, collocations: opts.collocations, opposite: opts.opposite, family: opts.family,
+      source: opts.source || '原创教材'
     });
   };
 
@@ -101,7 +145,9 @@
       id: opts.id || ('a.' + slug(p[0])),
       de: p[0], pos: opts.pos || 'adj', zh: p[1], ex: p[2], exZh: p[3],
       level: opts.level, topic: opts.topic, emoji: opts.emoji || '✨',
-      note: opts.note, art: opts.art, source: opts.source || '原创教材'
+      note: opts.note, art: opts.art,
+      collocations: opts.collocations, opposite: opts.opposite, family: opts.family,
+      source: opts.source || '原创教材'
     });
   };
 
@@ -113,7 +159,8 @@
       id: opts.id || ('p.' + slug(p[0])),
       de: p[0], pos: 'phrase', zh: p[1], ex: p[2], exZh: p[3],
       level: opts.level, topic: opts.topic, emoji: opts.emoji || '💬',
-      note: opts.note, source: opts.source || '原创教材'
+      note: opts.note, collocations: opts.collocations, opposite: opts.opposite, family: opts.family,
+      source: opts.source || '原创教材'
     });
   };
 

@@ -20,7 +20,7 @@
   </a>
   <img alt="Platform" src="https://img.shields.io/badge/platform-Android%208%2B-3ddc84?style=flat-square&logo=android&logoColor=white">
   <img alt="Offline" src="https://img.shields.io/badge/offline-no%20internet%20needed-2ea44f?style=flat-square">
-  <img alt="German" src="https://img.shields.io/badge/Deutsch-L0%20%2B%20A1-f1b66c?style=flat-square">
+  <img alt="German" src="https://img.shields.io/badge/Deutsch-L0%20%2B%20A1%20%2B%20A2-f1b66c?style=flat-square">
 </p>
 
 <p align="center">
@@ -36,10 +36,12 @@ Plauderpanda turns learning German into a gentle daily habit. It teaches with sh
 | :--- | :--- | :--- |
 | Short, visual lessons set in a cozy German town | FSRS-5 spaced repetition across five skill directions | No account, no ads, no trackers — and no internet permission |
 
-- 🇩🇪 **Structured German course** — L0 pronunciation (20 lessons) and a complete A1 course (10 units, 100 lessons) with word cards, native-style example sentences, spelling, grammar and speaking tasks
-- 🎴 **Word cards like Baicizhan** — pick the right picture for a word (744 illustrated words) or guess its meaning from four options, see it highlighted in a real scene with audio, then rate yourself honestly (didn't know / fuzzy / got it); fuzzy or unknown words get an instant fill-in-the-blank follow-up
+- 🇩🇪 **Structured German course** — L0 pronunciation (20 lessons), a complete A1 course (10 units, 100 lessons) and the first A2 unit “Work & Job Applications” (10 lessons) with word cards, native-style example sentences, spelling, grammar and speaking tasks
+- 🎴 **Word cards like Baicizhan** — pick the right picture for a word (774 visual words, including 124 hand-drawn SVG illustrations) or guess its meaning from four options, see it highlighted in a real scene with audio, then rate yourself honestly (didn't know / fuzzy / got it); fuzzy or unknown words get an instant fill-in-the-blank follow-up
+- ⚔️ **End-of-lesson round-up** — words rated “fuzzy” or “didn't know” come back once more before the summary in a different question type; a first-try correct answer “clears” the word, and the summary shows cleared X / Y and what's left to review
+- 🧩 **Collocations & word families** — high-frequency words show common collocations, opposites/confusables and word-family hints on the card, and context exercises explain the first collocation
 - 🖼️ **Picture questions in practice & review** — "image to word" and "word to image" exercises are mixed into lessons and FSRS reviews alongside listening, spelling, articles and cloze
-- 🧩 **Word forms handled naturally** — plural nouns, adjective endings and conjugated verbs are highlighted in examples; verb cards show present and perfect forms, and every one of the 982 words has a scene sentence and a context exercise
+- 🧩 **Word forms handled naturally** — plural nouns, adjective endings and conjugated verbs are highlighted in examples; verb cards show present and perfect forms, and every one of the 1,032 words has a scene sentence and a context exercise
 - 🗣️ **Pronunciation studio** — 6 mouth-position topics, 28 minimal pairs, listen-and-choose drills, slow replay and optional local recording on Android
 - 🧠 **Real spaced repetition** — FSRS-5 schedules reviews in five directions: recognition, listening, spelling, article and context
 - 📕 **Mistake notebook** — wrong words are collected automatically and re-practised with a different question type or sentence context
@@ -47,7 +49,7 @@ Plauderpanda turns learning German into a gentle daily habit. It teaches with sh
 - 📝 **A1 mock exams** — 3 full mock exams with auto-marked reading and listening, self-assessment rubrics for writing and speaking, and live writing hints
 - 🇩🇪 **Life in Germany** — 26 practical guides covering registration, insurance, housing, childcare, driving licence and more, each with official sources and useful phrases
 - 🎮 **A cozy panda world** — 9 city areas, 6 comics, 18 branching dialogues, 4 NPC quests, 17 achievements and an apartment to decorate
-- 📚 **Offline dictionary & toolbox** — 982 words, 37 grammar topics and 41 emergency phrases with instant search
+- 📚 **Offline dictionary & toolbox** — 1,032 words, 37 grammar topics and 41 emergency phrases with instant search
 - 🆕 **Content updates with notes** — every new app version shows what's new, with a full release history inside the app
 - 🌙 **Soft, calm design** — a minimalist soft-UI look with light and dark themes, adjustable text size and reduced motion
 - 🔒 **Private by design** — your progress stays on your device; optional backups are exported only when you choose
@@ -69,7 +71,7 @@ Plauderpanda turns learning German into a gentle daily habit. It teaches with sh
 
 | Platform | Download |
 | :--- | :--- |
-| Android 8.0 or newer | [Plauderpanda.apk (v1.0.9)](https://github.com/jiehua1995/plauderpanda/releases/download/v1.0.9/Plauderpanda.apk) |
+| Android 8.0 or newer | [Plauderpanda.apk (v1.1.0)](https://github.com/jiehua1995/plauderpanda/releases/download/v1.1.0/Plauderpanda.apk) |
 | All releases | [GitHub Releases](https://github.com/jiehua1995/plauderpanda/releases) |
 
 1. Download `Plauderpanda.apk` on your Android phone.
@@ -81,13 +83,13 @@ Plauderpanda turns learning German into a gentle daily habit. It teaches with sh
 - Works completely offline in airplane mode. The app does not request internet access.
 - German audio uses your phone's text-to-speech voice; if no German voice is installed, the app shows a clear note and all lessons still work with text.
 - The optional recording feature in the pronunciation studio asks for microphone permission only when you tap record. Recordings stay on your device.
-- Current content covers **L0 pronunciation + A1**. More levels and lessons are added gradually through app updates, and each update tells you what's new.
+- Current content covers **L0 pronunciation + A1 + A2 Unit 1 (Work & Job Applications)**. More A2 units and higher levels are added gradually through app updates, and each update tells you what's new.
 
 ## 🧑‍💻 What you can do
 
 ### Learn step by step
 
-Follow a clear path from German letters and sounds to everyday A1 topics. Every lesson mixes short explanations, word cards, listening, spelling and small tasks. Each new word starts with a quick picture or meaning guess, then shows you how it is used in a real sentence, and asks you to rate yourself — so you learn not just the word, but how to use it. You can pause anytime and pick up where you left off.
+Follow a clear path from German letters and sounds to everyday A1 topics and the first A2 unit on work and job applications. Every lesson mixes short explanations, word cards, listening, spelling and small tasks. Each new word starts with a quick picture or meaning guess, then shows you how it is used in a real sentence, and asks you to rate yourself — so you learn not just the word, but how to use it. Words you're unsure about return in an end-of-lesson round-up in a different question type. You can pause anytime and pick up where you left off.
 
 ### Practise pronunciation
 

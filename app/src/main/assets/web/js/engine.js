@@ -552,6 +552,11 @@
     var others = shuffledOtherWords(word, 2);
     if (others.length < 2) return null;
     var opts = U.shuffle([b.form].concat(others.map(function (w) { return w.de; })));
+    var collo = '';
+    if (word.collocations && word.collocations.length) {
+      var c0 = word.collocations[0];
+      collo = ' · 常见搭配：' + c0.de + (c0.zh ? '（' + c0.zh + '）' : '');
+    }
     return {
       id: lesson.id + ':clz:' + word.id,
       type: 'choice',
@@ -560,7 +565,7 @@
       sentenceZh: word.exZh,
       options: opts,
       answer: b.form,
-      explain: word.ex + ' — ' + word.exZh,
+      explain: word.ex + ' — ' + word.exZh + collo,
       wordId: word.id,
       dir: 'context',
       level: lesson.level,
@@ -756,8 +761,23 @@
     PP.state.save();
   };
 
+  /* 车轮战：为自评不熟的词挑一个与语境完形不同的题型，放在课末前再考一次 */
+  E.roundupDirFor = function (word) {
+    if (!word) return 'recognition';
+    var dirs = [];
+    if (word.pos === 'noun' && (word.g === 'der' || word.g === 'die' || word.g === 'das')) dirs.push('article');
+    dirs.push('listening', 'production', 'recognition');
+    var start = hashStr(word.id) % dirs.length;
+    for (var i = 0; i < dirs.length; i++) {
+      var d = dirs[(start + i) % dirs.length];
+      var ex = E.makeCardExercise(word, d, 'probe');
+      if (ex && ex.dir === d) return d;
+    }
+    return 'recognition';
+  };
+
   /* 词卡自评：把“认识 / 模糊 / 不认识”写入 FSRS 初始评分；
-     模糊与不认识会立即插入一道同词语境题，让“再练一次”落到具体用法上。 */
+     模糊与不认识会立即插入一道同词语境题，并在课末前插入一道换题型的“车轮战”题。 */
   E.assessWord = function (session, step, level) {
     if (!session || !step || step.kind !== 'word') return null;
     var info = E.SELF_ASSESS[level];
@@ -765,7 +785,7 @@
     var word = C.lexicon[step.wordId];
     if (!word) return null;
     step.state = step.state || {};
-    if (step.state.assess) return { assess: step.state.assess, rating: step.state.assessRating || '', repeat: false };
+    if (step.state.assess) return { assess: step.state.assess, rating: step.state.assessRating || '', repeat: false, roundup: false };
     var rating = PP.FSRS.Rating[info.rating];
     var dirs = E.wordDirs(session, step.wordId);
     dirs.forEach(function (d) {
@@ -774,7 +794,7 @@
     });
     step.state.assess = level;
     step.state.assessRating = info.rating;
-    var repeat = false;
+    var repeat = false, roundup = false;
     if (level !== 'known') {
       var ex = E.makeCardExercise(word, 'context', session.id + ':reinforce:' + step.wordId + ':' + session.index);
       if (ex) {
@@ -785,10 +805,24 @@
         session.steps.splice(session.index + 1, 0, { kind: 'exercise', ex: ex });
         repeat = true;
       }
+      var rdir = E.roundupDirFor(word);
+      var rEx = E.makeCardExercise(word, rdir, session.id + ':roundup:' + step.wordId + ':' + session.index);
+      if (rEx) {
+        rEx.isRoundup = true;
+        rEx.roundupFor = step.wordId;
+        rEx.prompt = '车轮战：换一种方式再认出这个词，首答正确就算“斩词”。';
+        var doneIdx = -1;
+        for (var i = session.steps.length - 1; i >= 0; i--) {
+          if (session.steps[i].kind === 'done') { doneIdx = i; break; }
+        }
+        if (doneIdx < 0) doneIdx = session.steps.length;
+        session.steps.splice(doneIdx, 0, { kind: 'exercise', ex: rEx });
+        roundup = true;
+      }
     }
     PP.state.save();
     E.saveSession(session);
-    return { assess: level, rating: info.rating, repeat: repeat, dirs: dirs };
+    return { assess: level, rating: info.rating, repeat: repeat, roundup: roundup, dirs: dirs };
   };
 
   /* 为复习卡生成对应技能方向的题目 */
@@ -846,7 +880,7 @@
       revealed: !!meta.revealed
     };
     if (!wasDone) {
-      step.state = { recorded: true, correct: correct, attempts: 1, hints: result.hints };
+      step.state = { recorded: true, correct: correct, firstCorrect: correct, attempts: 1, hints: result.hints };
       session.answers.push({
         exId: ex.id, type: ex.type, correct: correct, wordId: ex.wordId,
         dir: ex.dir, hints: result.hints, elapsedMs: result.elapsedMs
@@ -967,9 +1001,13 @@
       PP.state.awardXp(80, 60, 'unit-complete');
     }
     var weakWords = [];
+    var clearedMap = {};
     session.steps.forEach(function (s) {
       if (s.kind === 'word' && s.state && (s.state.assess === 'unknown' || s.state.assess === 'fuzzy')) weakWords.push(s.wordId);
+      if (s.kind === 'exercise' && s.ex && s.ex.roundupFor && s.state && s.state.firstCorrect) clearedMap[s.ex.roundupFor] = true;
     });
+    var clearedWordIds = weakWords.filter(function (id) { return !!clearedMap[id]; });
+    var remainingWordIds = weakWords.filter(function (id) { return !clearedMap[id]; });
     E.clearSession();
     // 估算学习时长（用于每日进度展示）：按每道题约 10 秒计，至少 60 秒
     var estSec = Math.max(60, Math.round(total * 10));
@@ -987,7 +1025,11 @@
       newAchievements: newly,
       unit: unit,
       weakWords: weakWords.length,
-      weakWordIds: weakWords
+      weakWordIds: weakWords,
+      clearedWords: clearedWordIds.length,
+      clearedWordIds: clearedWordIds,
+      remainingWords: remainingWordIds.length,
+      remainingWordIds: remainingWordIds
     };
   };
 

@@ -1,13 +1,13 @@
-Plauderpanda 1.0.9 APK 信息
+Plauderpanda 1.1.0 APK 信息
 文件: Plauderpanda.apk
-大小: 1004093 bytes
-SHA-256: bbbc28e9b03c29191eaa74057e9961865ff34d3268bf6ae31e7e8438969c0c20
+大小: 1037921 bytes
+SHA-256: 23b56d28ad65a5dfaaee42e21a18bdce3509307a0052bb538c6848ff8a3e026f
 包名: org.pocketuniverse.plauderpanda
-版本: 1.0.9 (versionCode 10, 内容版本 1.4.1)
+版本: 1.1.0 (versionCode 11, 内容版本 1.5.0)
 minSdk: 26  targetSdk: 35  compileSdk: 35
 签名: APK Signature Scheme v2 (已验证)
 证书 DN: CN=Plauderpanda Dev, OU=Pocket Universe, O=Plauderpanda, L=Shanghai, ST=Shanghai, C=CN
 证书 SHA-256: 2097ac3726fce85b073e772219097161fc769c68114c3bd354085d12f2ce0c33
 权限: android.permission.VIBRATE, android.permission.RECORD_AUDIO（录音权限仅发音教室按需申请，拒绝仍可学习；无 INTERNET）
 签名性质: 项目测试签名（非生产发布密钥）
-内容来源与校验: 1210 条内容条目全部为 auto（已自动校验，来源可追溯），来源复核 0 条，已退役 0 条
+内容来源与校验: 1270 条内容条目全部为 auto（已自动校验，来源可追溯），来源复核 0 条，已退役 0 条

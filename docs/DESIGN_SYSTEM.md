@@ -1,6 +1,6 @@
 # DESIGN SYSTEM · 熊猫话匣子
 
-版本 1.0.9 / 2026-12-14。视觉方向：**极简 · 柔和拟态（soft UI）**——克制的留白、纸感渐变表面、发丝描边、顶部内高光与多层柔和投影，触感按钮与悬浮毛玻璃导航；借鉴 Apple 式细腻层次，但保持原创、圆润、幽默、适合成年人长期使用。全部插画为手写 SVG 形状，无第三方素材、无 AI 生成位图。
+版本 1.1.0 / 2026-12-15。视觉方向：**极简 · 柔和拟态（soft UI）**——克制的留白、纸感渐变表面、发丝描边、顶部内高光与多层柔和投影，触感按钮与悬浮毛玻璃导航；借鉴 Apple 式细腻层次，但保持原创、圆润、幽默、适合成年人长期使用。全部插画为手写 SVG 形状，无第三方素材、无 AI 生成位图。
 
 设计令牌全部集中在 `app/src/main/assets/web/css/app.css` 的 `:root` 与 `[data-theme="dark"]`；**不使用 `color-mix()`**，以兼容较旧的 Android WebView（Chrome 109）。
 
@@ -67,7 +67,7 @@
 - 房间：`art/room.svg`（800×600，油菜色墙面、竹景窗、木地板）。
 - 家具与纪念品（`art/items/`，120×120）：plant, rug, lamp, sofa, shelf, poster, tea, hat, scarf, bookmark, sign, cup, acorn。
 - 成就徽章（`art/badge/`，200×200，17 个）：圆形徽章 + 缎带 + 简笔符号（爪印、耳朵、书、火焰、循环、星、试卷、旗帜、椒盐卷饼、十字、狐/鼠/兔/猫脸等）。
-- 词义插画（`art/words/`，120×120）：**94 个**，对应具体词义（水果、食物、饮料、颜色、自然、建筑、家具、交通、服饰、人物、动物等）。抽象词与功能词（介词、代词、数词）不强行配图，使用主题 emoji 作为图义提示。
+- 词义插画（`art/words/`，120×120）：**124 个**，对应具体词义（水果、食物、饮料、颜色、自然、建筑、家具、交通、服饰、人物、动物，以及 1.1.0 新增的身体、餐具、蔬果与出行高频词）。抽象词与功能词（介词、代词、数词）不强行配图，使用主题 emoji 作为图义提示。
 - 应用图标：自适应图标（`res/drawable/ic_launcher_background.xml` 竹绿纵向渐变 `#93BD8F → #6C9B6F` + `ic_launcher_foreground.xml` 熊猫与竹叶）。
 
 ### 资产生成与命名
@@ -87,7 +87,8 @@
 | 进度条 | `.progress` / `ui.progress` | 凹槽轨道（`--well`）+ 渐变填充 + 内高光，宽度过渡 0.5s |
 | 选项按钮 | `.option`（`.correct` `.wrong` `.dim`） | 表面卡片 + 键帽式 `.key`（凹槽浅底 + 细边 + 投影）；正确/错误带浅色底与 3px 柔光外环 |
 | 反馈面板 | `.feedback.ok` / `.no` | 浅绿/浅红半透明底 + 柔和描边 + 内高光 |
-| 词汇卡 | `.wordcard` `.scene-box` `.assess-btn` `.morph-row` | 24px 圆角、投影加深；图义为内嵌凹槽方块；情景用法 `.scene-box` 凹槽面板，例句目标词用 `.hl` 橙色下划高亮；猜词义复用 `.option` 键帽选项；自评三键 `.assess-row`（玫瑰/橙/竹绿浅底：不认识 / 有点模糊 / 记住了），按压回弹并带 `:focus-visible` 焦点环；动词变位用 `.morph-row` 小胶囊；「看词选图」猜词卡 `.wordcard.guess-word` 居中无图标题 + `.pic-grid` |
+| 词汇卡 | `.wordcard` `.scene-box` `.assess-btn` `.morph-row` `.assoc-box` | 24px 圆角、投影加深；图义为内嵌凹槽方块；情景用法 `.scene-box` 凹槽面板，例句目标词用 `.hl` 橙色下划高亮；常见搭配/反义易混/词族联想用 `.assoc-box` 凹槽面板（`.assoc-label` 小标题 + `.assoc-row` 德语粗体与中文说明）；猜词义复用 `.option` 键帽选项；自评三键 `.assess-row`（玫瑰/橙/竹绿浅底：不认识 / 有点模糊 / 记住了），按压回弹并带 `:focus-visible` 焦点环；动词变位用 `.morph-row` 小胶囊；「看词选图」猜词卡 `.wordcard.guess-word` 居中无图标题 + `.pic-grid` |
+| 车轮战与结算 | `.roundup-tip` `.roundup-card` | 车轮战题在舞台顶部显示橙色描边提示条与“车轮战 · 斩词 · 题型”标题；结算页“⚔️ 课末斩词：X / Y”使用与待巩固卡一致的 `.card` 凹槽风格 |
 | 看图题型 | `.pic-grid` `.pic-option` `.pic-question` | 2×2 图片选项（20px 圆角、内嵌 76px 图义凹槽、答后显示词形标签）；正确竹绿浅底、错误玫瑰浅底、其余淡化；看图选词题干为 164px 居中凹槽大图 |
 | 词块排序 | `.word-builder` `.word-bank` | 凹槽虚线放置区 + 键帽词块，点击放置/取消 |
 | 记忆评分 | `.rating-row` | Again/Hard/Good/Easy + 预计间隔 + 建议标记（竹绿浅底 + 柔光外环） |

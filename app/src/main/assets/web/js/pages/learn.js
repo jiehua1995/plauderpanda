@@ -19,13 +19,19 @@
       }
       var units = C.units.filter(function (u) { return u.level === catalogLevel; });
       var body = '';
-      if (catalogLevel === 'L0' || catalogLevel === 'A1') {
+      if (units.length) {
         body = units.map(function (u) { return unitCard(u); }).join('');
       } else {
+        var availableText = LEVEL_TABS.map(function (lv) {
+          var lvUnits = C.units.filter(function (u) { return u.level === lv; });
+          if (!lvUnits.length) return '';
+          var n = lvUnits.reduce(function (s, u) { return s + u.lessonIds.length; }, 0);
+          return lv + ' ' + lvUnits.length + ' 个单元 ' + n + ' 课';
+        }).filter(Boolean).join('、');
         body = ui.empty({
           mood: 'think',
           title: catalogLevel + ' 内容正在制作中',
-          text: '课程框架已预留到 C2，但 ' + catalogLevel + ' 尚未编写，不会用空课程冒充完成。目前可用：L0 发音 20 课与 A1 全部 10 个单元 100 课。'
+          text: '课程框架已预留到 C2，但 ' + catalogLevel + ' 尚未编写，不会用空课程冒充完成。目前可用：' + availableText + '。'
         });
       }
       var doneCount = Object.keys(st.progress.lessons).filter(function (id) { return C.lessonById(id) && st.progress.lessons[id].status === 'done'; }).length;
@@ -34,7 +40,8 @@
           var has = C.units.some(function (u) { return u.level === lv; });
           return '<button class="chip ' + (catalogLevel === lv ? 'green' : '') + '" data-level="' + lv + '">' + lv + (has ? '' : ' · 筹备中') + '</button>';
         }).join('') + '</div>' +
-        (catalogLevel === 'A1' ? '<div class="tip mt-8"><span class="ic">🐼</span><span>A1 共 10 个单元、100 课。每个单元第 10 课是“综合挑战”，建议按顺序学，也可以直接点开任意已解锁单元里的课。</span></div>' : '') +
+        (catalogLevel === 'A1' ? '<div class="tip mt-8"><span class="ic">🐼</span><span>A1 共 10 个单元、100 课。每个单元第 10 课是“综合挑战”，建议按顺序学，也可以直接点开任意已解锁单元里的课。完成第 10 单元后解锁 A2 第 1 单元。</span></div>' : '') +
+        (catalogLevel === 'A2' ? '<div class="tip mt-8"><span class="ic">💼</span><span>A2 第 1 单元「职场与求职进阶」已开放（10 课）：招聘广告、申请材料、面试表达、合同解约、会议协作与职业发展。学完 A1 第 10 单元后解锁；也可以先预览目录。</span></div>' : '') +
         (catalogLevel === 'L0' ? '<div class="card tight mt-12 row"><span style="font-size:22px">🗣️</span><div class="grow"><b style="font-size:14px">想练好发音？</b><div class="faint">嘴形图示 · 最小对立词 · 慢速跟读 · 本地录音</div></div><a class="btn small blue" href="#/pron">发音教室</a></div>' : '') +
         '<div class="card tight mt-12 row"><span style="font-size:22px">🎴</span><div class="grow"><b style="font-size:14px">想按主题自由背词？</b><div class="faint">12 个主题词库 · 收藏词单 · 每日新词上限可调</div></div><a class="btn small orange" href="#/vocab">词汇专项</a></div>' +
         '<div class="col mt-12" style="gap:14px">' + body + '</div>';
@@ -235,7 +242,7 @@
     var titleText = (session && session.lessonTitle) ? session.lessonTitle : lesson.title;
     var flowText = isM
       ? '每道题只练你答错过的词，并会换一种技能方向或例句语境；首答正确即移入“已攻克”，答错可以重试，不扣分也不掉血。'
-      : '先看要点讲解 → 认识词汇（先看词选图或猜词义，再看情景用法并自评）→ 穿插看图/听音/拼写小练习 → ' + (lesson.dialogue ? '情景对话 → ' : '') + '应用任务 → 总结。答错可以重试，不扣分也不掉血。';
+      : '先看要点讲解 → 认识词汇（先看词选图或猜词义，再看情景用法并自评）→ 穿插看图/听音/拼写小练习 → ' + (lesson.dialogue ? '情景对话 → ' : '') + '应用任务 → 课末车轮战（自评模糊/不认识的词换题型再考一次，答对即斩词）→ 总结。答错可以重试，不扣分也不掉血。';
     var reviewChip = reviewBadgeForLesson(lesson);
     return '<div class="stage">' +
       '<div class="stage-title">' + h(unit ? unit.title : (isM ? '错题本 · 换题型重练' : (lesson.isDeck ? '词汇专项 · 独立背词' : lesson.level))) + ' · ' + h(lesson.level) + '</div>' +
@@ -316,6 +323,14 @@
         '<span class="chip">完成时 ' + h(w.perfekt || '—') + '</span></div>';
     }
     return '';
+  }
+
+  function assocBox(label, pairs) {
+    if (!pairs || !pairs.length) return '';
+    return '<div class="assoc-box"><div class="assoc-label">' + label + '</div>' +
+      pairs.map(function (p) {
+        return '<div class="assoc-row"><span class="de">' + h(p.de) + '</span>' + (p.zh ? '<span class="faint">' + h(p.zh) + '</span>' : '') + '</div>';
+      }).join('') + '</div>';
   }
 
   function wordHead(w) {
@@ -425,6 +440,9 @@
         '<div class="meaning">' + h(w.zh) + '</div>' +
         morphRow(w) +
         scene +
+        assocBox('🧩 常见搭配', w.collocations) +
+        assocBox('↔️ 反义 / 易混', w.opposite) +
+        assocBox('🌱 词族联想', w.family) +
         (w.note ? '<div class="tip mt-8"><span class="ic">💡</span><span>用法提示：' + h(w.note) + '</span></div>' : '') +
       '</div>' +
       guessFb +
@@ -502,8 +520,12 @@
       if (st.correct) actions = '<button class="btn block mt-16" data-next>继续</button>';
       else actions = '<div class="btn-row mt-16"><button class="btn secondary" data-retry>再试一次</button><button class="btn orange" data-giveup>查看答案</button></div>';
     }
-    return '<div class="stage" data-ex>' +
-      '<div class="stage-title">' + h(dirLabel(ex.dir)) + '</div>' +
+    var roundupTip = ex.roundupFor
+      ? '<div class="tip mt-8 roundup-tip"><span class="ic">⚔️</span><span>课末车轮战：答对即斩掉这个词；答错也没关系，它会留在待巩固里，按记忆曲线再复习。</span></div>'
+      : '';
+    return '<div class="stage" data-ex' + (ex.roundupFor ? ' data-roundup-ex data-roundup-for="' + h(ex.roundupFor) + '"' : '') + '>' +
+      '<div class="stage-title">' + (ex.roundupFor ? '车轮战 · 斩词 · ' + h(dirLabel(ex.dir)) : h(dirLabel(ex.dir))) + '</div>' +
+      roundupTip +
       PP.exUI.render(ex, ctx) +
       fb + actions +
     '</div>';
@@ -563,7 +585,13 @@
         '<div class="b"><b>+' + res.coins + '</b><span>金币</span></div>' +
         '<div class="b"><b>' + res.answers + '</b><span>本次作答</span></div>' +
       '</div>' +
-      ((res.weakWords || 0) > 0 ? '<div class="card mt-12"><div class="card-title mb-4">📌 本课待巩固 ' + res.weakWords + ' 个词</div><p class="muted">自评“不认识 / 有点模糊”的词已缩短首次复习间隔，稍后会出现在复习队列里；下节课前也可以先去复习。</p></div>' : '') +
+      ((res.weakWords || 0) > 0 ? (function () {
+        var cleared = res.clearedWords || 0, remain = res.remainingWords || 0;
+        var msg = remain > 0
+          ? '自评“不认识 / 有点模糊”的词在车轮战里斩掉 ' + cleared + ' 个；还有 ' + remain + ' 个待巩固，已缩短首次复习间隔，稍后会出现在复习队列里。'
+          : '自评“不认识 / 有点模糊”的 ' + res.weakWords + ' 个词都在车轮战里答对了，全部斩掉！它们仍会按记忆曲线安排复习。';
+        return '<div class="card mt-12 roundup-card" data-roundup-summary="' + cleared + '/' + res.weakWords + '"><div class="card-title mb-4">⚔️ 课末斩词：' + cleared + ' / ' + res.weakWords + '</div><p class="muted">' + h(msg) + '</p></div>';
+      })() : '') +
       (ach ? '<div class="card mt-16"><div class="card-title mb-8">🏆 新成就</div>' + ach + '</div>' : '') +
       (isM ? (activeLeft > 0
         ? '<div class="card mt-12"><div class="card-title mb-8">📕 错题本还有 ' + activeLeft + ' 道</div><p class="muted">本次答对的题已移入“已攻克”。剩下的可以继续换题重练。</p><a class="btn block orange mt-12" href="#/mistakes">回到错题本</a></div>'

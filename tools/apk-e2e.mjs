@@ -130,7 +130,7 @@ const flow = await cdp.eval(`(async () => {
   // 课程 L0.01
   location.hash = '#/lesson/L0.01'; await sleep(700);
   $('[data-start]').click(); await sleep(200);
-  let guard = 0, wordAssessedOnce = false, sawWordGuess = false, sawWordPic = false, sawWordReveal = false, sawReinforce = false, sawMorph = false;
+  let guard = 0, wordAssessedOnce = false, sawWordGuess = false, sawWordPic = false, sawWordReveal = false, sawReinforce = false, sawMorph = false, sawRoundup = false, sawAssoc = false;
   while (guard++ < 300) {
     const s = window.PP._lessonSession();
     if (!s) throw new Error('lesson session lost');
@@ -155,6 +155,7 @@ const flow = await cdp.eval(`(async () => {
       }
       if (!st.assess) {
         if (document.querySelectorAll('[data-assess]').length === 3 && document.querySelector('.scene-de .hl')) sawWordReveal = true;
+        if (document.querySelectorAll('.assoc-box').length >= 2 && document.querySelector('.assoc-box').innerText.includes('常见搭配')) sawAssoc = true;
         if (document.querySelector('.morph-row')) sawMorph = true;
         const btn = document.querySelector('[data-assess="' + (wordAssessedOnce ? 'known' : 'unknown') + '"]');
         if (!btn) throw new Error('assess button missing: ' + w.id);
@@ -168,6 +169,7 @@ const flow = await cdp.eval(`(async () => {
     if (step.state && step.state.recorded && !step.state.retrying) { $('[data-next]').click(); await sleep(70); continue; }
     const ex = step.ex;
     if (ex.reinforceFor) sawReinforce = true;
+    if (ex.roundupFor && document.querySelector('[data-roundup-ex]')) sawRoundup = true;
     if (['choice','listen','article','cloze','picture'].includes(ex.type)) {
       clickAttr('[data-option]', 'data-option', String(ex.answer));
     } else if (ex.type === 'spell' || ex.type === 'translate') {
@@ -215,13 +217,15 @@ const flow = await cdp.eval(`(async () => {
   const fin = window.PP.state.get();
   const beforeKill = { done: Object.keys(fin.progress.lessons).filter(id => fin.progress.lessons[id].status === 'done').length, logs: fin.logs.length, xp: fin.game.xp, cards: Object.keys(fin.cards).length };
   const rawNative2 = window.PlauderpandaNative.loadState();
-  return { afterOnboard, guard, doneText, rawLen: rawNative2 ? rawNative2.length : 0, rawHasLesson: rawNative2 ? rawNative2.includes('L0.01') : false, beforeKill, rated, summaryText, sawWordGuess, sawWordPic, sawWordReveal, sawReinforce, sawMorph };
+  return { afterOnboard, guard, doneText, rawLen: rawNative2 ? rawNative2.length : 0, rawHasLesson: rawNative2 ? rawNative2.includes('L0.01') : false, beforeKill, rated, summaryText, sawWordGuess, sawWordPic, sawWordReveal, sawReinforce, sawMorph, sawRoundup, sawAssoc };
 })()`);
 
 check(flow.afterOnboard === '#/home', '在 WebView 中完成引导进入主页');
 check(flow.sawWordGuess && flow.sawWordReveal && flow.sawReinforce, 'Android WebView 中词卡看词选图/猜词义、情景用法高亮与自评可用（“不认识”会插入语境加练）');
 check(flow.sawWordPic && flow.sawMorph, 'Android WebView 中看图猜词与动词变位展示可用');
 check(flow.doneText.includes('课程完成'), '在 Android WebView 中完成 L0.01 全部步骤（' + flow.guard + ' 步）');
+check(flow.sawRoundup && flow.doneText.includes('课末斩词'), 'Android WebView 中课末车轮战与斩词结算可用');
+check(flow.sawAssoc, 'Android WebView 中词卡展示常见搭配与词族联想');
 check(flow.rawLen > 500 && flow.rawHasLesson, '原生层 saveState 原子写入状态文件（' + flow.rawLen + ' 字符，含 L0.01）');
 check(flow.rated > 0 && flow.summaryText.includes('复习完成'), '在 Android WebView 中完成 FSRS 复习并评分（' + flow.rated + ' 张）');
 await cdp.screenshot(path.join(shots, 'apk-09-review-summary.png'));
@@ -349,9 +353,24 @@ const reviewInfo = await cdp.eval(`(async () => {
     note: text.includes('已通过自动校验') && text.includes('官方公开门户') && text.includes('数据来源与校验原则')
   };
 })()`);
-check(reviewInfo.title === '内容来源与校验' && reviewInfo.total === '1210' && reviewInfo.auto === '1210' && reviewInfo.reviewed === '0' && reviewInfo.kinds === 9 && reviewInfo.sources === 9 && reviewInfo.note,
-  'Android WebView 中内容来源与校验页正常渲染（1210 条 / 已自动校验 1210 / 9 类来源依据）');
+check(reviewInfo.title === '内容来源与校验' && reviewInfo.total === '1270' && reviewInfo.auto === '1270' && reviewInfo.reviewed === '0' && reviewInfo.kinds === 9 && reviewInfo.sources === 9 && reviewInfo.note,
+  'Android WebView 中内容来源与校验页正常渲染（1270 条 / 已自动校验 1270 / 9 类来源依据）');
 await cdp.screenshot(path.join(shots, 'apk-16-review-status.png'));
+
+const a2Info = await cdp.eval(`(async () => {
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  location.hash = '#/learn'; await sleep(1200);
+  const tab = Array.from(document.querySelectorAll('[data-level]')).find(b => b.getAttribute('data-level') === 'A2');
+  if (tab) tab.click(); await sleep(700);
+  const text = document.body.innerText;
+  return {
+    cards: document.querySelectorAll('.unit-card').length,
+    rows: document.querySelectorAll('.lesson-row').length,
+    hasTitle: text.includes('职场与求职进阶') && text.includes('招聘广告')
+  };
+})()`);
+check(a2Info.cards === 1 && a2Info.rows === 10 && a2Info.hasTitle, 'Android WebView 中 A2 目录显示 1 个单元 10 课');
+await cdp.screenshot(path.join(shots, 'apk-19-catalog-a2.png'));
 
 const examCInfo = await cdp.eval(`(async () => {
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -384,9 +403,9 @@ const updateInfo = await cdp.eval(`(async () => {
   const pageText = document.body.innerText;
   const cards = document.querySelectorAll('[data-release]').length;
   const hasShow = !!document.querySelector('[data-show-current]');
-  PP.state.update(s => { s.profile.lastSeenRelease = '1.0.8'; }, true);
+  PP.state.update(s => { s.profile.lastSeenRelease = '1.0.9'; }, true);
   PP.updates.showPending(); await sleep(600);
-  const sheet = document.querySelector('[data-update-sheet="1.0.9"]');
+  const sheet = document.querySelector('[data-update-sheet="1.1.0"]');
   const sheetText = sheet ? sheet.innerText : '';
   const ok = document.querySelector('[data-update-ok]');
   if (ok) ok.click(); await sleep(300);
@@ -394,14 +413,14 @@ const updateInfo = await cdp.eval(`(async () => {
     title: (document.querySelector('.topbar h1') || {}).textContent || '',
     cards: cards,
     hasShow: hasShow,
-    hasText: pageText.includes('1.0.9') && pageText.includes('看图'),
-    sheetOk: !!sheet && sheetText.includes('看词选图') && sheetText.includes('知道了'),
+    hasText: pageText.includes('1.1.0') && pageText.includes('车轮战'),
+    sheetOk: !!sheet && sheetText.includes('车轮战') && sheetText.includes('知道了'),
     closed: !document.querySelector('[data-update-sheet]'),
     seen: PP.state.get().profile.lastSeenRelease
   };
 })()`);
-check(updateInfo.title === '更新记录' && updateInfo.cards >= 5 && updateInfo.hasShow && updateInfo.hasText && updateInfo.sheetOk && updateInfo.closed && updateInfo.seen === '1.0.9',
-  'Android WebView 中更新记录页与升级后更新提示可用（' + updateInfo.cards + ' 个版本，关闭后记录已读 1.0.9）');
+check(updateInfo.title === '更新记录' && updateInfo.cards >= 5 && updateInfo.hasShow && updateInfo.hasText && updateInfo.sheetOk && updateInfo.closed && updateInfo.seen === '1.1.0',
+  'Android WebView 中更新记录页与升级后更新提示可用（' + updateInfo.cards + ' 个版本，关闭后记录已读 1.1.0）');
 await cdp.screenshot(path.join(shots, 'apk-18-updates.png'));
 
 const perms = adbRun(['shell', 'dumpsys', 'package', pkg]).split('\n').filter(l => l.includes('android.permission'));

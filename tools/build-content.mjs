@@ -24,6 +24,7 @@ const ORDER = [
   'courses-a1-3.js',
   'courses-a1-4.js',
   'courses-a1-5.js',
+  'courses-a2-1.js',
   'vocab-decks.js',
   'vocab-a1-ext.js',
   'pron-lab.js',
@@ -33,6 +34,7 @@ const ORDER = [
   'life.js',
   'exams.js',
   'world.js',
+  'enrich.js',
   'review-status.js',
   'releases.js'
 ];
@@ -103,7 +105,7 @@ for (const l of C.lessons) {
     }
     if (ex.type === 'translate' && (!ex.accepted || !ex.accepted.length)) err(`课程 ${l.id} 翻译题缺少可接受答案`);
     if (ex.type === 'cloze' && (!ex.accepted && !ex.answer)) err(`课程 ${l.id} 完形题缺少答案`);
-    if (ex.type !== 'speak' && ex.type !== 'choice' && ex.type !== 'listen' && ex.type !== 'order' && ex.type !== 'translate' && ex.type !== 'article' && ex.type !== 'spell' && ex.type !== 'cloze' && ex.type !== 'match') {
+    if (ex.type !== 'speak' && ex.type !== 'choice' && ex.type !== 'listen' && ex.type !== 'order' && ex.type !== 'translate' && ex.type !== 'article' && ex.type !== 'spell' && ex.type !== 'cloze' && ex.type !== 'match' && ex.type !== 'picture') {
       warn(`课程 ${l.id} 未知题型: ${ex.type}`);
     }
     if (!ex.explain && ex.type !== 'speak') warn(`课程 ${l.id} 练习缺少解释: ${ex.prompt || ex.type}`);
@@ -127,6 +129,26 @@ for (const id of wordIds) {
   if (w.art && !fs.existsSync(path.join(artSrc, 'words', w.art + '.svg'))) {
     warn(`词条 ${id} 引用的图 ${w.art}.svg 尚未生成`);
   }
+}
+
+/* 词卡搭配与联想记忆字段校验 */
+for (const id of (C.enrichErrors || [])) err(`词卡搭配补全引用了不存在的词条: ${id}`);
+function checkPairs(w, field) {
+  const arr = w[field];
+  if (arr === undefined) return 0;
+  if (!Array.isArray(arr) || !arr.length) { err(`词条 ${w.id} 的 ${field} 字段为空`); return 0; }
+  for (const p of arr) {
+    if (!p || !p.de || !p.zh) err(`词条 ${w.id} 的 ${field} 条目缺少 de 或 zh: ${JSON.stringify(p)}`);
+  }
+  return arr.length;
+}
+let collocationWords = 0, collocationItems = 0, oppositeWords = 0, familyWords = 0;
+for (const id of wordIds) {
+  const w = C.lexicon[id];
+  const c = checkPairs(w, 'collocations');
+  if (c) { collocationWords += 1; collocationItems += c; }
+  if (checkPairs(w, 'opposite')) oppositeWords += 1;
+  if (checkPairs(w, 'family')) familyWords += 1;
 }
 
 /* 单元完成度 */
@@ -355,6 +377,11 @@ const stats = {
   nouns: wordIds.filter(id => C.lexicon[id].pos === 'noun').length,
   verbs: wordIds.filter(id => C.lexicon[id].pos === 'verb').length,
   examples: wordIds.filter(id => C.lexicon[id].ex).length,
+  collocationWords,
+  collocationItems,
+  oppositeWords,
+  familyWords,
+  lessonsA2: C.lessons.filter(l => l.level === 'A2').length,
   authoredExercises: C.lessons.reduce((n, l) => n + l.exercises.length, 0),
   lessonsWithExercises,
   dialogues: Object.keys(C.dialogues).length,

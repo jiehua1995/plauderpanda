@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ORDER = ['content-lib.js', 'courses-l0.js', 'courses-a1-1.js', 'courses-a1-2.js', 'courses-a1-3.js', 'courses-a1-4.js', 'courses-a1-5.js', 'vocab-decks.js', 'vocab-a1-ext.js', 'pron-lab.js', 'dialogues.js', 'comics.js', 'grammar.js', 'life.js', 'exams.js', 'world.js', 'review-status.js', 'releases.js'];
+const ORDER = ['content-lib.js', 'courses-l0.js', 'courses-a1-1.js', 'courses-a1-2.js', 'courses-a1-3.js', 'courses-a1-4.js', 'courses-a1-5.js', 'courses-a2-1.js', 'vocab-decks.js', 'vocab-a1-ext.js', 'pron-lab.js', 'dialogues.js', 'comics.js', 'grammar.js', 'life.js', 'exams.js', 'world.js', 'enrich.js', 'review-status.js', 'releases.js'];
 const sandbox = { window: {} };
 sandbox.window.window = sandbox.window;
 vm.createContext(sandbox);
@@ -38,6 +38,7 @@ const stats = {
   lessons: C.lessons.length,
   l0: C.lessons.filter(l => l.level === 'L0').length,
   a1: C.lessons.filter(l => l.level === 'A1').length,
+  a2: C.lessons.filter(l => l.level === 'A2').length,
   units: C.units.length,
   words: words.length,
   nouns: words.filter(w => w.pos === 'noun').length,
@@ -45,6 +46,10 @@ const stats = {
   adjectives: words.filter(w => w.pos === 'adj').length,
   others: words.filter(w => !['noun', 'verb', 'adj'].includes(w.pos)).length,
   examples: words.filter(w => w.ex).length,
+  collocationWords: words.filter(w => w.collocations).length,
+  collocationItems: words.reduce((n, w) => n + (w.collocations ? w.collocations.length : 0), 0),
+  oppositeWords: words.filter(w => w.opposite).length,
+  familyWords: words.filter(w => w.family).length,
   authored: C.lessons.reduce((n, l) => n + l.exercises.length, 0),
   grammar: C.grammarItems.length,
   dialogues: Object.keys(C.dialogues).length,
@@ -59,7 +64,7 @@ const stats = {
   npcs: Object.keys(C.npcs).length,
   emergencyPhrases: C.emergency.reduce((n, g) => n + g.items.length, 0),
   items: C.items.length,
-  wordArts: words.filter(w => w.art).length,
+  wordArts: new Set(words.filter(w => w.art).map(w => w.art)).size,
   decks: (C.decks || []).length,
   deckWords: (C.decks || []).reduce((n, d) => n + d.words.length, 0),
   pronGroups: (C.pron && C.pron.groups || []).length,
@@ -80,7 +85,7 @@ let md = `# CURRICULUM · 课程大纲、覆盖率与知识点清单
 
 ## 1. 等级框架与当前覆盖率
 
-CEFR 等级在图谱上按 \`等级 → 单元 → 课 → 知识点 → 任务\` 组织，先修关系由单元顺序与课程内容决定。A2–C2 已在架构与界面中预留框架，但**当前不含已编写课程**，界面中明确标注“筹备中”，不提供空课程。
+CEFR 等级在图谱上按 \`等级 → 单元 → 课 → 知识点 → 任务\` 组织，先修关系由单元顺序与课程内容决定。A2 已开始分批交付（当前开放第 1 单元，共 ${stats.a2} 课）；B1–C2 已在架构与界面中预留框架，但**当前不含已编写课程**，界面中明确标注“筹备中”，不提供空课程。
 
 | 等级 | 主题 | 状态 | 课程数 |
 |---|---|---|---|
@@ -88,7 +93,7 @@ CEFR 等级在图谱上按 \`等级 → 单元 → 课 → 知识点 → 任务\
 | L1 | 身边世界（并入 A1 第 2 单元） | ✅ 并入 A1-U02 | — |
 | A1.1 | 初到德国（U01–U05） | ✅ 已交付 | 50 |
 | A1.2 | 安顿生活（U06–U10） | ✅ 已交付 | 50 |
-| A2 | 独立生活 / 社会生活 | 🚧 框架预留，课程未编写 | 0 |
+| A2 | 独立生活 / 职场社交 | 🟡 阶段交付：U01 已上线，其余单元扩展中 | ${stats.a2} |
 | B1 | 表达经历 / 观点 | 🚧 框架预留，课程未编写 | 0 |
 | B2 | 专业沟通 / 深入交流 | 🚧 框架预留，课程未编写 | 0 |
 | C1 | 高级语言 | 🚧 框架预留，课程未编写 | 0 |
@@ -100,6 +105,7 @@ CEFR 等级在图谱上按 \`等级 → 单元 → 课 → 知识点 → 任务\
 |---|---|---|---|---|
 | L0 发音课 | 20 | ${stats.l0} | 100% | 每课含目标、讲解、词卡、听辨/拼读练习 |
 | A1 课程 | 100（10 单元×10 课） | ${stats.a1} | 100% | 每单元第 10 课为综合挑战 |
+| A2 课程 | 分批扩展（先交付 U01） | ${stats.a2}（U01 共 10 课） | — | 职场与求职进阶；第 10 课为综合挑战；后续单元按版本更新继续扩展 |
 | 核心词汇（词义口径） | 1000–1500 | ${stats.words}（含 ${stats.deckWords} 个词库拓展词） | ${Math.round(stats.words / 1500 * 100)}–${Math.round(stats.words / 1000 * 100)}% | 名词 ${stats.nouns}、动词 ${stats.verbs}、形容词/副词 ${stats.adjectives}、其他 ${stats.others}；每个词条含冠词/复数/词性/中文/例句/来源；另设 ${stats.decks} 个主题词库支持独立背词 |
 | 例句 | 约 5000 | ${stats.examples}（词条例句）+ 对话与练习内句子 | 约 ${Math.round(stats.examples / 5000 * 100)}% | 词条例句 ${stats.examples} 条，另有 ${stats.dialogues} 段情景对话与 ${stats.authored} 道手写练习中的句子 |
 | 语法点 | 60–80 | ${stats.grammar} | ${Math.round(stats.grammar / 80 * 100)}–${Math.round(stats.grammar / 60 * 100)}% | 覆盖 L0 发音规则、A1 核心语法，并含 A2/B1 预习条目（形容词变格、反身动词、情态动词过去时、被动、虚拟式 II 等） |
@@ -111,6 +117,7 @@ CEFR 等级在图谱上按 \`等级 → 单元 → 课 → 知识点 → 任务\
 | NPC | 4 | ${stats.npcs} | 100% | 布鲁诺、吉塞拉、费利克斯、莫莫，各 1 个可完成分支任务 |
 | 发音教室 | 发音专项（路线图 P1） | ${stats.pronGroups} 组 / ${stats.pronPairs} 组最小对立词 / ${stats.pronDrills} 句跟读 | — | 6 张原创嘴形/舌位 SVG、A/B 听辨即时反馈、正常/0.65 倍速慢读；Android 内可选本地录音回放（按需申请麦克风权限，拒绝仍可学；录音不导出、不进入备份、不做自动评分） |
 | 内容来源与校验 | 全部条目可追溯 | 已自动校验 ${stats.reviewAuto} 条 / 来源复核 ${stats.reviewReviewed} 条 / 已退役 ${stats.reviewRetired} 条 | — | 每条课程/词汇/语法/对话/生活指南/模拟卷/词库/漫画/发音组均带来源与校验状态（auto / reviewed / retired）；语言内容为原创编写并通过结构/答案/引用自动校验，生活指南逐条附官方来源与核查日期；界面如实标注 |
+| 词卡搭配与联想 | 高频词辅助记忆 | ${stats.collocationWords} 个词（${stats.collocationItems} 条常见搭配 / ${stats.oppositeWords} 个反义或易混 / ${stats.familyWords} 个词族联想） | — | 展示在词卡揭示阶段；语境题解析会带出首条常见搭配 |
 | 词义插画 | 高频具体词 | ${stats.wordArts} 个矢量词义图 | — | 其余抽象/功能词使用主题 emoji 作为图义提示，不为抽象词强配无意义图 |
 | 应急德语 | 独立入口 | ${stats.emergencyPhrases} 句 | — | 无需解锁、离线可用 |
 
@@ -130,10 +137,19 @@ for (const u of C.units.filter(u => u.level === 'A1')) {
   md += u.lessonIds.map(id => lessonRow(C.lessonById(id))).join('\n') + '\n';
 }
 
-md += `\n## 4.1 独立背词 · 主题词库（${stats.decks} 组 / ${stats.deckWords} 词）\n\n> 不属于主线课程，可在“词汇专项”中自由学习；每天可引入的新词数量受设置中的“每日新词上限”控制，已学词可随时复习且不占新词额度。同样进入 FSRS 复习队列。\n\n| ID | 标题 | 等级 | 主题 | 词数 | 学习目标 |\n|---|---|---|---|---|---|\n` +
+const a2Units = C.units.filter(u => u.level === 'A2');
+if (a2Units.length) {
+  md += `\n## 4.1 A2 · 已开放单元（${stats.a2} 课）\n\n> A2 正在分批扩展；当前开放第 1 单元「职场与求职进阶」。其余 A2 单元与 B1–C2 仍在制作中，界面会如实标注，不提供空课程。\n`;
+  for (const u of a2Units) {
+    md += `\n### ${u.id} · ${u.title}（${u.titleDe}）\n\n- 主题：${u.theme}\n- 单元目标：${u.objectives.join('；')}\n- 对应城市区域：${u.area}\n\n| ID | 中文标题 | 德语标题 | 学习目标 | 词数 | 时长 | 手写练习 |\n|---|---|---|---|---|---|---|\n`;
+    md += u.lessonIds.map(id => lessonRow(C.lessonById(id))).join('\n') + '\n';
+  }
+}
+
+md += `\n## 4.2 独立背词 · 主题词库（${stats.decks} 组 / ${stats.deckWords} 词）\n\n> 不属于主线课程，可在“词汇专项”中自由学习；每天可引入的新词数量受设置中的“每日新词上限”控制，已学词可随时复习且不占新词额度。同样进入 FSRS 复习队列。\n\n| ID | 标题 | 等级 | 主题 | 词数 | 学习目标 |\n|---|---|---|---|---|---|\n` +
   (C.decks || []).map(d => `| ${d.id} | ${esc(d.title)}（${esc(d.titleDe)}） | ${d.level} | ${d.topic} | ${d.words.length} | ${esc(d.objectives.join('；'))} |`).join('\n') + '\n';
 
-md += `\n## 4.2 发音教室（${stats.pronGroups} 组 / ${stats.pronPairs} 组最小对立词 / ${stats.pronDrills} 句跟读）\n\n> 页面入口 \`#/pron\`。示范发音来自设备系统 TTS；Android 应用内可选本地录音回放（按需申请麦克风权限，拒绝仍可听示范与做听辨），录音只保存在应用私有目录，不上传、不导出、不进入备份，也不做自动发音评分。\n\n| ID | 中文标题 | 德语标题 | 示意图 | 最小对立词 | 跟读句 |\n|---|---|---|---|---|---|\n` +
+md += `\n## 4.3 发音教室（${stats.pronGroups} 组 / ${stats.pronPairs} 组最小对立词 / ${stats.pronDrills} 句跟读）\n\n> 页面入口 \`#/pron\`。示范发音来自设备系统 TTS；Android 应用内可选本地录音回放（按需申请麦克风权限，拒绝仍可听示范与做听辨），录音只保存在应用私有目录，不上传、不导出、不进入备份，也不做自动发音评分。\n\n| ID | 中文标题 | 德语标题 | 示意图 | 最小对立词 | 跟读句 |\n|---|---|---|---|---|---|\n` +
   (C.pron && C.pron.groups || []).map(g => `| ${g.id} | ${esc(g.title)} | ${esc(g.titleDe)} | ${g.diagram} | ${g.pairs ? g.pairs.length : 0} | ${g.drills ? g.drills.length : 0} |`).join('\n') + '\n';
 
 md += `\n## 5. 语法工坊（${stats.grammar} 个条目）\n\n| ID | 等级 | 标题 | 对应课程 |\n|---|---|---|---|\n` +
@@ -152,12 +168,15 @@ md += `\n## 9. 考试中心（${stats.exams} 套 / ${stats.examItems} 道客观�
   C.exams.map(e => `| ${e.id} | ${esc(e.title)} | ${e.minutes} 分钟 | ${e.sections[0].items.length} | ${e.sections[1].items.length} | ${e.sections[2].tasks.length}（自评） | ${e.sections[3].tasks.length}（自评） |`).join('\n') +
   `\n\n- 写作与口语不提供虚假的“自动评分”，采用明确量规自评 + 参考范文，并在结果页透明说明限制。\n- 所有模拟题均为原创，不含任何官方样题；成绩不代表官方考试结果。\n`;
 
-md += `\n## 10. 题型目录与能力方向\n\n| 题型 | 代码 | 目标 | 说明 |\n|---|---|---|---|\n| 看词选义 / 看图选词 | choice | 识别 | 干扰项来自同词性/同主题词 |\n| 听音选词 | listen | 听辨 | 系统 TTS，可慢速重播；以德语词形为选项 |\n| 主动拼写 | spell | 主动回忆 | 支持 ä ö ü ß 输入栏、首字母提示、看答案 |\n| 冠词选择 | article | 语法性别 | der/die/das |\n| 语境完形 | choice(cloze) | 迁移 | 从词条例句中挖空 |\n| 句子排序 | order | 语序 | 词块点击，允许多种合法词序容错（去尾部标点） |\n| 翻译输入 | translate | 主动表达 | 支持多个可接受答案与尾部标点容错 |\n| 配对 | match | 搭配 | 左右配对（引擎已实现，当前内容含较少） |\n| 口语自评 | speak | 说 | 示范 + 自查；不录音、不做虚假发音评分（发音教室提供可选的本机录音回放用于自我对比） |\n| NPC 分支对话 | dialogue | 实用交流 | 多分支、错误有解释并可重试 |\n\n能力方向独立记录：\`recognition / listening / production / article / context\`。同一词义的不同方向是不同复习卡，不互相冒充成功。\n`;
+md += `\n## 10. 题型目录与能力方向\n\n| 题型 | 代码 | 目标 | 说明 |\n|---|---|---|---|\n| 看词选义 | choice | 识别 | 干扰项来自同词性/同主题词 |
+| 看词选图 / 看图选词 | picture | 识别 | 图片四选一；有清晰图义（原创 SVG 或具体 emoji）的词条才出图片题 |
+| 课末车轮战 | exercise(roundup) | 巩固 | 自评“不认识 / 有点模糊”的词在课末换题型再考一次；首答正确记为“斩词”，答错仍留在待巩固 |\n| 听音选词 | listen | 听辨 | 系统 TTS，可慢速重播；以德语词形为选项 |\n| 主动拼写 | spell | 主动回忆 | 支持 ä ö ü ß 输入栏、首字母提示、看答案 |\n| 冠词选择 | article | 语法性别 | der/die/das |\n| 语境完形 | choice(cloze) | 迁移 | 从词条例句中挖空 |\n| 句子排序 | order | 语序 | 词块点击，允许多种合法词序容错（去尾部标点） |\n| 翻译输入 | translate | 主动表达 | 支持多个可接受答案与尾部标点容错 |\n| 配对 | match | 搭配 | 左右配对（引擎已实现，当前内容含较少） |\n| 口语自评 | speak | 说 | 示范 + 自查；不录音、不做虚假发音评分（发音教室提供可选的本机录音回放用于自我对比） |\n| NPC 分支对话 | dialogue | 实用交流 | 多分支、错误有解释并可重试 |\n\n能力方向独立记录：\`recognition / listening / production / article / context\`。同一词义的不同方向是不同复习卡，不互相冒充成功。\n`;
 
 md += `\n## 11. 词汇主题分布\n\n| 主题 | 词条数 |\n|---|---|\n` +
   Object.entries(words.reduce((m, w) => { m[w.topic] = (m[w.topic] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).map(([k, v]) => `| ${k} | ${v} |`).join('\n') + '\n';
 
-md += `\n## 12. 已知差距与后续内容计划\n\n1. 词汇量 ${stats.words} / 目标 1000–1500；例句 ${stats.examples} / 目标约 5000。后续按主题批量补充并通过自动校验与来源核对。\n2. 语法条目 ${stats.grammar} / 目标 60–80；A2/B1 语法大部分仍只是预习条目，尚未配套课程与练习。\n3. 情景对话 ${stats.dialogues} 段 / 目标 50 段；漫画 ${stats.comics} 篇。\n4. 德国生活指南 ${stats.life} 个主题 / 目标 100 条；法规类信息需在复查日期前核对官方来源。\n5. A1 模拟卷 ${stats.exams} 套 / 目标 5 套。\n6. 口语与发音教室不做自动发音评分；发音教室提供可选的本机录音回放（按需申请麦克风权限，拒绝仍可完整使用；录音不导出、不进入备份），真人录音与自动评估仍待后续版本。\n7. 内容以**来源可追溯 + 自动校验**为准（不依赖人工逐条审校）：语言内容由本项目原创编写并通过结构、答案与引用完整性校验，生活指南逐条附官方来源、核查日期与复查日期；后续内容增量随版本发布并记录在更新记录中。\n`;
+md += `\n## 12. 已知差距与后续内容计划\n\n1. 词汇量 ${stats.words} / 目标 1000–1500；例句 ${stats.examples} / 目标约 5000。后续按主题批量补充并通过自动校验与来源核对。
+2. 语法条目 ${stats.grammar} / 目标 60–80；A2 已开放第 1 单元（${stats.a2} 课）并配套练习，其余 A2 单元与 B1 语法仍需继续扩展。\n3. 情景对话 ${stats.dialogues} 段 / 目标 50 段；漫画 ${stats.comics} 篇。\n4. 德国生活指南 ${stats.life} 个主题 / 目标 100 条；法规类信息需在复查日期前核对官方来源。\n5. A1 模拟卷 ${stats.exams} 套 / 目标 5 套。\n6. 口语与发音教室不做自动发音评分；发音教室提供可选的本机录音回放（按需申请麦克风权限，拒绝仍可完整使用；录音不导出、不进入备份），真人录音与自动评估仍待后续版本。\n7. 内容以**来源可追溯 + 自动校验**为准（不依赖人工逐条审校）：语言内容由本项目原创编写并通过结构、答案与引用完整性校验，生活指南逐条附官方来源、核查日期与复查日期；后续内容增量随版本发布并记录在更新记录中。\n`;
 
 fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
 fs.writeFileSync(path.join(root, 'docs', 'CURRICULUM.md'), md);
